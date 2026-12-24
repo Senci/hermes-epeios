@@ -76,7 +76,8 @@ it.
 ## Security
 
 - The generator writes only in the project directory you name, and refuses to write through symbolic links that lead out
-  of it. It reads that directory and its own templates. It starts no programs, uses no network and collects no data.
+  of it. It reads that directory and its own templates, and looks for the name of a lockfile in parent folders up to
+  the repository root. It starts no programs, uses no network and collects no data.
 - `audit` also reads the `.env` files of the project, to find secrets that are declared public. It reports file, line
   and rule, never a value.
 - The skills tell Hermes to run commands in your project, through Hermes' normal approvals: `bun install`, tests, builds
