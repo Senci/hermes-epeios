@@ -12,9 +12,10 @@
 	const path = $derived(deLocalizeHref(page.url.pathname));
 </script>
 
-{#snippet link(item: { path: string; title: string })}
+{#snippet link(item: { path: string; locale: string; title: string })}
 	<a
 		href={resolve(localized(item.path))}
+		lang={item.locale}
 		aria-current={path === item.path ? 'page' : undefined}
 		class="block rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring aria-[current]:bg-accent aria-[current]:font-medium aria-[current]:text-foreground"
 	>

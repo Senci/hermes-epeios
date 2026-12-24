@@ -1,7 +1,7 @@
 import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { add, create } from './lib/apply.mjs';
-import { audit } from './lib/audit.mjs';
+import { TOPICS, audit } from './lib/audit.mjs';
 import { FactoryError, factoryVersion, loadModules } from './lib/compose.mjs';
 import { inspect } from './lib/project.mjs';
 
@@ -16,9 +16,19 @@ const USAGE = `epeios ${factoryVersion}
   add <capability...> [--dir .]     extend an existing SvelteKit 3 project
   inspect [dir]                     facts about an existing project
   audit [dir] [--topic <t>]         static findings; exit code 1 when there are errors
+                                    topics: ${TOPICS.join(', ')}
 
   --dry-run  show what create/add would write      --json  machine-readable output
 `;
+
+// Command: how many directories it takes, and its options. Anything else is refused: a typo must not go unnoticed.
+const ACCEPTS = {
+	list: [0, 'json'],
+	create: [1, 'preset', 'with', 'without', 'adapter', 'locales', 'name', 'dry-run', 'json'],
+	add: [Infinity, 'dir', 'dry-run', 'json'],
+	inspect: [1, 'json'],
+	audit: [1, 'topic', 'json']
+};
 
 const list = (value) => (value ? value.split(',').map((item) => item.trim()).filter(Boolean) : []);
 const print = (value) => console.log(typeof value === 'string' ? value : JSON.stringify(value, null, 2));
@@ -58,7 +68,7 @@ const commands = {
 			capabilities: list(values.with),
 			without: list(values.without),
 			adapter: values.adapter,
-			locales: values.locales ? list(values.locales) : undefined
+			locales: values.locales === undefined ? undefined : list(values.locales)
 		};
 		reportPlan('Wrote', create(target, options, { dryRun: values['dry-run'] }), values);
 	},
@@ -71,8 +81,8 @@ const commands = {
 		print(inspect(resolve(dir)));
 	},
 	audit([dir = '.'], values) {
-		const result = audit(resolve(dir));
-		const findings = result.findings.filter((finding) => !values.topic || finding.topic === values.topic);
+		if (values.topic && !TOPICS.includes(values.topic)) throw new FactoryError(`Unknown topic "${values.topic}". Known: ${TOPICS.join(', ')}.`);
+		const findings = audit(resolve(dir)).filter((finding) => !values.topic || finding.topic === values.topic);
 		if (values.json) print(findings);
 		else {
 			for (const f of findings) print(`${f.severity.toUpperCase().padEnd(5)} ${f.file}:${f.line} [${f.topic}/${f.id}] ${f.message}`);
@@ -105,9 +115,15 @@ export function main(argv) {
 		const [command, ...rest] = positionals;
 		if (values.help || !command) return print(USAGE), 0;
 		if (!Object.hasOwn(commands, command)) throw new FactoryError(`Unknown command "${command}".\n\n${USAGE}`);
+		const [places, ...accepted] = ACCEPTS[command];
+		if (rest.length > places) throw new FactoryError(`Unexpected "${rest[places]}" after "${command}".`);
+		for (const option of Object.keys(values)) {
+			if (!accepted.includes(option)) throw new FactoryError(`"${command}" has no option --${option}. It takes ${accepted.map((name) => `--${name}`).join(', ')}.`);
+		}
 		return commands[command](rest, values) ?? 0;
 	} catch (error) {
-		if (!(error instanceof FactoryError) && !error.code?.startsWith('ERR_PARSE_ARGS')) throw error;
+		// `syscall`: the file system refused, for example for lack of permission. The message says what and where.
+		if (!(error instanceof FactoryError) && !error.syscall && !error.code?.startsWith('ERR_PARSE_ARGS')) throw error;
 		console.error(`epeios: ${error.message}`);
 		return 2;
 	}

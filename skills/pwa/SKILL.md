@@ -15,7 +15,7 @@ An installable app that keeps its data in IndexedDB and works without a connecti
 ## When to use
 
 - Field work, checklists, notes, trackers: people use it on a phone or with poor reception.
-- To make an existing app installable, run `epeios add pwa` (and `offline` for local data) instead.
+- To make an existing app installable: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add pwa --dir <project>`, and `offline` for local data.
 
 ## Create
 
@@ -24,13 +24,15 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
+before you change it.
 
 ## What you get
 
-- `src/service-worker/index.ts`: precaches the app, falls back offline, shows an update prompt.
+- `src/service-worker/index.ts`: saves the app and its prerendered pages, and shows `/offline` for others.
+- `src/lib/components/update-prompt.svelte`: offers a reload when a new version is ready.
 - `src/lib/db.ts`: a typed Dexie database.
-- Manifest and icons in `static/`.
+- `static/manifest.webmanifest` and icons.
 
 ## Make it theirs
 
@@ -42,6 +44,7 @@ Commit the green result before you change it.
 
 ## Pitfalls
 
-- Browser storage can be cleared. Request persistent storage and offer an export if the data matters.
+- Browser storage can be cleared. Call `requestPersistence()` from `db.ts` after the first save, and offer an export if
+  the data matters.
 - Syncing is a design task (conflicts, deletions, identity). Do not add it silently.
 - Never cache responses that belong to a signed-in user.

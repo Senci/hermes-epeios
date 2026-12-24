@@ -58,7 +58,7 @@ ${capabilities.join('\n')}
 ${rules.join('\n')}
 
 Further checks look at the project as a whole: tables without row level security, outdated major versions, a
-\`svelte.config.js\` that SvelteKit 3 ignores, missing or competing lockfiles, and missing \`check\`, \`lint\` or \`test\` scripts.
+\`svelte.config.js\` that SvelteKit 3 refuses, missing or competing lockfiles, and missing \`check\`, \`lint\` or \`test\` scripts.
 
 ## Files in a generated project
 

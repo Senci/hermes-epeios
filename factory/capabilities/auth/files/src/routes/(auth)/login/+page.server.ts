@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { afterLogin } from '#lib/after-login.js';
 import { localized } from '#lib/navigation.js';
 import { m } from '#lib/paraglide/messages.js';
+import { deLocalizeHref } from '#lib/paraglide/runtime.js';
 import { email, password, readForm } from '#lib/server/forms.js';
 import { safeNext } from '#lib/server/safe-next.js';
 import type { Actions } from './$types';
@@ -20,6 +21,8 @@ export const actions: Actions = {
 			return fail(rejected ? 400 : 503, { email: values.email, message });
 		}
 		const next = safeNext(url.searchParams.get('next'));
-		redirect(303, next ?? localized(afterLogin));
+		// In the language of this page, which may have changed since `next` was set. Checked again,
+		// because removing the prefix from `/de//host` leaves the address of another site.
+		redirect(303, safeNext(next && localized(deLocalizeHref(next))) ?? localized(afterLogin));
 	}
 };

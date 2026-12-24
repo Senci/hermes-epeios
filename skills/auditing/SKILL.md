@@ -17,8 +17,9 @@ Finds what is wrong, proves it, and ranks it. An audit changes nothing unless th
 
 ## Procedure
 
-1. `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" inspect <dir>`, then `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" audit <dir>`. Findings are leads: open every location and decide.
-2. Run the project's own checks and keep the output: types, lint, tests, build, `bun audit`.
+1. `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" inspect <dir>`, then `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" audit <dir>`.
+   Exit code 1 means that it found errors. Findings are leads: open every location and decide.
+2. Run the project's own checks and keep the output: types, lint, tests, build, and `bun audit` or its equivalent.
 3. Read by hand what no tool sees, in this order:
    - **Access:** every `load`, action and `+server.ts`. Who may call it, and where is that enforced?
    - **Input:** each value from outside is validated, bounded and escaped.

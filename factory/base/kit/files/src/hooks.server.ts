@@ -13,8 +13,8 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
 };
 
 const locale: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		return resolve(
+	paraglideMiddleware(event.request, async ({ request, locale }) => {
+		const response = await resolve(
 			{ ...event, request },
 			{
 				transformPageChunk: ({ html }) =>
@@ -23,6 +23,8 @@ const locale: Handle = ({ event, resolve }) =>
 						.replace('%paraglide.dir%', getTextDirection(locale))
 			}
 		);
+		// A copy, because the headers of a `fetch()` response that an endpoint passes on are immutable.
+		return new Response(response.body, response);
 	});
 
 @@hooks.handlers@@

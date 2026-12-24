@@ -28,11 +28,12 @@ From a green commit to a running, observable app, with a way back.
 | --- | --- |
 | Container, own server | node adapter, bundled `Dockerfile`, port 3000, health check `/healthz` |
 | Static host, CDN | static adapter, upload `build/`, serve `404.html` for unknown paths |
-| Vercel, Netlify, Cloudflare | `bunx sv add sveltekit-adapter`, then the provider's guide |
+| Vercel, Netlify, Cloudflare | `bunx sv add sveltekit-adapter="adapter:vercel"` (or `netlify`, `cloudflare`), `bun install`, provider's guide |
 | Desktop | `bun run desktop:build` on each operating system |
 
-Behind a reverse proxy set `ORIGIN=https://example.org`. Trust `ADDRESS_HEADER` or `PROTOCOL_HEADER` only if the proxy
-always overwrites them. See `references/self-hosting.md` for headers, containers and Supabase.
+For the node adapter set `ORIGIN=https://example.org`. Without it the app assumes `https` and the `Host` header, so
+forms fail over plain HTTP or behind a proxy that changes the host. Trust `ADDRESS_HEADER` or `PROTOCOL_HEADER` only if
+the proxy always overwrites them. See `references/self-hosting.md` for headers, containers and Supabase.
 
 ## Order of a release
 
@@ -45,8 +46,8 @@ Done when the public address serves the new version, step 3 is on record, and yo
 
 ## Pitfalls
 
-- "Cross-site POST form submissions are forbidden" means that `ORIGIN` is missing or wrong.
-  With the `seo` capability, `SITE_URL` at build time takes precedence over `ORIGIN`.
+- "Cross-site POST form submissions are forbidden" means that `ORIGIN` does not match the address in the
+  browser. With the `seo` capability, `SITE_URL` at build time takes precedence over `ORIGIN`.
 - Never bake secrets into an image or a build argument.
 - Do not put pages of signed-in users behind a shared cache.
 - A static host ignores `hooks.server.ts`; set the security headers in its own configuration.

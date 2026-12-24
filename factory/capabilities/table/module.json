@@ -9,16 +9,48 @@
 			"table_empty": "No matching rows.",
 			"table_previous": "Previous",
 			"table_next": "Next",
-			"table_pagination": "Pages of {caption}",
-			"table_status": "Page {page} of {pages}, {rows} rows"
+			"table_pagination": "Pages: {caption}",
+			"table_status": [
+				{
+					"declarations": [
+						"input page",
+						"input pages",
+						"input rows",
+						"local rowsPlural = rows: plural"
+					],
+					"selectors": [
+						"rowsPlural"
+					],
+					"match": {
+						"rowsPlural=one": "Page {page} of {pages}, {rows} row",
+						"rowsPlural=other": "Page {page} of {pages}, {rows} rows"
+					}
+				}
+			]
 		},
 		"messages/de.json": {
 			"table_filter": "Suchen",
 			"table_empty": "Keine passenden Zeilen.",
 			"table_previous": "Zurück",
 			"table_next": "Weiter",
-			"table_pagination": "Seiten von {caption}",
-			"table_status": "Seite {page} von {pages}, {rows} Zeilen"
+			"table_pagination": "Seiten: {caption}",
+			"table_status": [
+				{
+					"declarations": [
+						"input page",
+						"input pages",
+						"input rows",
+						"local rowsPlural = rows: plural"
+					],
+					"selectors": [
+						"rowsPlural"
+					],
+					"match": {
+						"rowsPlural=one": "Seite {page} von {pages}, {rows} Zeile",
+						"rowsPlural=other": "Seite {page} von {pages}, {rows} Zeilen"
+					}
+				}
+			]
 		}
 	}
 }

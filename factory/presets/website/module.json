@@ -50,14 +50,14 @@
 			"nav_footer": "Fußzeile",
 			"nav_legal": "Impressum",
 			"home_title": "Sag in einem klaren Satz, was du anbietest.",
-			"home_lead": "Ergänze dann, für wen es ist und was sich dadurch ändert. Zwei Sätze genügen.",
+			"home_lead": "Ergänze dann, für wen es gedacht ist und was sich dadurch ändert. Zwei Sätze genügen.",
 			"home_action": "Mehr über uns",
 			"home_what_title": "Was du machst",
 			"home_what_text": "Beschreibe deine Leistung oder dein Produkt mit den Worten deiner Kundschaft. Nenne, was dazugehört und was nicht.",
 			"home_how_title": "Wie es abläuft",
 			"home_how_text": "Erkläre den ersten Schritt, was danach passiert und wie lange es meist dauert. Wer weiß, was kommt, meldet sich eher.",
 			"home_cost_title": "Was es kostet",
-			"home_cost_text": "Nenne einen Preis, eine Spanne oder deine Berechnung. Geht das nicht, sag, wovon der Preis abhängt.",
+			"home_cost_text": "Nenne einen Preis, eine Spanne oder deine Berechnung. Wenn das nicht geht, sag, wovon der Preis abhängt.",
 			"home_contact_title": "Kontakt",
 			"home_contact_text": "Sag, wer antwortet und wann.",
 			"about_title": "Über uns",
@@ -65,7 +65,7 @@
 			"about_story_title": "Wie es anfing",
 			"about_story_text": "Schreib über das Problem, mit dem alles begann. Konkrete Orte, Daten und Namen überzeugen mehr als Adjektive.",
 			"about_people_title": "Wer dahintersteht",
-			"about_people_text": "Stelle die Menschen vor, mit denen man zu tun hat, und worum sie sich kümmern.",
+			"about_people_text": "Stelle die Menschen vor, mit denen man zu tun hat, und sag, worum sie sich kümmern.",
 			"about_principles_title": "Wie du entscheidest",
 			"about_principles_text": "Beschreibe eine Entscheidung, die zeigt, was dir wichtig ist, zum Beispiel einen abgelehnten Auftrag.",
 			"legal_title": "Impressum",
@@ -88,10 +88,10 @@
 	},
 	"slots": {
 		"nav.imports": "import { m } from '#lib/paraglide/messages.js';",
-		"nav.items": "{ path: '/about', label: m.nav_about }",
+		"nav.items": "{ path: '/about', label: m.nav_about },",
 		"layout.footer": [
 			"<footer class=\"border-t\">",
-			"\t<div class=\"mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-4 text-sm\">",
+			"\t<div class=\"mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-1 py-4 text-sm\">",
 			"\t\t<p class=\"px-3 text-muted-foreground\">{m.app_name()}</p>",
 			"\t\t<nav aria-label={m.nav_footer()} class=\"ms-auto\">",
 			"\t\t\t<a",
@@ -116,7 +116,8 @@
 			"",
 			"- Replace the texts in `messages/en.json` and `messages/de.json`; they describe what belongs in each place.",
 			"- Replace the contact address in `src/routes/+page.svelte`.",
-			"- Complete the legal notice. Everything in brackets is a placeholder."
+			"- Complete the legal notice. Everything in brackets is a placeholder.",
+			"- Add a privacy policy if the law of your country asks for one."
 		]
 	},
 	"when": {
@@ -124,6 +125,7 @@
 			"slots": {
 				"site.imports": "import Seo from '#lib/components/seo.svelte';",
 				"sitemap.paths": [
+					"'/',",
 					"'/about',",
 					"'/legal',"
 				],

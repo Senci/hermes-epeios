@@ -6,9 +6,9 @@ test('robots.txt points to a sitemap whose pages all exist', async ({ request })
 
 	const response = await request.get('/sitemap.xml');
 	expect(response.headers()['content-type']).toContain('xml');
-	const locations = [...(await response.text()).matchAll(/<loc>(.+?)<\/loc>/g)];
-	expect(locations.length).toBeGreaterThan(0);
-	for (const [, location = ''] of locations) {
+	const xml = await response.text();
+	expect(xml).toContain('<urlset');
+	for (const [, location = ''] of xml.matchAll(/<loc>(.+?)<\/loc>/g)) {
 		const { pathname } = new URL(location);
 		// Listed addresses must be final: search engines ignore those that redirect.
 		const page = await request.get(pathname, { maxRedirects: 0 });

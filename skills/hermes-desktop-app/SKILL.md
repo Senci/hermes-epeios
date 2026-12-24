@@ -15,7 +15,8 @@ A page inside Hermes Desktop, written in Svelte and built into the single file H
 ## When to use
 
 - A tool, panel or view that belongs inside Hermes Desktop.
-- For a stand-alone window use `desktop-app`. For a small status item, plain `plugin.js` without a build is simpler.
+- For a stand-alone window use `desktop-app`. For a small status item, a plain
+  `~/.hermes/desktop-plugins/<id>/plugin.js` without a build is simpler.
 
 ## Create
 
@@ -38,13 +39,17 @@ Commit the green result before you change it.
 1. Read the current SDK page: <https://hermes-agent.nousresearch.com/docs/developer-guide/desktop-plugin-sdk>. Pick the
    contribution area (page, pane, status bar, palette) and add the types you need to `src/sdk.d.ts`.
 2. Build the interface against the stand-in. Use only `--ui-*` variables for colour.
-3. If the agent side needs tools or routes, extend `plugin.yaml` and `__init__.py`.
+3. If the agent side needs tools, extend `plugin.yaml` and `__init__.py`. Backend routes go into
+   `dashboard/manifest.json` and `dashboard/plugin_api.py`.
 4. Run `bun run verify` and `hermes plugins validate .`. Done when both pass and every warning is explained.
-5. Try it in the real app: link the folder into `~/.hermes/plugins/`, enable it, switch it on under Capabilities.
+5. Try it in the real app: `ln -s "$PWD" ~/.hermes/plugins/<name>`, `hermes plugins enable <name>`, then switch it on
+   under Plugins, which is in Hermes Market or, in the classic interface, in Capabilities. A linked folder reloads after
+   each build.
 
 ## Pitfalls
 
-- Only `@hermes/plugin-sdk`, `react` and `react/jsx-runtime` can be imported. Everything else must be bundled.
+- Only `@hermes/plugin-sdk` (and its `/status`), `react` and its JSX runtimes can be imported. Bundle everything else.
 - Stay inside the shadow root. Reaching into Hermes' own markup is refused by the catalog.
 - `$gateway` works because Hermes' atoms follow the Svelte store contract.
-- The validator may report `md_link_exfil` in the bundle. It matches an error link in Svelte's runtime; confirm the line.
+- The validator may report `md_link_exfil` in the bundle. It matches an error link in Svelte's runtime; confirm the
+  line.

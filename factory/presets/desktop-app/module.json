@@ -29,5 +29,12 @@
 		"e2e.pages": [
 			"'/',"
 		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"sitemap.paths": "'/',"
+			}
+		}
 	}
 }

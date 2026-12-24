@@ -44,16 +44,16 @@
 		{/if}
 	</figcaption>
 
-	<!-- The table below says the same in words, and is all there is before hydration. -->
-	<div class="h-64 text-xs" aria-hidden="true">
+	<!-- The table below says the same in words. Without scripts it takes the place of the drawing. -->
+	<div class="h-64 text-xs noscript:hidden" aria-hidden="true">
 		{#await plot() then { default: Plot }}
 			<Plot {data} {x} series={colored} {formatX} {formatY} />
 		{/await}
 	</div>
 
-	<div class="sr-only">
-		<table>
-			<caption>{caption}</caption>
+	<div class="sr-only noscript:not-sr-only">
+		<table class="w-full tabular-nums [&_th]:text-start">
+			<caption class="sr-only">{caption}</caption>
 			<thead>
 				<tr>
 					<th scope="col">{xLabel}</th>

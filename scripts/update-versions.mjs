@@ -21,16 +21,16 @@ async function newest(name) {
 		.at(-1);
 }
 
-const npmTools = { supabase: 'supabase', bun: 'bun' };
 let changes = 0;
 for (const [group, names] of [
-	['packages', Object.fromEntries(Object.keys(data.packages).map((name) => [name, name]))],
-	['tools', npmTools]
+	['packages', Object.keys(data.packages)],
+	['tools', ['bun', 'supabase']]
 ]) {
-	for (const [key, name] of Object.entries(names)) {
-		const version = await newest(name);
-		if (version && version !== data[group][key]) {
-			console.log(`${key}: ${data[group][key] || '(new)'} -> ${version}`);
+	for (const key of names) {
+		const version = await newest(key);
+		// Never back: a pin may be younger than the quarantine, for example because of a security fix.
+		if (version && compare(version, data[group][key]) > 0) {
+			console.log(`${key}: ${data[group][key]} -> ${version}`);
 			data[group][key] = version;
 			changes += 1;
 		}

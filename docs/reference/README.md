@@ -69,7 +69,7 @@ Exit codes: 0 success, 1 `audit` found errors, 2 the request was refused.
 | `unsafe-eval` | security | error | The CSP allows eval. |
 | `unvalidated-redirect` | security | warn | Redirects to a request parameter. Accept same-origin paths only. |
 | `security-definer` | security | warn | SECURITY DEFINER without a fixed search_path. |
-| `policy-using-true` | security | warn | This policy lets every row through. Confirm the table is meant to be public. |
+| `policy-using-true` | security | warn | This policy lets every row through. Confirm that everyone it names may read or write all of them. |
 | `positive-tabindex` | accessibility | error | A positive tabindex overrides the natural focus order. |
 | `outline-none` | accessibility | warn | The focus outline is removed without a focus-visible replacement. |
 | `zoom-blocked` | accessibility | error | Zooming is blocked for people with low vision. |
@@ -84,7 +84,7 @@ Exit codes: 0 success, 1 `audit` found errors, 2 the request was refused.
 | `state-from-effect` | quality | warn | State assigned inside $effect. This is usually a $derived. |
 
 Further checks look at the project as a whole: tables without row level security, outdated major versions, a
-`svelte.config.js` that SvelteKit 3 ignores, missing or competing lockfiles, and missing `check`, `lint` or `test` scripts.
+`svelte.config.js` that SvelteKit 3 refuses, missing or competing lockfiles, and missing `check`, `lint` or `test` scripts.
 
 ## Files in a generated project
 

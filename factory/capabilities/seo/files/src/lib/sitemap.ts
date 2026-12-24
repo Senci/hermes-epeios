@@ -2,10 +2,9 @@
 import { pageUrl } from '#lib/page-url.js';
 import { baseLocale, locales, type Locale } from '#lib/paraglide/runtime.js';
 
-export const publicPaths = [
+export const publicPaths: string[] = [
 	// Add every page search engines should find, without a locale prefix.
 	@@sitemap.paths@@
-	'/'
 ];
 
 const escapeXml = (text: string) =>

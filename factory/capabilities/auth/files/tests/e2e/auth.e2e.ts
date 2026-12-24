@@ -28,6 +28,16 @@ test('keeps the language when it redirects', async ({ page }) => {
 	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
 
+test('follows a change of language on the login page', async ({ page }) => {
+	await page.goto('/account?tab=1');
+	await page.getByRole('navigation', { name: 'Language' }).getByText('de').click();
+	await expect(page).toHaveURL('/de/login?next=%2Faccount%3Ftab%3D1');
+	await page.getByLabel('E-Mail').fill(newEmail());
+	await page.getByLabel('Passwort').fill(PASSWORD);
+	await page.getByRole('main').getByRole('button', { name: 'Anmelden' }).click();
+	await expect(page).toHaveURL('/de/account?tab=1');
+});
+
 test('protects data requests and form actions too', async ({ request, baseURL }) => {
 	const data = await request.get('/account/__data.json');
 	expect(await data.json()).toMatchObject({ type: 'redirect', location: '/login?next=%2Faccount' });
@@ -108,7 +118,8 @@ test('does not redirect to other sites', async ({ page, baseURL }) => {
 		'https://example.com',
 		'//example.com',
 		'/\\example.com',
-		'/.//example.com'
+		'/.//example.com',
+		'/de//example.com'
 	]) {
 		await page.context().clearCookies();
 		await login(page, `/login?next=${encodeURIComponent(next)}`);

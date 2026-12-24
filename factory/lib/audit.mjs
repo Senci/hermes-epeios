@@ -1,32 +1,32 @@
 // Static checks that svelte-check, ESLint and axe do not make. Findings are leads, not verdicts.
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FactoryError } from './compose.mjs';
-import { inspect, major, sourceFiles } from './project.mjs';
+import { inspect, major, readText, sourceFiles } from './project.mjs';
 
 const SVELTE = /\.svelte$/;
 const CODE = /\.(svelte|[cm]?[jt]s)$/;
-const SERVER = /(\.server\.[jt]s|\+server\.[jt]s|\/server\/.*\.[jt]s)$/;
+const SERVER = /(\.server\.[jt]s|\.remote\.[jt]s|\+server\.[jt]s|\/server\/.*\.[jt]s)$/;
 const SQL = /(^|\/)supabase\/(migrations|schemas)\/.*\.sql$/;
-const TEST = /(^|\/)(tests?|e2e)\/|\.(spec|test|e2e)\./;
+// A folder below src/routes is an address, whatever its name.
+const TEST = /^(?!.*\bsrc\/routes\/)(.*\/)?(tests?|e2e)\/|\.(spec|test|e2e)\./;
 
 // [id, severity, topic, file filter, pattern, message]
 export const RULES = [
 	['secret-in-public-env', 'error', 'security', /(^|\/)(\.env[^/]*|src\/env\.[jt]s)$/, /PUBLIC_\w*(?:SECRET|SERVICE_ROLE|PRIVATE)\w*|\w*(?:SECRET|SERVICE_ROLE|PRIVATE)\w*\s*:\s*\{[^{}]*\bpublic\s*:\s*true/, 'A secret-looking variable is public, so it reaches the browser.'],
 	['raw-html', 'warn', 'security', SVELTE, /\{@html\s/, 'Rendered as raw HTML. Confirm the value can never contain user or model input.'],
-	['get-session-on-server', 'error', 'security', SERVER, /\.auth\.getSession\(/, 'getSession() does not verify the token. Use getClaims() to decide who the user is.'],
+	['get-session-on-server', 'error', 'security', SERVER, /\.auth\s*\.getSession\((?![\s\S]{0,400}?\.auth\s*\.get(?:User|Claims)\()/, 'getSession() does not verify the token. Use getClaims() to decide who the user is.'],
 	['service-role-key', 'warn', 'security', CODE, /SERVICE_ROLE|SUPABASE_SECRET_KEY/, 'This key bypasses row level security. Keep it in $lib/server and check authorization by hand.'],
 	['csrf-disabled', 'error', 'security', CODE, /checkOrigin\s*:\s*false|trustedOrigins\s*:\s*\[[^\]]*['"]\*['"]/, 'CSRF protection is switched off.'],
-	['unsafe-eval', 'error', 'security', CODE, /['"]unsafe-eval['"]/, 'The CSP allows eval.'],
-	['unvalidated-redirect', 'warn', 'security', CODE, /redirect\(\s*30\d\s*,\s*[^'"`)\n]*searchParams|(?:const|let)\s+(\w+)\s*=\s*(?:event\.)?url\.searchParams\.get\([^)]*\)[^\n]*(?:\n.*){0,8}?redirect\(\s*30\d\s*,\s*\1\b/, 'Redirects to a request parameter. Accept same-origin paths only.'],
+	['unsafe-eval', 'error', 'security', /\.(svelte|[cm]?[jt]s|html|json)$/, /['"]unsafe-eval['"]/, 'The CSP allows eval.'],
+	['unvalidated-redirect', 'warn', 'security', CODE, /redirect\(\s*30\d\s*,\s*[^'"`()\n]*searchParams|(?:const|let)\s+(\w+)\s*=\s*(?:event\.)?url\.searchParams\.get\([^)]*\)[^\n]*(?:\n.*){0,8}?redirect\(\s*30\d\s*,\s*\1\b/, 'Redirects to a request parameter. Accept same-origin paths only.'],
 	['security-definer', 'warn', 'security', SQL, /create\s+(?:or\s+replace\s+)?function(?:(?!\$\w*\$)[\s\S])*(\$\w*\$)[\s\S]*?\1[^;]*;/i, 'SECURITY DEFINER without a fixed search_path.'],
-	['policy-using-true', 'warn', 'security', SQL, /using\s*\(\s*true\s*\)/i, 'This policy lets every row through. Confirm the table is meant to be public.'],
+	['policy-using-true', 'warn', 'security', SQL, /(?:using|with\s+check)\s*\(\s*true\s*\)/i, 'This policy lets every row through. Confirm that everyone it names may read or write all of them.'],
 	['positive-tabindex', 'error', 'accessibility', SVELTE, /tabindex=["{]*[1-9]/, 'A positive tabindex overrides the natural focus order.'],
-	['outline-none', 'warn', 'accessibility', SVELTE, /class="(?<!tabindex="-1"[^<>]*class=")(?![^"]*\bfocus(?:-visible|-within)?:(?:ring|border|shadow|bg|underline|outline-(?!none|hidden)))[^"]*\boutline-none\b/, 'The focus outline is removed without a focus-visible replacement.'],
-	['zoom-blocked', 'error', 'accessibility', /\.html$/, /maximum-scale=1(?:\.0+)?(?![\d.])|user-scalable=(?:no|0)/, 'Zooming is blocked for people with low vision.'],
+	['outline-none', 'warn', 'accessibility', SVELTE, /class="(?<!tabindex="-1"[^<>]*class=")(?![^"]*\bfocus(?:-visible|-within)?:(?:ring|border|shadow|bg|underline|outline-(?!none|hidden)))[^"]*\boutline-none\b(?![^<>]*tabindex="-1")/, 'The focus outline is removed without a focus-visible replacement.'],
+	['zoom-blocked', 'error', 'accessibility', /\.(html|svelte)$/, /maximum-scale=1(?:\.0+)?(?![\d.])|user-scalable=(?:no|0)/, 'Zooming is blocked for people with low vision.'],
 	['legacy-export-let', 'warn', 'modernization', SVELTE, /^[ \t]*export let /m, 'Svelte 4 props. Use $props().'],
 	['legacy-reactive', 'warn', 'modernization', SVELTE, /^[ \t]*\$:\s/m, 'Svelte 4 reactive statement. Use $derived, or $effect for side effects.'],
-	['legacy-events', 'warn', 'modernization', SVELTE, /\son:[a-z]+/, 'Svelte 4 event directive. Use onclick and friends.'],
+	['legacy-events', 'warn', 'modernization', SVELTE, /\son:[a-zA-Z][\w:-]*(?=[\s=|/>])/, 'Svelte 4 event directive. Use onclick and friends.'],
 	['legacy-slot', 'warn', 'modernization', SVELTE, /<slot[\s/>]/, 'Slots are legacy. Use snippets and {@render}.'],
 	['kit2-lib-alias', 'warn', 'modernization', CODE, /['"]\$lib(?=[/'"])/, 'SvelteKit 3 replaces $lib with #lib subpath imports.'],
 	['kit2-app-stores', 'error', 'modernization', CODE, /['"]\$app\/stores['"]/, '$app/stores was removed in SvelteKit 3. Use $app/state.'],
@@ -35,11 +35,14 @@ export const RULES = [
 	['state-from-effect', 'warn', 'quality', SVELTE, /\$effect\(\(\)\s*=>\s*\{\s*\w+\s*=[^=][^;{}]*;?\s*\}\)/, 'State assigned inside $effect. This is usually a $derived.']
 ];
 
+export const TOPICS = [...new Set(RULES.map(([, , topic]) => topic)), 'reproducibility'];
+
 const blank = (text) => text.replace(/[^\n]/g, ' ');
 
 /** Blanks comments but keeps every line in place. Only comments after white space: `//` also occurs in URLs. */
 function withoutComments(file, text) {
 	if (file.endsWith('.sql')) return text.replace(/--.*|\/\*[\s\S]*?\*\//g, blank);
+	if (/(^|\/)\.env[^/]*$/.test(file)) return text.replace(/^\s*#.*/gm, blank);
 	if (!/\.(svelte|[cm]?[jt]s|html)$/.test(file)) return text;
 	return text.replace(/<!--[\s\S]*?-->|(?<=^|\s)\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*/gm, blank);
 }
@@ -63,7 +66,7 @@ function lineIndex(text) {
 const TABLE = String.raw`(?:"?(\w+)"?\s*\.\s*)?"?(\w+)"?`;
 const STATEMENTS = new RegExp(
 	[
-		String.raw`(create)\s+table\s+(?:if\s+not\s+exists\s+)?${TABLE}`,
+		String.raw`(create)\s+(?:unlogged\s+)?table\s+(?:if\s+not\s+exists\s+)?${TABLE}`,
 		String.raw`alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?${TABLE}\s+(enable|disable)\s+row\s+level\s+security`,
 		String.raw`(drop)\s+table\s+(?:if\s+exists\s+)?${TABLE}`
 	].join('|'),
@@ -79,7 +82,8 @@ function followTables(tables, file, text, lineOf) {
 		const name = (name1 ?? name2 ?? name3).toLowerCase();
 		const key = `${project}:${name}`;
 		if (schema !== 'public') continue;
-		if (create) tables.set(key, { name, file, line: lineOf(match.index), secured: false });
+		// `create table if not exists` changes nothing the second time.
+		if (create) tables.has(key) || tables.set(key, { name, file, line: lineOf(match.index), secured: false });
 		else if (drop) tables.delete(key);
 		else if (tables.has(key)) tables.get(key).secured = change.toLowerCase() === 'enable';
 	}
@@ -93,7 +97,7 @@ export function audit(dir) {
 
 	const tables = new Map();
 	for (const file of sourceFiles(dir)) {
-		const text = withoutComments(file, readFileSync(join(dir, file), 'utf8'));
+		const text = withoutComments(file, readText(join(dir, file)));
 		const lineOf = lineIndex(text);
 		for (const [id, severity, topic, filter, pattern, message] of RULES) {
 			if (!filter.test(file) || (topic === 'security' && TEST.test(file))) continue;
@@ -113,7 +117,7 @@ export function audit(dir) {
 	const root = (id, severity, topic, message) => add(id, severity, topic, 'package.json', 1, message);
 	if (versions.svelte && major(versions.svelte) < 5) root('svelte-version', 'error', 'modernization', `Svelte ${versions.svelte}: runes need Svelte 5.`);
 	if (versions['@sveltejs/kit'] && major(versions['@sveltejs/kit']) < 3) root('kit-version', 'warn', 'modernization', `SvelteKit ${versions['@sveltejs/kit']}: version 3 is current.`);
-	if (markers.svelteConfig && major(versions['@sveltejs/kit']) >= 3) root('svelte-config', 'error', 'modernization', 'svelte.config.js is ignored by SvelteKit 3. Move it into vite.config.ts.');
+	if (markers.svelteConfig && major(versions['@sveltejs/kit']) >= 3) root('svelte-config', 'error', 'modernization', 'svelte.config.js stops the build in SvelteKit 3. Move it into vite.config.ts.');
 	if (versions.tailwindcss && major(versions.tailwindcss) < 4) root('tailwind-version', 'warn', 'modernization', `Tailwind CSS ${versions.tailwindcss}: version 4 is current.`);
 	if (lockfiles.length === 0) root('no-lockfile', 'error', 'reproducibility', 'No lockfile. Install once and commit it.');
 	if (lockfiles.length > 1) root('several-lockfiles', 'error', 'reproducibility', `Several lockfiles: ${lockfiles.join(', ')}. Keep one.`);
@@ -121,5 +125,5 @@ export function audit(dir) {
 		if (!scripts[script]) root(`no-${script}-script`, 'warn', 'quality', `No "${script}" script.`);
 	}
 	findings.sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1));
-	return { project, findings };
+	return findings;
 }

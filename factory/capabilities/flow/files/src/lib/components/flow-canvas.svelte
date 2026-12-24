@@ -34,6 +34,7 @@
 		bind:nodes
 		bind:edges
 		fitView
+		deleteKey={['Backspace', 'Delete']}
 		aria-label={label}
 		ariaLabelConfig={{
 			'node.a11yDescription.default': m.flow_node_help(),

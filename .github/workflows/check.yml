@@ -14,60 +14,91 @@ permissions:
 jobs:
   tests:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    outputs:
-      apps: ${{ steps.apps.outputs.names }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - run: node --test
-      - id: apps
-        if: runner.os == 'Linux'
-        run: echo "names=$(node scripts/verify-apps.mjs --list)" >> "$GITHUB_OUTPUT"
 
-  apps:
-    # Generates each project and runs its own checks. The weekly run notices upstream changes.
-    needs: tests
+  plan:
+    # What the jobs below need to know: the projects to verify, and the tool versions those projects pin.
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        app: ${{ fromJSON(needs.tests.outputs.apps) }}
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.plan.outputs.apps }}
+      bun: ${{ steps.plan.outputs.bun }}
+      playwright: ${{ steps.plan.outputs.playwright }}
+      supabase: ${{ steps.plan.outputs.supabase }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-      - run: npm install --global bun@1.4.5
-      - run: bunx playwright@1.66.0 install --with-deps chromium
+      - id: plan
+        run: |
+          apps=$(node scripts/verify-apps.mjs --list)
+          {
+            echo "apps=$apps"
+            jq -r '"bun=\(.tools.bun)", "supabase=\(.tools.supabase)", "playwright=\(.packages.playwright)"' factory/versions.json
+          } >> "$GITHUB_OUTPUT"
+
+  apps:
+    # Generates each project and runs its own checks. The weekly run notices upstream changes.
+    needs: [plan, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm install --global bun@${{ needs.plan.outputs.bun }}
+      - run: bunx playwright@${{ needs.plan.outputs.playwright }} install --with-deps chromium
       - run: node scripts/verify-apps.mjs ${{ matrix.app }}
 
   policies:
-    # Row level security against a real Supabase database.
+    # Row level security against a real Supabase database. The scripts call a pinned CLI, so nothing is installed.
+    needs: plan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm install --global bun@1.4.5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: npm install --global bun@${{ needs.plan.outputs.bun }}
       - run: node skills/scaffold/scripts/epeios.mjs create "$RUNNER_TEMP/app" --preset fullstack
-      - run: bunx supabase@3.6.0 db start && bunx supabase@3.6.0 test db
+      - run: bunx supabase@${{ needs.plan.outputs.supabase }} db start && bun run db:lint && bun run db:test
         working-directory: ${{ runner.temp }}/app
 
   desktop:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
       - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
       - run: node skills/scaffold/scripts/epeios.mjs create "$RUNNER_TEMP/app" --preset desktop-app
-      - run: mkdir -p ../build && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+      # Tauri compiles the web build in. These checks need the folder, not its contents.
+      - run: mkdir ../build && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
         working-directory: ${{ runner.temp }}/app/src-tauri
 
   hermes-validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       HERMES_REF: v1.0.8 # matches requires_hermes in the catalog entry
     steps:
@@ -79,14 +110,16 @@ jobs:
           repository: NousResearch/hermes-agent
           ref: ${{ env.HERMES_REF }}
           path: hermes-agent
+      # The Svelte MCP server runs on Node.js.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.14'
       - name: Install Hermes
-        run: pip install -e ./hermes-agent
-      - name: hermes plugins validate
-        run: hermes plugins validate plugin
+        run: pip install -e './hermes-agent[mcp]'
       - name: hermes plugins doctor
         run: hermes plugins doctor --ci plugin
-      - name: Hermes discovers all skills and the MCP server
+      - name: Hermes validates the plugin and discovers all skills and the MCP server
         run: sh plugin/tests/hermes/check.sh

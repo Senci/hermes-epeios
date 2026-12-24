@@ -16,7 +16,7 @@ function project(files) {
 		mkdirSync(dirname(join(dir, path)), { recursive: true });
 		writeFileSync(join(dir, path), typeof content === 'string' ? content : JSON.stringify(content));
 	}
-	return audit(dir).findings;
+	return audit(dir);
 }
 
 test('generated projects have no errors apart from the missing lockfile', () => {
@@ -24,7 +24,7 @@ test('generated projects have no errors apart from the missing lockfile', () => 
 		if (module.kind !== 'presets') continue;
 		const target = join(dir, module.id);
 		create(target, { name: 'x', preset: module.id });
-		const errors = audit(target).findings.filter(({ severity }) => severity === 'error');
+		const errors = audit(target).filter(({ severity }) => severity === 'error');
 		assert.deepEqual(errors.map(({ id }) => id), ['no-lockfile'], `${module.id}: ${JSON.stringify(errors)}`);
 	}
 });
@@ -112,4 +112,30 @@ test('stays fast on large files', () => {
 	const start = performance.now();
 	project({ 'package.json': {}, 'src/Blank.svelte': '\n'.repeat(80_000), 'src/Many.svelte': '{@html x}\n'.repeat(20_000), 'src/long.ts': `const a = '${'x '.repeat(200_000)}';` });
 	assert.ok(performance.now() - start < 3000);
+});
+
+test('knows the patterns that are fine, and the ones that hide', () => {
+	const findings = project({
+		'package.json': {},
+		'.env.example': '# Never PUBLIC_SECRET_KEY\nPUBLIC_SECRET_TOKEN=\n',
+		'src/hooks.server.ts': 'const { data } = await supabase.auth.getSession();\nconst { data: user } = await supabase.auth.getUser();\n',
+		'src/lib/data.remote.ts': 'await supabase.auth\n\t.getSession();\n',
+		'src/routes/test/+server.ts': "redirect(303, url.searchParams.get('next'));\n",
+		'src/routes/safe/+server.ts': "redirect(303, safeNext(url.searchParams.get('next')));\n",
+		'src/A.svelte': '<main class="outline-none" tabindex="-1"></main>\n<svelte:head><meta name="viewport" content="user-scalable=no" /></svelte:head>\n<Child on:myEvent />\n',
+		'src/app.html': "<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'unsafe-eval'\" />\n",
+		'playwright-report/index.html': '<meta content="user-scalable=no" />\n',
+		'supabase/migrations/1.sql': 'create table a (id int);\nalter table a enable row level security;\ncreate unlogged table b (id int);\ncreate policy p on a for insert with check (true);\n',
+		'supabase/migrations/2.sql': 'create table if not exists a (id int);\n'
+	});
+	const at = (id) => findings.filter((finding) => finding.id === id).map(({ file, line }) => `${file}:${line}`);
+	assert.deepEqual(at('secret-in-public-env'), ['.env.example:2']);
+	assert.deepEqual(at('get-session-on-server'), ['src/lib/data.remote.ts:1']);
+	assert.deepEqual(at('unvalidated-redirect'), ['src/routes/test/+server.ts:1']);
+	assert.deepEqual(at('outline-none'), []);
+	assert.deepEqual(at('zoom-blocked'), ['src/A.svelte:2']);
+	assert.deepEqual(at('legacy-events'), ['src/A.svelte:3']);
+	assert.deepEqual(at('unsafe-eval'), ['src/app.html:1']);
+	assert.deepEqual(at('rls-missing'), ['supabase/migrations/1.sql:3']);
+	assert.deepEqual(at('policy-using-true'), ['supabase/migrations/1.sql:4']);
 });

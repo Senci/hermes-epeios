@@ -18,6 +18,15 @@ test('creates and deletes a project', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
+test('a double click creates one project', async ({ page }) => {
+	await login(page);
+	await page.getByLabel('Name').fill('Once');
+	await page.getByRole('button', { name: 'Create project' }).dblclick();
+	await expect(page.getByLabel('Name')).toHaveValue('');
+	await page.reload();
+	await expect(page.getByRole('listitem').filter({ hasText: 'Once' })).toHaveCount(1);
+});
+
 test('rejects a blank name', async ({ page }) => {
 	await login(page);
 	await page.getByLabel('Name').fill('   ');

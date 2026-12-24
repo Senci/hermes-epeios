@@ -27,15 +27,16 @@ Moves an existing app to Svelte 5, SvelteKit 3, Vite 8 and Tailwind CSS 4 in sma
    4. SvelteKit 3, then check against `references/sveltekit-3.md`
    5. Tailwind CSS 4: `bunx @tailwindcss/upgrade`. Search for leftovers such as `bg-opacity-*`.
    6. Other libraries, one at a time, each with its own migration guide
-3. Compare with the screenshots from step 1. Done when all checks pass, the audit topic is empty or every remaining entry has
-   a reason, and the user knows what changed in behaviour.
+3. Compare with the screenshots from step 1. Done when all checks pass, the audit topic is empty or every remaining
+   entry has a reason, and the user knows what changed in behaviour.
 
 ## Migration commands
 
-- `bunx sv migrate svelte-5` converts components to runes. It asks questions even with `--confirm`, so run it in a
-  pseudo-terminal, select only `src`, and read its result.
+- Commit first: `sv migrate` stops at a prompt when the git tree is not clean.
+- `bunx sv migrate svelte-5` raises the versions and converts components to runes. It asks questions even with
+  `--confirm`, so run it in a pseudo-terminal, select only `src`, and read its result.
 - `bunx sv migrate sveltekit-3 --tasks all --confirm --install <npm|bun>`, then work through `MIGRATION_TASKS.md` and
-  delete it.
+  delete it. It says that adapter-node no longer reads `ORIGIN`; version 6 does, unless `paths.origin` is set.
 - With npm, move `svelte`, `vite`, the Svelte plugin and `svelte-check` in one command. If it reports `ERESOLVE`, use
   `--force` once. Afterwards `npm ls --all` must show nothing invalid.
 

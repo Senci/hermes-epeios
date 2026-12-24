@@ -12,13 +12,13 @@ export const GET: RequestHandler = async ({ params }) => {
 	const index = await Promise.all(
 		listDocs(params.locale).map(async (doc): Promise<SearchEntry[]> => {
 			const { sections } = await docText(doc);
-			const { path, title, description } = doc;
+			const { path, locale, title, description } = doc;
 			const intro = sections.find(({ depth }) => depth === 0)?.text ?? '';
 			return [
-				{ path, title, heading: '', text: `${description} ${intro}`.trim() },
+				{ path, locale, title, heading: '', text: `${description} ${intro}`.trim() },
 				...sections
 					.filter(({ depth }) => depth > 0)
-					.map(({ heading, id, text }) => ({ path, title, heading, id, text }))
+					.map(({ heading, id, text }) => ({ path, locale, title, heading, id, text }))
 			];
 		})
 	);

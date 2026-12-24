@@ -5,9 +5,10 @@ import type { LayoutServerLoad } from './$types';
 @@docs.prerender@@
 
 export const load: LayoutServerLoad = () => ({
-	navigation: docsNavigation(getLocale()).map(({ path, title, children }) => ({
+	navigation: docsNavigation(getLocale()).map(({ path, locale, title, children }) => ({
 		path,
+		locale,
 		title,
-		children: children.map((child) => ({ path: child.path, title: child.title }))
+		children: children.map(({ path, locale, title }) => ({ path, locale, title }))
 	}))
 });

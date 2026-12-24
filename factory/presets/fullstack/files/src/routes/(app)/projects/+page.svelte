@@ -32,6 +32,7 @@
 	<FormField
 		name="name"
 		label={m.projects_name()}
+		autocomplete="off"
 		maxlength={80}
 		required
 		value={form?.name}

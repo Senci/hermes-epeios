@@ -26,11 +26,14 @@
 				key,
 				label,
 				value: format(data.current[key]),
-				change: formatNumber(before ? data.current[key] / before - 1 : 0, {
-					style: 'percent',
-					signDisplay: 'exceptZero',
-					maximumFractionDigits: 1
-				})
+				// Nothing can be compared with zero.
+				change: before
+					? formatNumber(data.current[key] / before - 1, {
+							style: 'percent',
+							signDisplay: 'exceptZero',
+							maximumFractionDigits: 1
+						})
+					: '–'
 			};
 		})
 	);
@@ -52,7 +55,7 @@
 		<nav aria-label={m.dashboard_range()} class="flex rounded-lg border p-0.5">
 			{#each data.ranges as days (days)}
 				<a
-					href={resolve(`${localized('/dashboard')}?days=${days}`)}
+					href={resolve(localized(`/dashboard?days=${days}`))}
 					aria-current={days === data.range ? 'true' : undefined}
 					data-sveltekit-noscroll
 					class="rounded-md px-3 py-1.5 text-sm hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring aria-[current]:bg-primary aria-[current]:text-primary-foreground"

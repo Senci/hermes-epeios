@@ -34,6 +34,7 @@
 					}
 				}
 			],
+			"docs_search_more": "The first {limit} are shown. Add a word to narrow the search.",
 			"docs_search_failed": "The search could not be loaded."
 		},
 		"messages/de.json": {
@@ -57,6 +58,7 @@
 					}
 				}
 			],
+			"docs_search_more": "Du siehst die ersten {limit}. Mit einem weiteren Wort grenzt du die Suche ein.",
 			"docs_search_failed": "Die Suche konnte nicht geladen werden."
 		}
 	},
@@ -106,6 +108,18 @@
 		}
 	},
 	"unless": {
+		"tauri": {
+			"slots": {
+				"docs.e2e": [
+					"",
+					"test('a document without a translation says so and keeps the language', async ({ page }) => {",
+					"\tawait page.goto('/de/docs/writing');",
+					"\tawait expect(page.getByRole('article')).toHaveAttribute('lang', 'en');",
+					"\tawait expect(page.getByText('noch nicht übersetzt')).toBeVisible();",
+					"});"
+				]
+			}
+		},
 		"seo": {
 			"slots": {
 				"docs.head": [

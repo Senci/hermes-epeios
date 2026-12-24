@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { add, create } from '../factory/lib/apply.mjs';
 import { compose } from '../factory/lib/compose.mjs';
+import { inspect } from '../factory/lib/project.mjs';
 
 const cli = fileURLToPath(new URL('../skills/scaffold/scripts/epeios.mjs', import.meta.url));
 let root;
@@ -85,7 +86,7 @@ test('the CLI explains refusals and uses exit codes', () => {
 function foreign(files = {}, extra = {}) {
 	const pkg = { name: 'theirs', type: 'module', imports: { '#lib/*': './src/lib/*' }, devDependencies: { '@sveltejs/kit': '^3.2.0', svelte: '^5.60.0', ...extra } };
 	for (const [path, content] of Object.entries({ 'package.json': `${JSON.stringify(pkg, null, 2)}\n`, ...files })) {
-		mkdirSync(join(dir, path, '..'), { recursive: true });
+		mkdirSync(dirname(join(dir, path)), { recursive: true });
 		writeFileSync(join(dir, path), content);
 	}
 }
@@ -192,4 +193,176 @@ test('odd names, targets and state files are handled without a crash', () => {
 		assert.equal(damaged.status, 2);
 		assert.match(damaged.err, /damaged/);
 	}
+});
+
+const paraglide = { '@inlang/paraglide-js': '^3.5.0' };
+const settings = (locales, baseLocale = 'en') => JSON.stringify({ baseLocale, locales });
+const manualFor = (result, path) => result.manual.find((entry) => entry.path === path);
+
+test('a checkout with Windows line ends counts as unchanged and keeps them', () => {
+	create(dir, { name: 'my-app', preset: 'minimal' });
+	const direct = compose({ name: 'my-app', preset: 'minimal', capabilities: ['charts', 'pwa'] });
+	for (const path of ['package.json', 'src/app.html', 'src/routes/+layout.svelte', 'messages/en.json', 'epeios.json']) {
+		writeFileSync(join(dir, path), read(path).replaceAll('\n', '\r\n'));
+	}
+	assert.deepEqual(add(dir, ['charts', 'pwa']).manual, []);
+	for (const path of ['package.json', 'src/app.html', 'src/routes/+layout.svelte', 'messages/en.json', 'epeios.json']) {
+		assert.equal(read(path), direct.files.get(path).replaceAll('\n', '\r\n'), path);
+	}
+});
+
+test('asking again also shows open merges of what came along', () => {
+	create(dir, { name: 'my-app', preset: 'minimal' });
+	const hooks = 'src/hooks.server.ts';
+	writeFileSync(join(dir, hooks), `${read(hooks)}// mine\n`);
+	for (let round = 0; round < 2; round += 1) {
+		const { lines } = manualFor(add(dir, ['auth']), hooks);
+		assert.match(lines, /^\+.*handleSupabase/m);
+		assert.match(lines, /^\+.*handleAuth/m);
+	}
+});
+
+test('an open merge is shown even if the same request names a capability the preset needs', () => {
+	create(dir, { name: 'my-app', preset: 'fullstack' });
+	writeFileSync(join(dir, 'src/app.html'), `${read('src/app.html')}<!-- mine -->\n`);
+	add(dir, ['pwa']);
+	assert.ok(manualFor(add(dir, ['auth', 'pwa']), 'src/app.html'));
+});
+
+test('files of a capability may be extended, replaced icons are not printed', () => {
+	create(dir, { name: 'my-app', preset: 'minimal', capabilities: ['offline', 'pwa'] });
+	writeFileSync(join(dir, 'src/lib/db.ts'), `${read('src/lib/db.ts')}// mine\n`);
+	writeFileSync(join(dir, 'static/icon-192.png'), Buffer.from([137, 80, 78, 71, 0, 255]));
+	const result = add(dir, ['offline', 'pwa']);
+	assert.equal(manualFor(result, 'src/lib/db.ts'), undefined);
+	assert.equal(manualFor(result, 'static/icon-192.png').lines, '');
+});
+
+test('the state keeps the version a project was created with, and other versions are mentioned', () => {
+	create(dir, { name: 'my-app', preset: 'minimal' });
+	writeFileSync(join(dir, 'epeios.json'), JSON.stringify({ ...JSON.parse(read('epeios.json')), epeios: '0.0.1' }));
+	writeFileSync(join(dir, 'src/app.html'), `${read('src/app.html')}<!-- mine -->\n`);
+	assert.match(manualFor(add(dir, ['pwa']), 'src/app.html').reason, /0\.0\.1/);
+	assert.equal(JSON.parse(read('epeios.json')).epeios, '0.0.1');
+	assert.deepEqual(JSON.parse(read('epeios.json')).capabilities, ['pwa']);
+});
+
+test('package.json keeps the layout package managers write', () => {
+	foreign();
+	const pkg = { ...JSON.parse(read('package.json')), files: ['dist', 'src'], dependencies: { zod: '^4.0.0' } };
+	writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, 4)}\n`);
+	add(dir, ['offline']);
+	const after = JSON.parse(read('package.json'));
+	assert.equal(read('package.json'), `${JSON.stringify(after, null, 4)}\n`);
+	assert.deepEqual(Object.keys(after.dependencies), ['dexie', 'zod']);
+});
+
+test('a foreign project gets only the texts the new files use, and hears about untranslated ones', () => {
+	foreign({ 'project.inlang/settings.json': settings(['en', 'fr', 'de']), 'messages/en.json': '{ "nav_main": "Mine" }', 'messages/fr.json': '{}' }, paraglide);
+	const { untranslated, setup } = add(dir, ['table']);
+	const texts = JSON.parse(read('messages/en.json'));
+	assert.equal(texts.nav_main, 'Mine');
+	assert.ok(texts.table_filter);
+	assert.ok(!('home_title' in texts) && !('app_name' in texts));
+	assert.deepEqual(untranslated, ['fr']);
+	assert.match(setup.join('\n'), /Texts for "de", which has no messages\/de\.json: .*table_filter/);
+});
+
+test('commands for a foreign project use its package manager', () => {
+	foreign({ 'package-lock.json': '{}' });
+	const { packageManager, setup } = add(dir, ['supabase', 'table']);
+	assert.equal(packageManager, 'npm');
+	assert.match(JSON.parse(read('package.json')).scripts['db:start'], /^npx --yes supabase@\d/);
+	assert.match(setup.join('\n'), /npx --yes sv add paraglide/);
+	assert.doesNotMatch(read('package.json') + setup.join('\n'), /\bbunx?\b/);
+	assert.equal(JSON.parse(read('package.json')).scripts.verify, undefined, 'only scripts of the capability');
+});
+
+test('add sees that other files already have the same role', () => {
+	foreign({
+		'src/routes/docs/[...path]/+page.js': '',
+		'src/routes/login/+page.svelte': '<h1>Mine</h1>',
+		'src/env.js': 'export const variables = {};\n',
+		'src/service-worker.js': '// mine\n',
+		'static/robots.txt': ''
+	});
+	const result = add(dir, ['auth', 'content', 'pwa', 'seo']);
+	const refused = ['src/routes/(auth)/login/+page.server.ts', 'src/routes/docs/[...slug]/+page.svelte', 'src/routes/docs/[...slug]/+page.server.ts', 'src/routes/robots.txt/+server.ts'];
+	for (const path of refused) {
+		assert.ok(!existsSync(join(dir, path)), path);
+		assert.match(manualFor(result, path).reason, /already serves/, path);
+	}
+	assert.ok(existsSync(join(dir, 'src/routes/sitemap.xml/+server.ts')));
+	assert.ok(result.manual.every(({ path }) => !result.written.includes(path)), 'a file is either written or left to the user');
+	assert.match(manualFor(result, 'src/env.js').lines, /SUPABASE_URL/);
+	assert.match(manualFor(result, 'src/service-worker.js').lines, /^\+/);
+	assert.ok(!existsSync(join(dir, 'src/service-worker/index.ts')));
+
+	// Files of the first run are no obstacle for the second.
+	rmSync(join(dir, 'src/routes/(auth)/signup/+page.server.ts'));
+	assert.ok(add(dir, ['auth']).written.includes('src/routes/(auth)/signup/+page.server.ts'));
+});
+
+test('add names what the project\'s own helpers lack', () => {
+	foreign({ 'src/lib/utils.js': 'export const twice = (n) => n * 2;\n' });
+	const result = add(dir, ['table']);
+	assert.ok(!existsSync(join(dir, 'src/lib/utils.ts')));
+	const { reason, lines } = manualFor(result, 'src/lib/utils.js');
+	assert.match(reason, /import .*\bcn\b/);
+	assert.match(lines, /^\+ export function cn/m);
+	assert.doesNotMatch(lines, /twice/, 'nothing asks to delete the code of the user');
+
+	rmSync(dir, { recursive: true });
+	foreign({ 'src/lib/utils.ts': `${compose({ name: 'x', preset: 'minimal' }).files.get('src/lib/utils.ts')}export const more = 1;\n` });
+	assert.equal(manualFor(add(dir, ['table']), 'src/lib/utils.ts'), undefined);
+});
+
+test('a large file of the project costs neither time nor output', () => {
+	foreign({ 'src/lib/db.ts': Array.from({ length: 50_000 }, (_, line) => `export const x${line} = ${line};`).join('\n') });
+	const start = performance.now();
+	const { lines } = manualFor(add(dir, ['offline']), 'src/lib/db.ts');
+	assert.ok(performance.now() - start < 5000);
+	assert.ok(lines.split('\n').length < 200);
+});
+
+test('a dry run refuses what the real run would refuse', { skip: process.platform === 'win32' }, () => {
+	foreign();
+	mkdirSync(join(root, 'outside'));
+	symlinkSync(join(root, 'outside'), join(dir, 'src'));
+	assert.throws(() => add(dir, ['charts'], { dryRun: true }), /symbolic link/);
+});
+
+test('the CLI refuses what it would otherwise ignore', () => {
+	create(dir, { name: 'my-app', preset: 'minimal' });
+	for (const [args, message] of [
+		[['add', 'pwa', '--adapter', 'static', '--dir', dir], /"add" has no option --adapter/],
+		[['audit', '--dir', dir], /"audit" has no option --dir/],
+		[['audit', dir, 'other'], /Unexpected "other"/],
+		[['audit', dir, '--topic', 'secruity'], /Unknown topic "secruity".*security/],
+		[['add', 'nope', '--dir', dir], /Known: .*charts/],
+		[['create', 'a', '--preset', 'minimal', '--locales', ','], /locale/],
+		[['create', 'a', '--preset', 'minimal', '--locales', 'en,en'], /locale/],
+		[['create', join(dir, 'package.json', 'x'), '--preset', 'minimal'], /package\.json/]
+	]) {
+		const { status, err } = run(...args);
+		assert.equal(status, 2, args.join(' '));
+		assert.match(err, message);
+		assert.doesNotMatch(err, /\n\s+at /, 'no stack trace');
+	}
+	writeFileSync(join(dir, 'package.json'), '{ "name": ');
+	for (const command of [['inspect', dir], ['audit', dir], ['add', 'pwa', '--dir', dir]]) {
+		const { status, err } = run(...command);
+		assert.equal(status, 2);
+		assert.match(err, /package\.json is damaged/);
+	}
+});
+
+test('inspect finds the lockfile of a workspace, but nothing outside the repository', () => {
+	foreign();
+	writeFileSync(join(root, 'pnpm-lock.yaml'), '');
+	mkdirSync(join(dir, '.git'));
+	assert.deepEqual(inspect(dir).lockfiles, []);
+	rmSync(join(dir, '.git'), { recursive: true });
+	mkdirSync(join(root, '.git'));
+	assert.equal(inspect(dir).packageManager, 'pnpm');
 });

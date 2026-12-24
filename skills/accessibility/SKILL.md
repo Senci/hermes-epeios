@@ -9,7 +9,7 @@ metadata:
 
 # Accessibility
 
-Target: WCAG 2.2 level AA. Automated checks find perhaps a third of the problems, so test by hand too.
+Target: WCAG 2.2 level AA. Automated checks miss many barriers, so test by hand too.
 
 ## When to use
 
@@ -17,12 +17,13 @@ Target: WCAG 2.2 level AA. Automated checks find perhaps a third of the problems
 
 ## Procedure
 
-1. Automated: `bun run check` (Svelte's own warnings), `bun run test:e2e` (axe on every listed page),
+1. Automated: `bun run check` (Svelte's own warnings), `bun run build && bun run test:e2e` (axe on the pages in
+   `tests/e2e/pages.e2e.ts`),
    `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" audit <dir> --topic accessibility`.
 2. Keyboard, on the running app: everything reachable with Tab, in a sensible order, visibly focused, usable with Enter,
    Space, arrows and Escape. Focus moves into dialogs and back out.
 3. Structure: one `h1`, no skipped levels, landmarks, a name for every control. Read the accessibility tree.
-4. Zoom to 400 percent and set the window to 320 pixels: nothing cut off, no sideways scrolling.
+4. Set the window to 320 pixels, which equals 400 percent zoom at 1280: nothing cut off, no sideways scrolling.
 5. Dynamic changes: errors, results and progress are announced.
 6. Fix, add a regression test, repeat. Done when each step passes; report what you could not test, such as a real screen
    reader.

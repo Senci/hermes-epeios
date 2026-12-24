@@ -10,8 +10,8 @@ one does the opposite: every file is readable source, and [Security](#security) 
 
 ## What it does
 
-- **Creates** apps from nine scenarios. Each generated project passes type checks, linting, unit, browser and
-  accessibility tests and its build before you change a line.
+- **Creates** apps from nine scenarios. Every web preset passes type checks, linting, unit, browser and accessibility
+  tests and its build before you change a line.
 - **Extends** existing SvelteKit 3 projects with single capabilities. Files you changed are never overwritten.
 - **Audits and modernizes** Svelte 4 and SvelteKit 2 code.
 - **Stays small in context.** Hermes sees one short line per skill and loads the rest when it is needed.
@@ -70,18 +70,23 @@ node skills/scaffold/scripts/epeios.mjs list
 node skills/scaffold/scripts/epeios.mjs create ../my-app --preset dashboard --with auth
 ```
 
-The package follows [Agent Plugins 1.0](https://agent-plugins.org/specification), so other compatible agents can load it.
+The package follows [Agent Plugins 1.0](https://agent-plugins.org/specification), so other compatible agents can load
+it.
 
 ## Security
 
-- The generator reads and writes only in the project directory you name, and refuses symbolic links that lead out of it. It starts no programs, uses no network and
-  collects no data.
-- The skills tell Hermes to run commands in your project: `bun install`, tests, builds. They go through Hermes' normal
-  approvals. `bun install` downloads packages from the npm registry.
-- While the plugin is enabled, Hermes starts the Svelte MCP server with `npx -y @sveltejs/mcp@0.1.31`. npm downloads that
-  exact version on first use. It fetches documentation from svelte.dev and checks code on your machine. Its
-  `playground-link` tool puts code you give it into a link.
-- Generated projects pin exact versions and refuse packages younger than three days.
+- The generator writes only in the project directory you name, and refuses to write through symbolic links that lead out
+  of it. It reads that directory and its own templates. It starts no programs, uses no network and collects no data.
+- `audit` also reads the `.env` files of the project, to find secrets that are declared public. It reports file, line
+  and rule, never a value.
+- The skills tell Hermes to run commands in your project, through Hermes' normal approvals: `bun install`, tests, builds
+  and local servers. These download packages from the npm registry. Some tasks fetch more: `bunx` runs the Svelte,
+  shadcn-svelte and Supabase command-line tools, Playwright downloads a browser, the local Supabase stack downloads
+  container images, and Tauri downloads Rust crates.
+- While the plugin is enabled, Hermes starts the Svelte MCP server with `npx -y @sveltejs/mcp@0.1.31`. npm downloads
+  that exact version on first use, and its dependencies. It fetches documentation from svelte.dev and checks code on
+  your machine. Its `playground-link` tool puts code you give it into a link.
+- Generated projects pin exact versions, and their `bunfig.toml` makes Bun refuse packages younger than three days.
 
 Report problems as described in [SECURITY.md](SECURITY.md).
 

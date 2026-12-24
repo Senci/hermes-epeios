@@ -32,14 +32,13 @@ print(f"{len(expected)} skills discovered and loaded")
 
 
 async def tools() -> list[str]:
-    config = json.loads((repo / "mcp.json").read_text())["mcpServers"]["svelte"]
-    server = StdioServerParameters(command=config["command"], args=config["args"])
+    config = get_plugin_manager().get_portable_mcp_servers()["svelte"]
+    server = StdioServerParameters(command=config["command"], args=config["args"], cwd=config["cwd"])
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         return sorted(tool.name for tool in (await session.list_tools()).tools)
 
 
-manager = get_plugin_manager()
 found = asyncio.run(asyncio.wait_for(tools(), 120))
 assert {"get-documentation", "list-sections", "svelte-autofixer"} <= set(found), found
 print("MCP tools:", ", ".join(found))

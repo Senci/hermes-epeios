@@ -8,7 +8,8 @@ Reports about generated projects are welcome too: an insecure default in a templ
 
 ## Scope
 
-- The generator writes files into a directory the user names, and refuses names that could leave it.
+- The generator writes files into a directory the user names, and refuses to write through symbolic
+  links that lead out of it.
 - The templates are meant to be safe by default: a content security policy without inline scripts, session cookies that
   scripts cannot read, row level security on every table, closed AI endpoints.
 - Vulnerabilities in dependencies belong to their projects. Tell us if a pinned version is affected.

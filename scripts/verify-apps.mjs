@@ -15,8 +15,10 @@ const cases = Object.fromEntries(
 // Combinations the presets alone do not cover. `later` goes through `add`.
 Object.assign(cases, {
 	'dashboard-auth': { preset: 'dashboard', capabilities: ['auth'] },
-	'ai-auth': { preset: 'ai-app', capabilities: ['auth'] },
 	'added-later': { preset: 'minimal', later: ['charts', 'table', 'flow', 'offline', 'pwa', 'seo', 'content'] },
+	'dashboard-everything': { preset: 'dashboard', capabilities: ['auth', 'ai', 'content', 'seo', 'pwa', 'offline', 'flow'] },
+	'desktop-docs': { preset: 'desktop-app', capabilities: ['content'] },
+	'ai-auth-seo': { preset: 'ai-app', capabilities: ['auth', 'seo'] },
 	experimental: { preset: 'minimal', capabilities: ['experimental'] },
 	'fullstack-ai': { preset: 'fullstack', capabilities: ['ai', 'content', 'flow', 'pwa', 'seo'] },
 	'one-locale': { preset: 'website', locales: ['en'] },

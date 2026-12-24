@@ -19,7 +19,7 @@
 <section>
 	<h1>{{title}}</h1>
 	<p>Gateway: <output>{$gateway}</output></p>
-	<button type="button" onclick={increase}>Clicked {count} times</button>
+	<button type="button" onclick={increase}>Clicks: {count}</button>
 </section>
 
 <style>

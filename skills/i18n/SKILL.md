@@ -24,7 +24,7 @@ Typed messages with Paraglide, localized URLs, and correct formats for numbers a
 ## Procedure for a language
 
 1. Add the tag to `locales` in `project.inlang/settings.json` and create `messages/<tag>.json` with every key.
-2. Add `/<tag>` pages to `tests/e2e/pages.e2e.ts`.
+2. Add the tag to `locales` in `tests/e2e/pages.e2e.ts`. That covers every page listed there.
 3. Check the longest texts on a narrow screen. For Arabic or Hebrew use logical classes (`ms-`, `pe-`, `text-start`).
 4. Done when no file lacks a key, `bun run verify` passes and a speaker of the language has read it, or the user knows
    that nobody did.
@@ -33,14 +33,16 @@ Typed messages with Paraglide, localized URLs, and correct formats for numbers a
 
 - Build links with `resolve(localized('/path'))`, or visitors fall back to the base language.
 - Whole sentences as messages. Do not glue fragments; word order differs.
-- Plurals through message variants, never `count === 1`. Several languages have more than two forms.
-- Dates, numbers, currency, lists: `Intl` with `getLocale()`. Pass a fixed time zone on the server, or server and browser
-  render different texts.
+- Plurals through message variants, never `count === 1`. Several languages have more than two forms:
+  `"results": [{ "declarations": ["input count", "local n = count: plural"], "selectors": ["n"],
+  "match": { "n=one": "{count} result", "n=other": "{count} results" } }]`
+- Dates, numbers, currency, lists: `Intl` with `getLocale()`. Pass a fixed time zone on the server, or server and
+  browser render different texts.
 - Name languages in themselves: Deutsch, not German.
 
 ## Pitfalls
 
 - Call `m.x()` when rendering, not at module level. On the server that would freeze the first visitor's language.
 - `src/lib/paraglide/` is generated. If imports from it fail in a fresh clone, run `bun install` or `bun run prepare`.
-- Error messages from Zod and Supabase are English. Map codes to your own messages.
+- Error messages from Zod and Supabase are English by default. Map codes to your own messages.
 - The Tauri preset has no localized URLs. It stores the choice with `setLocale`.

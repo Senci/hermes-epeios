@@ -24,7 +24,8 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
+before you change it.
 
 ## What you get
 

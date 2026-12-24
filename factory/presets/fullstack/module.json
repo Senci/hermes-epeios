@@ -36,10 +36,17 @@
 		}
 	},
 	"slots": {
-		"nav.items": "{ path: '/projects', label: () => m.projects_title() }",
+		"nav.items": "{ path: '/projects', label: () => m.projects_title() },",
 		"nav.imports": "import { m } from '#lib/paraglide/messages.js';",
 		"e2e.pages": [
 			"'/',"
 		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"sitemap.paths": "'/',"
+			}
+		}
 	}
 }

@@ -1,4 +1,4 @@
-/** Line diff in unified style. The files involved are short, so the simple quadratic method is enough. */
+/** Line diff in unified style. One side is always a short template, so the simple quadratic method is enough. */
 export function changes(before, after) {
 	const a = before.split('\n');
 	const b = after.split('\n');

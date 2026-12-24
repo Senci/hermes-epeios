@@ -15,7 +15,7 @@ A streaming chat on the AI SDK. It talks to any OpenAI-compatible endpoint, host
 ## When to use
 
 - Chat, assistants, summarising, extraction, retrieval over the user's own content.
-- To add AI to an existing app, run `epeios add ai`.
+- To add AI to an existing app: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add ai --dir <project>`.
 
 ## Create
 
@@ -24,23 +24,27 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
+before you change it.
 
 ## What you get
 
 - `src/lib/server/ai.ts`: the model, from `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL`.
 - `src/routes/api/chat/+server.ts`: validates, limits and streams.
 - `src/lib/components/chat.svelte`: messages, stop, retry.
-- The endpoint is closed until you add `--with auth` or set `AI_ALLOW_ANONYMOUS=true`.
+- `src/lib/server/chat-access.ts`: who may chat. With the `auth` capability, signed-in users. Without it, everyone in
+  `bun run dev` and nobody in production until `AI_ALLOW_ANONYMOUS=true`.
 
 ## Make it theirs
 
 1. Settle the task, the model endpoint and who may use it. An open endpoint spends the owner's money.
-2. Write the system prompt on the server. Collect a few real inputs with expected results and check them after each change.
-3. Add tools only when needed. Validate their input with Zod, check permissions inside the tool, and ask the user before
+2. Put `AI_BASE_URL`, `AI_MODEL` and, if needed, `AI_API_KEY` into `.env`. Until then the chat answers 503.
+3. Write the system prompt on the server: the `instructions` option of `streamText` in `+server.ts`. Collect a few real
+   inputs with expected results and check them after each change.
+4. Add tools only when needed. Validate their input with Zod, check permissions inside the tool, and ask the user before
    anything that writes, sends or pays.
-4. Set limits: input size, output tokens, requests per user.
-5. Done when a stream can be stopped, a provider failure is explained, and `bun run verify` passes.
+5. Set limits. Sizes are in `src/lib/chat-limits.ts`; a limit of requests per user is not included.
+6. Done when a stream can be stopped, a provider failure is explained, and `bun run verify` passes.
 
 ## Pitfalls
 

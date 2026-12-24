@@ -6,7 +6,7 @@ const entries = [
 	{ path: '/docs/setup', title: 'Setup', heading: 'Windows', id: 'windows', text: 'Run it' },
 	{ path: '/docs/faq', title: 'Questions', heading: '', text: 'About windows and setup' },
 	{ path: '/docs/menu', title: 'Menü', heading: '', text: 'word '.repeat(60) + 'needle at the end' }
-];
+].map((entry) => ({ ...entry, locale: 'en' }));
 const paths = (query: string) => search(entries, query).map(({ path, id }) => path + (id ?? ''));
 
 describe('search', () => {

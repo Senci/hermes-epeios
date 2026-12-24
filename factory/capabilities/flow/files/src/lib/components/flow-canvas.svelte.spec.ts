@@ -48,7 +48,7 @@ it('moves and removes nodes by keyboard and writes the change back', async () =>
 	await userEvent.keyboard('{Enter}{ArrowRight}');
 	await expect.poll(() => nodes()[0]?.position.x).toBeGreaterThan(0);
 
-	await userEvent.keyboard('{Backspace}');
+	await userEvent.keyboard('{Delete}');
 	await expect.poll(() => nodes().map(({ id }) => id)).toEqual(['b']);
 	expect(edges()).toEqual([]);
 });

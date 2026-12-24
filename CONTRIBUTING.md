@@ -1,11 +1,14 @@
 # Contributing
 
-You need Node.js 22.17 or newer, Bun, and a Chromium or Chrome (`CHROMIUM_PATH` points at an installed one).
+You need Node.js 22.17 or newer, Bun, Hermes Agent for the last command, and a Chromium or Chrome (`CHROMIUM_PATH`
+points at an installed one).
 
 ```sh
 node --test tests/*.test.mjs                 # composer, CLI, audit rules, skills
 node scripts/verify-apps.mjs dashboard       # generate one preset and run its full `verify`
-node scripts/verify-apps.mjs                 # all presets (slow)
+node scripts/verify-apps.mjs                 # all presets and extra combinations (slow)
+node scripts/build-reference.mjs             # rewrite docs/reference after changing modules or audit rules
+sh tests/hermes/check.sh                     # install the last commit into a throwaway Hermes home
 ```
 
 ## Modules
@@ -19,7 +22,7 @@ Order is base, adapter, capabilities (requirements first), preset. A later modul
 | Key in `module.json` | Meaning |
 | --- | --- |
 | `summary` | one line for `epeios list` |
-| `dependencies`, `devDependencies`, | package **names**; versions come from `factory/versions.json` |
+| `dependencies`, `devDependencies` | package **names**; versions come from `factory/versions.json` |
 | `scripts` | added to `package.json` |
 | `merge` | JSON patches by file: objects merge, arrays are united (`messages/en.json`, `tsconfig.json`, ...) |
 | `slots` | text for `@@slot@@` lines in any template; a string or an array of lines |
@@ -33,6 +36,8 @@ Template files may use `{{name}}`, `{{title}}`, `{{crate}}`, `{{baseLocale}}` an
 
 ### Slots
 
+These are the slots capabilities use most. `grep -rho '@@[a-z0-9.-]*@@' factory | sort -u` lists all of them.
+
 | Slot | File |
 | --- | --- |
 | `vite.imports`, `vite.plugins`, `kit.adapter`, `kit.options`, `kit.compiler`, `csp` | `vite.config.ts` |
@@ -40,10 +45,11 @@ Template files may use `{{name}}`, `{{title}}`, `{{crate}}`, `{{baseLocale}}` an
 | `types.imports`, `types.app` | `src/app.d.ts` |
 | `hooks.imports`, `hooks.handlers`, `hooks.sequence` | `src/hooks.server.ts` |
 | `nav.imports`, `nav.items` | `src/lib/navigation.ts` |
-| `layout.imports`, `layout.actions`, `layout.footer` | `src/routes/+layout.svelte` |
+| `layout.imports`, `layout.runtime`, `layout.script`, `layout.actions`, `layout.language`, `layout.footer` | `src/routes/+layout.svelte` |
 | `app.head`, `css.imports` | `src/app.html`, `src/app.css` |
 | `e2e.pages`, `e2e.servers`, `e2e.env` | `tests/e2e/pages.e2e.ts` (paths without locale), `playwright.config.ts` |
-| `supabase.config` | `supabase/config.toml` |
+| `supabase.config`, `docker.build` | `supabase/config.toml`, `Dockerfile` |
+| `sitemap.imports`, `sitemap.paths`, `docs.e2e` | `src/lib/sitemap.ts`, `tests/e2e/docs.e2e.ts`: only with `seo` or `content` |
 | `gitignore`, `prettierignore`, `eslint.config`, `prettier.plugins`, `prettier.options` | tooling |
 | `readme.setup`, `readme.commands`, `readme.sections`, `ci.steps` | `README.md`, CI workflow |
 

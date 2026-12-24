@@ -24,7 +24,8 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
+before you change it.
 
 ## What you get
 
@@ -33,17 +34,21 @@ Commit the green result before you change it.
 - `supabase/migrations/`, `supabase/tests/database/`: schema, policies and pgTAP tests.
 - The browser never talks to Supabase. The server does, with the user's own token, so policies always apply.
 
+To run it: `cp .env.example .env`, `bun run db:start`, `bun run dev`. The local stack does not send mail; read it at
+<http://localhost:54324>.
+
 ## Make it theirs
 
 1. Write down the entities, who owns each row, and who may read or change it. Confirm this with the user: it decides the
    policies.
 2. For each entity follow the skill `supabase`: migration, policies, pgTAP test, regenerated types.
 3. Build the pages with the skill `feature`.
-4. Delete the projects example, including its migration if it was never deployed.
+4. Delete the projects example: route, tests, texts, its entry in `src/lib/navigation.ts`, and its migration if it was
+   never deployed. Point `src/lib/after-login.ts` and the start page to your own page.
 5. Done when `bun run db:test` and `bun run verify` pass and a second user cannot see the first user's rows.
 
 ## Pitfalls
 
 - The end-to-end tests use a stand-in for Supabase. It knows nothing about policies; only `db:test` proves those.
 - `bun run db:start` needs Docker or a compatible engine.
-- Set `ORIGIN` in production, or form submissions are rejected.
+- Set `ORIGIN` to the public address in production, or forms can be rejected (skill `deployment`).

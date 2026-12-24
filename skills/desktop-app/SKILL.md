@@ -24,26 +24,28 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
+before you change it.
 
 ## What you get
 
 - `src/lib/desktop.ts`: the only file that calls Rust. It falls back to browser storage, so tests need no window.
 - `src-tauri/src/lib.rs`: the commands. `src-tauri/capabilities/default.json`: what the window may call.
+- `bun run desktop:dev`: the app in its own window, with reload.
 - Routes render only in the webview (`ssr = false`).
 
 ## Make it theirs
 
 1. Check the toolchain: `bun run tauri info`. Install what it reports missing with the user's consent.
 2. For each native feature write a Rust command that validates its input, list it in `build.rs`, allow it in
-   `capabilities/default.json`, and wrap it in `desktop.ts` with a Zod schema.
+   `capabilities/default.json` (`save_note` becomes `allow-save-note`), and wrap it in `desktop.ts` with a Zod schema.
 3. Choose the final `identifier` now. Changing it later moves the user's data folder.
-4. Replace the icon and run `bun run tauri icon`.
+4. Replace `src-tauri/icons/icon.png`, then `bun run tauri icon src-tauri/icons/icon.png`.
 5. Done when `bun run verify`, `cargo test` in `src-tauri` and `bun run desktop:build` pass, and you started the result.
 
 ## Pitfalls
 
 - Treat the webview as untrusted: check paths and sizes in Rust.
 - Allow single commands. Do not add broad file system or shell permissions for convenience.
-- Installers can only be built on their own operating system. Use a CI matrix.
+- Build installers on their own operating system, in a CI matrix. Cross-compiling works only for some formats.
 - Unsigned apps show warnings on macOS and Windows. Tell the user before release day.

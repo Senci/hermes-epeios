@@ -32,7 +32,7 @@
 		},
 		"messages/de.json": {
 			"tool_title": "Kontrastprüfer",
-			"tool_text": "Vergleicht eine Textfarbe mit ihrem Hintergrund nach WCAG 2.2.",
+			"tool_text": "Vergleiche eine Textfarbe mit ihrem Hintergrund nach WCAG 2.2.",
 			"tool_foreground": "Textfarbe",
 			"tool_background": "Hintergrundfarbe",
 			"tool_hex": "{label}, Hexwert",
@@ -46,7 +46,7 @@
 			"tool_sample_heading": "Großer Text",
 			"tool_sample": "Normaler Text in der Größe, in der die meisten Seiten gelesen werden.",
 			"tool_criterion": "Anforderung",
-			"tool_minimum": "Minimum",
+			"tool_minimum": "Mindestwert",
 			"tool_result": "Ergebnis",
 			"tool_pass": "Erfüllt",
 			"tool_fail": "Nicht erfüllt",
@@ -55,12 +55,19 @@
 			"tool_normal_aaa": "Normaler Text, AAA",
 			"tool_large_aaa": "Großer Text, AAA",
 			"tool_ui": "Bedienelemente und Grafiken, AA",
-			"tool_large_note": "Groß heißt mindestens 24 px, oder 18,66 px in Fettschrift."
+			"tool_large_note": "Als groß gilt Text ab 24 px oder ab 18,66 px in Fettschrift."
 		}
 	},
 	"slots": {
 		"e2e.pages": [
 			"'/',"
 		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"sitemap.paths": "'/',"
+			}
+		}
 	}
 }

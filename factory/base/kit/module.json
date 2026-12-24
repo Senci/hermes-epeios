@@ -98,9 +98,9 @@
 			"app_name": "{{title}}",
 			"skip_to_content": "Skip to content",
 			"nav_main": "Main",
-			"nav_home": "Home",
 			"language": "Language",
 			"error_title": "Something went wrong",
+			"error_not_found_title": "Page not found",
 			"error_not_found": "This page does not exist.",
 			"error_generic": "The page could not be shown. Please try again.",
 			"error_home": "Back to the start page"
@@ -110,9 +110,9 @@
 			"app_name": "{{title}}",
 			"skip_to_content": "Zum Inhalt springen",
 			"nav_main": "Hauptnavigation",
-			"nav_home": "Start",
 			"language": "Sprache",
 			"error_title": "Etwas ist schiefgelaufen",
+			"error_not_found_title": "Seite nicht gefunden",
 			"error_not_found": "Diese Seite gibt es nicht.",
 			"error_generic": "Die Seite konnte nicht angezeigt werden. Bitte versuche es erneut.",
 			"error_home": "Zur Startseite"
@@ -148,6 +148,12 @@
 		"tauri": {
 			"slots": {
 				"layout.runtime": "import { deLocalizeHref, getLocale, locales } from '#lib/paraglide/runtime.js';",
+				"layout.script": [
+					"",
+					"// Prerendered pages do not know their query, so a language link takes it over when it is used.",
+					"const keepQuery = (event: Event & { currentTarget: HTMLAnchorElement }) =>",
+					"\t(event.currentTarget.search = location.search);"
+				],
 				"layout.language": [
 					"<nav aria-label={m.language()} class=\"flex\">",
 					"\t{#each locales as locale (locale)}",
@@ -157,7 +163,8 @@
 					"\t\t\tlang={locale}",
 					"\t\t\taria-current={locale === getLocale() ? 'true' : undefined}",
 					"\t\t\tdata-sveltekit-reload",
-					"\t\t\tonclick={(event) => (event.currentTarget.search = location.search)}",
+					"\t\t\tonpointerdown={keepQuery}",
+					"\t\t\tonclick={keepQuery}",
 					"\t\t\tclass={[linkClass, 'uppercase']}",
 					"\t\t>",
 					"\t\t\t{locale}",

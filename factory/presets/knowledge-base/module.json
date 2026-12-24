@@ -29,6 +29,7 @@
 		"seo": {
 			"slots": {
 				"site.imports": "import Seo from '#lib/components/seo.svelte';",
+				"sitemap.paths": "'/',",
 				"home.head": [
 					"<Seo description={m.home_text()} />"
 				]

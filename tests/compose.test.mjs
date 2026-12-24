@@ -76,8 +76,8 @@ test('locales can be chosen and missing translations are reported', () => {
 test('bad input is refused with an explanation', () => {
 	const cases = [
 		[{ name: '../evil', preset: 'minimal' }, /not a valid project name/],
-		[{ name: 'x', preset: 'nope' }, /Unknown presets "nope"/],
-		[{ name: 'x', preset: 'minimal', capabilities: ['nope'] }, /Unknown capabilities "nope"/],
+		[{ name: 'x', preset: 'nope' }, /Unknown preset "nope"/],
+		[{ name: 'x', preset: 'minimal', capabilities: ['nope'] }, /Unknown capability "nope"/],
 		[{ name: 'x', preset: 'minimal', capabilities: ['auth'], adapter: 'static' }, /cannot be combined/],
 		[{ name: 'x', preset: 'dashboard', without: ['charts'] }, /depend on it/],
 		[{ name: 'x', preset: 'minimal', locales: ['../x'] }, /not a locale tag/],
@@ -92,6 +92,20 @@ test('JSON helpers merge arrays without duplicates and keep long arrays readable
 	assert.deepEqual(mergeJson({ a: [1], b: { c: 1 } }, { a: [1, 2], b: { d: 2 } }), { a: [1, 2], b: { c: 1, d: 2 } });
 	assert.equal(formatJson({ a: ['x', 'y'] }), '{\n\t"a": ["x", "y"]\n}');
 	assert.match(formatJson({ a: Array(20).fill('long-value') }), /\[\n\t\t"long-value",\n/);
+	// Prettier fills exactly 100 columns, a tab counting as two. The comma of a following key counts too.
+	const lines = (length, rest) => formatJson({ a: ['x'.repeat(length)], ...rest }).split('\n').length;
+	assert.deepEqual([lines(89), lines(90), lines(88, { b: 1 }), lines(89, { b: 1 })], [3, 5, 4, 6]);
+});
+
+test('an import two modules need appears once, also inside a longer list', () => {
+	for (const second of ids('capabilities').filter((id) => id !== 'tauri')) {
+		const options = { name: 'x', preset: 'fullstack', capabilities: [second] };
+		for (const [path, content] of compose(options).files) {
+			if (!/\.(ts|svelte)$/.test(path)) continue;
+			const imports = content.split('\n').filter((line) => /^\s*import .*;$/.test(line));
+			assert.equal(new Set(imports).size, imports.length, `${second}: ${path}`);
+		}
+	}
 });
 
 test('builds load no code from the network', () => {

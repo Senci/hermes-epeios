@@ -75,8 +75,8 @@
 			"hermes plugins enable {{name}}",
 			"```",
 			"",
-			"Then switch on **{{title}}** under **Capabilities > Plugins**. Hermes reloads it after every build. Check it with",
-			"`hermes plugins validate .` before you share it."
+			"Then switch on **{{title}}** under **Plugins** in Hermes Market (in the classic interface: Capabilities). Hermes reloads it",
+			"after every build. Check it with `hermes plugins validate .` before you share it."
 		],
 		"prettier.plugins": "plugins: ['prettier-plugin-svelte'],"
 	}

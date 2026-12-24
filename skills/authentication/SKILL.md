@@ -26,23 +26,30 @@ Email and password sign-in with Supabase Auth, sessions in `httpOnly` cookies, a
 
 ## Rules
 
-- Decide with `getClaims()`, which verifies the token. `getSession()` only reads the cookie; never trust it on the server.
-  `getUser()` asks the auth server and also notices deleted or banned users: use it before critical actions.
+- Decide with `getClaims()`, which verifies the token. `getSession()` only reads the cookie; never trust it on the
+  server. `getUser()` asks the auth server and also notices deleted or banned users: use it before critical actions.
 - Do not reveal whether an address has an account: same message, same status.
-- Redirect after sign-in only to paths inside the app. Use the helper the capability brings.
+- Redirect after sign-in only to paths inside the app. Use `safeNext` from `src/lib/server/safe-next.ts`.
 - Roles belong in `app_metadata` or a table. Users can edit `user_metadata`.
-- Sign-out is a `POST`. A link would be prefetched.
+- Sign-out is a `POST`. A link can be preloaded, or triggered by another site.
 
 ## More methods
 
-- **OAuth:** action calls `signInWithOAuth` with `skipBrowserRedirect`, redirect to the returned URL, exchange the code in
-  a callback route. Add the provider to `supabase/config.toml` and to the hosted project.
-- **Magic link, one-time code:** `signInWithOtp`. The existing confirm route handles the link.
+- **OAuth:** an action calls `signInWithOAuth` with `redirectTo` set to a callback route, then
+  `redirect(303, data.url, { external: true })`; without `external` SvelteKit 3 throws. The callback is a `+server.ts`
+  outside `(app)` that calls `exchangeCodeForSession(code)`. Add the origins of Supabase and the provider to
+  `form-action` in `vite.config.ts`, or Chrome blocks the redirect of a form without `use:enhance`. Add the provider to
+  `supabase/config.toml` and to the hosted project.
+- **Magic link:** `signInWithOtp`, plus an `[auth.email.template.magic_link]` like the confirmation template. The
+  existing confirm route handles its link. A typed code needs its own form and
+  `verifyOtp({ email, token, type: 'email' })`.
 - **Second factor:** `supabase.auth.mfa`; require `aal2` in the claims and in the policies.
 
 ## Pitfalls
 
-- The mail templates must link to the confirm route with `token_hash`. In the hosted project, copy them to the dashboard.
+- The mail templates must link to the confirm route with `token_hash`. In the hosted project, copy them to the
+  dashboard, or change `site_url` in `supabase/config.toml` and run `supabase config push`, which sends every
+  setting the file declares.
 - Pages of signed-in users must not reach a shared cache. The hook marks them `private, no-store`; keep that.
 - Rate limits, leaked-password protection and an own mail server are settings of the hosted project. List them for the
   user before launch.

@@ -24,12 +24,13 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
+before you change it.
 
 ## What you get
 
 - `src/lib/components/seo.svelte`: title, description, canonical URL, `hreflang`, Open Graph.
-- `sitemap.xml` and `robots.txt`, generated from the routes.
+- `sitemap.xml` from the list in `src/lib/sitemap.ts`, and `robots.txt`.
 - All text in `messages/<locale>.json`.
 
 ## Make it theirs
@@ -45,4 +46,5 @@ Commit the green result before you change it.
 
 - A static host does not run `src/hooks.server.ts`. Configure the security headers there (skill `deployment`).
 - A contact form needs a server or a form service. Say so instead of building a form that goes nowhere.
-- New pages must be reachable by a link, or listed in `entries`, to be prerendered.
+- A new page must be reachable by a link, or listed in `prerender.entries`, to be prerendered. Also add it to
+  `src/lib/sitemap.ts` and `tests/e2e/pages.e2e.ts`; nothing does that for you.

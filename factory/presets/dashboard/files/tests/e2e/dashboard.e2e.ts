@@ -18,6 +18,17 @@ test('the period is kept in the address, and an unknown one falls back', async (
 	await expect(page.getByRole('link', { name: '30 days' })).toHaveAttribute('aria-current', 'true');
 });
 
+test('another language opens with the same period, in a new tab too', async ({ page, context }) => {
+	await page.goto('/dashboard?days=7');
+	const german = page.getByRole('navigation', { name: 'Language' }).getByText('de');
+	await expect(page.locator('.lc-area-path').first()).toBeVisible();
+	const opened = context.waitForEvent('page');
+	await german.click({ button: 'middle' });
+	await expect(await opened).toHaveURL(/\/de\/dashboard\?days=7$/);
+	await german.click();
+	await expect(page).toHaveURL(/\/de\/dashboard\?days=7$/);
+});
+
 test('orders can be searched by their visible status', async ({ page }) => {
 	await page.goto('/dashboard');
 	const table = page.getByRole('table', { name: 'Latest orders' });
@@ -35,5 +46,6 @@ test.describe('without JavaScript', () => {
 		await page.getByRole('link', { name: '90 days' }).click();
 		const rows = page.getByRole('table', { name: 'Revenue per day' }).getByRole('row');
 		await expect(rows).toHaveCount(91);
+		await expect(rows.last()).toBeVisible();
 	});
 });

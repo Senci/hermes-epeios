@@ -16,7 +16,7 @@
 			"list_new": "New entry",
 			"list_add": "Add",
 			"list_empty": "Nothing here yet. Add your first entry above.",
-			"list_loading": "Loading …",
+			"list_loading": "Loading…",
 			"list_open": "{count} open",
 			"list_entries": "Entries",
 			"list_delete": "Delete “{text}”",
@@ -41,5 +41,12 @@
 		"e2e.pages": [
 			"'/',"
 		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"sitemap.paths": "'/',"
+			}
+		}
 	}
 }

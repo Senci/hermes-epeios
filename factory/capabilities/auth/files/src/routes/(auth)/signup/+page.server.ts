@@ -7,7 +7,7 @@ import { getLocale } from '#lib/paraglide/runtime.js';
 import { email, newPassword, readForm } from '#lib/server/forms.js';
 import type { Actions } from './$types';
 
-// These errors occur only for addresses that already have an account, so they look like a success.
+// These can reveal that an address is known, so they are logged and look like a success.
 const KNOWN_ADDRESS = ['user_already_exists', 'email_exists', 'over_email_send_rate_limit'];
 
 export const actions: Actions = {
@@ -27,8 +27,8 @@ export const actions: Actions = {
 			const errors: Record<string, string[]> = { password: [m.auth_error_password_weak()] };
 			return fail(400, { email: values.email, errors });
 		}
+		if (error) console.error('Sign-up failed:', error.code, error.message);
 		if (error && !KNOWN_ADDRESS.includes(error.code ?? '')) {
-			console.error('Sign-up failed:', error.code, error.message);
 			return fail(503, { email: values.email, message: m.auth_error_unavailable() });
 		}
 		// Only when `enable_confirmations` is off.

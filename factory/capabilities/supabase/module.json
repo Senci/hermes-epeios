@@ -73,8 +73,9 @@
 			"policies, and grants the operations it needs to `authenticated` or `anon`. `bun run db:test` fails when a",
 			"table lacks row level security.",
 			"",
-			"In production, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and apply migrations with",
-			"`bunx supabase@{{supabaseCli}} db push`."
+			"In production, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Connect the hosted project once with",
+			"`bunx supabase@{{supabaseCli}} link`, then apply migrations with `bunx supabase@{{supabaseCli}} db push --remote`.",
+			"Without `--remote` they go to the local database."
 		],
 		"eslint.config": [
 			"// Written by `bun run db:types`.",

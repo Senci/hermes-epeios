@@ -19,9 +19,12 @@ Schema, row level security and typed access for a SvelteKit app. The database de
 ## Procedure
 
 1. For each table answer: who may select, insert, update, delete? If you cannot, ask.
-2. `bunx supabase migration new <name>` and write the SQL. Follow the pattern below.
-3. Write the pgTAP test: the owner can, another user cannot, an anonymous visitor cannot.
-4. `bun run db:reset && bun run db:test && bun run db:types`. Done when the tests pass and the types are committed.
+2. `bunx supabase@<version> migration new <name>`, with the version from the `db:*` scripts, and write the SQL. Follow
+   the pattern below.
+3. Write the pgTAP test: the owner can, another user cannot, an anonymous visitor cannot. Start from
+   `references/policy-test.md`; without its `grant execute` line every assertion under an API role fails.
+4. `bun run db:start` once, then `bun run db:reset && bun run db:test && bun run db:types`. Done when the tests pass and
+   the types are committed.
 5. Query with `event.locals.supabase` in `load`, actions or endpoints. Handle `error` on every call.
 
 ```sql
@@ -45,7 +48,8 @@ create policy "Owners delete" on public.notes for delete to authenticated
 
 ## Rules
 
-- New tables start without privileges: grant what is needed, per operation. An update policy needs `using` and `with check`.
+- New tables start without privileges: grant what is needed, per operation. An update policy needs `using` and
+  `with check`.
 - Wrap `auth.uid()` in `(select ...)`, so Postgres evaluates it once per query. Index the columns policies use.
 - `security definer` functions live in a private schema with `set search_path = ''` and check the caller themselves.
 - Never edit a migration that was deployed. Add a new one, and make destructive steps a separate release.
@@ -55,5 +59,7 @@ create policy "Owners delete" on public.notes for delete to authenticated
 
 - A query blocked by a policy returns no rows, not an error.
 - Views bypass policies unless created with `security_invoker = true`.
+- CLI commands act on the local database. The hosted one needs `--remote`: `supabase db push --remote`.
 - `db:start` needs Docker or a compatible engine. Without one, say that the policies were not tested.
-- Realtime and direct uploads need a browser client. Read `references/browser-client.md` first; it weakens cookie safety.
+- Realtime and direct uploads need a browser client. Read `references/browser-client.md` first; it weakens cookie
+  safety.

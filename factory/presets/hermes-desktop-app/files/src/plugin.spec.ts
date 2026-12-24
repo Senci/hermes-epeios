@@ -17,10 +17,10 @@ it('mounts the app in a shadow root and cleans up', async () => {
 	// Strict mode runs effects twice, as a hot reload in Hermes does.
 	root.render(createElement(StrictMode, null, createElement(render!)));
 
-	const button = page.getByRole('button', { name: 'Clicked 0 times' });
+	const button = page.getByRole('button', { name: 'Clicks: 0' });
 	await expect.element(button).toBeVisible();
 	await button.click();
-	await expect.element(page.getByRole('button', { name: 'Clicked 1 times' })).toBeVisible();
+	await expect.element(page.getByRole('button', { name: 'Clicks: 1' })).toBeVisible();
 	expect(ctx.storage.get('count', 0)).toBe(1);
 	expect(document.head.querySelectorAll('style')).toHaveLength(stylesBefore);
 

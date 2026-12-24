@@ -17,13 +17,13 @@
 	--secondary: oklch(0.97 0 0);
 	--secondary-foreground: oklch(0.205 0 0);
 	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
+	--muted-foreground: oklch(0.54 0 0); /* 4.5:1 on --muted and --accent */
 	--accent: oklch(0.97 0 0);
 	--accent-foreground: oklch(0.205 0 0);
 	--destructive: oklch(0.577 0.245 27.325);
 	--border: oklch(0.922 0 0);
 	--input: oklch(0.64 0 0); /* 3:1 on the background, so fields stay visible */
-	--ring: oklch(0.708 0 0);
+	--ring: oklch(0.269 0 0); /* components draw it at 50 %, which still has to reach 3:1 */
 	--chart-1: oklch(0.87 0 0);
 	--chart-2: oklch(0.556 0 0);
 	--chart-3: oklch(0.439 0 0);
@@ -37,7 +37,7 @@
 	--sidebar-accent: oklch(0.97 0 0);
 	--sidebar-accent-foreground: oklch(0.205 0 0);
 	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
+	--sidebar-ring: oklch(0.269 0 0);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,7 +59,7 @@
 		--destructive: oklch(0.704 0.191 22.216);
 		--border: oklch(1 0 0 / 10%);
 		--input: oklch(1 0 0 / 40%);
-		--ring: oklch(0.556 0 0);
+		--ring: oklch(0.8 0 0);
 		--chart-1: oklch(0.87 0 0);
 		--chart-2: oklch(0.556 0 0);
 		--chart-3: oklch(0.439 0 0);
@@ -72,7 +72,7 @@
 		--sidebar-accent: oklch(0.269 0 0);
 		--sidebar-accent-foreground: oklch(0.985 0 0);
 		--sidebar-border: oklch(1 0 0 / 10%);
-		--sidebar-ring: oklch(0.556 0 0);
+		--sidebar-ring: oklch(0.8 0 0);
 	}
 }
 
@@ -120,10 +120,17 @@
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-border outline-ring;
 	}
 	body {
 		@apply bg-background text-foreground;
+	}
+}
+
+/* Focus rings are shadows, which this mode removes. */
+@media (forced-colors: active) {
+	:focus-visible {
+		outline: 2px solid;
 	}
 }
 

@@ -10,6 +10,9 @@ const BINARY = /\.(png|ico|icns|woff2)$/;
 const SLOT_LINE = /^([ \t]*)@@([a-z0-9.-]+)@@[ \t]*\r?\n?/gm;
 const INLINE = /\{\{([A-Za-z]+)\}\}/g;
 
+/** Folders of modules, in the order they are composed, with the word for one of them. */
+const KINDS = { base: 'base', adapters: 'adapter', capabilities: 'capability', presets: 'preset' };
+
 export class FactoryError extends Error {}
 
 /** Closes the gaps slots leave, so that untouched output passes Prettier. */
@@ -34,7 +37,7 @@ function walk(dir) {
 
 export function loadModules() {
 	const modules = new Map();
-	for (const kind of ['base', 'adapters', 'capabilities', 'presets']) {
+	for (const kind of Object.keys(KINDS)) {
 		for (const entry of readdirSync(join(FACTORY_ROOT, kind), { withFileTypes: true })) {
 			if (!entry.isDirectory()) continue;
 			const dir = join(FACTORY_ROOT, kind, entry.name);
@@ -49,11 +52,9 @@ export function resolveSelection({ preset, capabilities = [], without = [], adap
 	const modules = loadModules();
 	const get = (id, kind) => {
 		const found = modules.get(id);
-		if (!found || (kind && found.kind !== kind)) {
-			const known = [...modules.values()].filter((m) => !kind || m.kind === kind).map((m) => m.id);
-			throw new FactoryError(`Unknown ${kind ?? 'module'} "${id}". Known: ${known.join(', ')}.`);
-		}
-		return found;
+		if (found?.kind === kind) return found;
+		const known = [...modules.values()].filter((module) => module.kind === kind).map((module) => module.id);
+		throw new FactoryError(`Unknown ${KINDS[kind]} "${id}". Known: ${known.join(', ')}.`);
 	};
 
 	const presetModule = get(preset, 'presets');
@@ -110,28 +111,31 @@ export function mergeJson(target, patch) {
 	return target;
 }
 
-/** Prettier's JSON layout: objects always expand, arrays stay on one line when they fit. */
-export function formatJson(value, indent = '', lead = 0) {
+/**
+ * Prettier's JSON layout: objects always expand, arrays stay on one line when they fit into 100 columns.
+ * `taken` counts the columns next to the value: its key, and a comma behind it.
+ */
+export function formatJson(value, indent = '', taken = 0) {
 	const inner = `${indent}\t`;
 	if (Array.isArray(value)) {
 		const flat = `[${value.map((item) => JSON.stringify(item)).join(', ')}]`;
 		const scalar = value.every((item) => item === null || typeof item !== 'object');
-		if (value.length === 0 || (scalar && indent.length * 2 + lead + flat.length < 100)) return flat;
+		if (value.length === 0 || (scalar && indent.length * 2 + taken + flat.length <= 100)) return flat;
 		return `[\n${value.map((item) => inner + formatJson(item, inner)).join(',\n')}\n${indent}]`;
 	}
 	if (value && typeof value === 'object') {
 		const entries = Object.entries(value);
 		if (entries.length === 0) return '{}';
-		const lines = entries.map(([key, item]) => {
+		const lines = entries.map(([key, item], index) => {
 			const name = `${JSON.stringify(key)}: `;
-			return inner + name + formatJson(item, inner, name.length + 1);
+			return inner + name + formatJson(item, inner, name.length + (index < entries.length - 1 ? 1 : 0));
 		});
 		return `{\n${lines.join(',\n')}\n${indent}}`;
 	}
 	return JSON.stringify(value);
 }
 
-const sorted = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)));
+export const sorted = (object) => Object.fromEntries(Object.entries(object).sort(([a], [b]) => (a < b ? -1 : 1)));
 
 function pin(names = []) {
 	return Object.fromEntries(
@@ -154,8 +158,9 @@ function variants(module, selected) {
 export function compose(options) {
 	const { name, preset, locales = ['en', 'de'] } = options;
 	if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(name)) {
-		throw new FactoryError(`"${name}" is not a valid project name (lowercase letters, digits, hyphens).`);
+		throw new FactoryError(`"${name}" is not a valid project name (up to 63 lowercase letters, digits, hyphens). Choose one with --name.`);
 	}
+	if (locales.length === 0 || new Set(locales).size < locales.length) throw new FactoryError('Name each locale once, and at least one.');
 	for (const locale of locales) {
 		if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale)) throw new FactoryError(`"${locale}" is not a locale tag.`);
 	}
@@ -168,10 +173,10 @@ export function compose(options) {
 	for (const module of modules) {
 		for (const part of variants(module, selected)) {
 			for (const [slot, content] of Object.entries(part.slots ?? {})) {
-				const text = Array.isArray(content) ? content.join('\n') : content;
+				const lines = [content].flat().flatMap((text) => text.split('\n'));
+				const present = (slots[slot] ??= []);
 				// Two modules may need the same import.
-				if (slot.endsWith('.imports') && slots[slot]?.some((entry) => entry.text === text)) continue;
-				(slots[slot] ??= []).push({ module: module.id, text });
+				present.push(...lines.filter((line) => !(/^import .*;$/.test(line) && present.includes(line))));
 			}
 			for (const [file, patch] of Object.entries(part.merge ?? {})) {
 				json[file] = mergeJson(json[file] ?? {}, structuredClone(patch));
@@ -186,7 +191,7 @@ export function compose(options) {
 		for (const path of walk(root)) {
 			// `_dot_` keeps template dotfiles visible in the plugin repository and to reviewers.
 			const target = relative(root, path).split(sep).join('/').replaceAll('_dot_', '.');
-			files.set(target, { path, module: module.id });
+			files.set(target, path);
 		}
 	}
 
@@ -198,11 +203,10 @@ export function compose(options) {
 	if (adaptTests.length > 0) {
 		const names = adaptTests.map((path) => `'${path.replace('tests/e2e/', '**/')}'`);
 		const line = `testIgnore: [${names.join(', ')}],`;
-		const text = [
+		(slots['e2e.options'] ??= []).push(
 			'// TODO: these samples expect English first and German second. Adapt them, then remove this list.',
-			line.length <= 96 ? line : `testIgnore: [\n\t${names.join(',\n\t')}\n],`
-		];
-		(slots['e2e.options'] ??= []).push({ module: 'locales', text: text.join('\n') });
+			...(line.length <= 98 ? [line] : ['testIgnore: [', ...names.map((name) => `\t${name},`), '],'])
+		);
 	}
 
 	const vars = {
@@ -232,13 +236,12 @@ export function compose(options) {
 		fill(
 			text.replace(SLOT_LINE, (_, indent, slot) => {
 				usedSlots.add(slot);
-				const lines = (slots[slot] ?? []).flatMap((entry) => entry.text.split('\n'));
-				return lines.map((line) => (line ? indent + line : '') + '\n').join('');
+				return (slots[slot] ?? []).map((line) => (line ? indent + line : '') + '\n').join('');
 			})
 		);
 
 	const output = new Map();
-	for (const [target, { path }] of files) {
+	for (const [target, path] of files) {
 		if (BINARY.test(target)) output.set(target, readFileSync(path));
 		else output.set(target, tidy(render(readFileSync(path, 'utf8')), /\.(ts|js|svelte)$/.test(target)));
 	}
@@ -263,20 +266,20 @@ export function compose(options) {
 			if (Object.keys(content.dependencies).length === 0) delete content.dependencies;
 			for (const dependency of Object.keys(content.dependencies ?? {})) delete content.devDependencies[dependency];
 		}
-		output.set(target, `${fill(formatJson(content))}\n`);
+		output.set(target, `${fill(target === 'package.json' ? JSON.stringify(content, null, '\t') : formatJson(content))}\n`);
 	}
 
 	const orphans = Object.keys(slots).filter((slot) => !usedSlots.has(slot));
 	if (orphans.length > 0) throw new FactoryError(`Slots without a place in any file: ${orphans.join(', ')}.`);
 
-	const extra = capabilities.filter((id) => !modules.at(-1).capabilities.includes(id));
-	const removed = modules.at(-1).capabilities.filter((id) => !capabilities.includes(id));
+	const inPreset = modules.at(-1).capabilities;
+	const extra = capabilities.filter((id) => !inPreset.includes(id));
+	const removed = inPreset.filter((id) => !capabilities.includes(id));
 	const state = { epeios: factoryVersion, name, preset, adapter, capabilities: extra, without: removed, locales };
 	output.set(STATE_FILE, `${formatJson(state)}\n`);
 	return {
 		adaptTests,
 		files: new Map([...output].sort(([a], [b]) => (a < b ? -1 : 1))),
-		slots,
 		capabilities,
 		adapter,
 		untranslated,

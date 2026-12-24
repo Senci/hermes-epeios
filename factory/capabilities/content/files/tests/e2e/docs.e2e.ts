@@ -12,9 +12,4 @@ test('the search announces the number of results and leads to a section', async 
 	await expect(page).toHaveURL(/\/docs\/writing/);
 	await expect(input).toHaveValue('');
 });
-
-test('a document without a translation says so and keeps the language', async ({ page }) => {
-	await page.goto('/de/docs/writing');
-	await expect(page.getByRole('article')).toHaveAttribute('lang', 'en');
-	await expect(page.getByText('noch nicht übersetzt')).toBeVisible();
-});
+@@docs.e2e@@

@@ -10,7 +10,17 @@
 			"## Deploy",
 			"",
 			"`docker build -t {{name}} .` creates an image that runs as an unprivileged user on port 3000 and answers",
-			"`/healthz`. Set `ORIGIN` to the public URL, or form submissions are rejected."
+			"`/healthz`. Set `ORIGIN` to the public URL: otherwise the app assumes `https` and the `Host` header of the request."
 		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"docker.build": [
+					"# The public address, for canonical links and the sitemap: docker build --build-arg SITE_URL=https://...",
+					"ARG SITE_URL"
+				]
+			}
+		}
 	}
 }

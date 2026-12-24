@@ -28,7 +28,11 @@
 	// The last valid colours stay in place while someone types.
 	let colors = $state.raw({ text: '#1a5fb4', on: '#ffffff' });
 	const ratio = $derived(contrastRatio(colors.text, colors.on));
-	const format = $derived(new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 }));
+	// Rounded down, or 4.499 would read as 4.5 and still fail.
+	const format = new Intl.NumberFormat(getLocale(), {
+		maximumFractionDigits: 2,
+		roundingMode: 'floor'
+	});
 
 	const address = () =>
 		resolve(`${localized('/')}?text=${colors.text.slice(1)}&on=${colors.on.slice(1)}`);
@@ -85,7 +89,7 @@
 			<Button variant="outline" size="lg" onclick={swap}>{m.tool_swap()}</Button>
 			<Button variant="outline" size="lg" onclick={copy}>{m.tool_copy()}</Button>
 		</div>
-		<p role="status" class="text-sm text-muted-foreground empty:hidden">
+		<p role="status" class="text-sm text-muted-foreground">
 			{#if copied !== undefined}{copied ? m.tool_copied() : m.tool_copy_failed()}{/if}
 		</p>
 	</form>
@@ -111,9 +115,9 @@
 		<table class="mt-4 w-full text-sm">
 			<thead class="text-left text-muted-foreground">
 				<tr class="border-b">
-					<th class="py-2 pr-3 font-normal">{m.tool_criterion()}</th>
-					<th class="py-2 pr-3 font-normal">{m.tool_minimum()}</th>
-					<th class="py-2 font-normal">{m.tool_result()}</th>
+					<th scope="col" class="py-2 pr-3 font-normal">{m.tool_criterion()}</th>
+					<th scope="col" class="py-2 pr-3 font-normal">{m.tool_minimum()}</th>
+					<th scope="col" class="py-2 font-normal">{m.tool_result()}</th>
 				</tr>
 			</thead>
 			<tbody>

@@ -1,5 +1,7 @@
 export interface SearchEntry {
 	path: string;
+	/** Language of the text, which is another one for untranslated documents. */
+	locale: string;
 	title: string;
 	/** Empty for the document itself, which comes before its sections. */
 	heading: string;
