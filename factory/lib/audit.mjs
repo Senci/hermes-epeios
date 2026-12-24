@@ -9,7 +9,7 @@ const SQL = /^supabase\/(migrations|schemas)\/.*\.sql$/;
 const TEST = /(^|\/)(tests?|e2e)\/|\.(spec|test|e2e)\./;
 
 // [id, severity, topic, file filter, pattern, message]
-const RULES = [
+export const RULES = [
 	['secret-in-public-env', 'error', 'security', /(^|\/)(\.env[^/]*|src\/env\.[jt]s)$/, /PUBLIC_\w*(SECRET|SERVICE_ROLE|PRIVATE)\w*/, 'A secret-looking variable has a PUBLIC_ name, so it reaches the browser.'],
 	['raw-html', 'warn', 'security', SVELTE, /\{@html\s/, 'Rendered as raw HTML. Confirm the value can never contain user or model input.'],
 	['get-session-on-server', 'error', 'security', CODE, /\.auth\.getSession\(/, 'getSession() does not verify the token. Use getClaims() to decide who the user is.'],
