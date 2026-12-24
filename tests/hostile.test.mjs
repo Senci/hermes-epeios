@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -100,4 +100,12 @@ test('.env is never read, so its values cannot be reported', (t) => {
 	const { stdout } = run('audit', dir, '--topic', 'security');
 	assert.match(stdout, /\.env\.example:1/);
 	assert.doesNotMatch(stdout, /\.env:|\.env\.local|hunter2/);
+});
+
+test('~ is the home folder, also when no shell has replaced it', (t) => {
+	const { root } = project(t, {});
+	const home = { ...process.env, HOME: root, USERPROFILE: root };
+	const { status } = spawnSync(process.execPath, [cli, 'create', '~/new app', '--preset', 'minimal'], { encoding: 'utf8', env: home, cwd: root });
+	assert.equal(status, 0);
+	assert.ok(existsSync(join(root, 'new app', 'package.json')));
 });

@@ -4,6 +4,8 @@
 
 - Settings: languages of new projects and the folder for them, in Hermes Desktop or with `hermes plugins config epeios`.
 - Guides for settings and troubleshooting, and a note after the installation.
+- Browser tests of generated projects stop if their port is in use. Before, they tested whatever answered there.
+- `~` at the start of a directory is the home folder, also inside quotes.
 - Generated web projects run below a path such as `https://example.org/some/path/`: build with `BASE_PATH=/some/path`.
 - `ai-app` together with `pwa` passes its type check.
 - Security: error messages, JSON output and quoted scripts can no longer carry line breaks or escape sequences from a

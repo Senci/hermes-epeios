@@ -51,8 +51,7 @@
 		"e2e.servers": [
 			"{",
 			"\tcommand: `node tests/e2e/supabase-stub.mjs ${port + 10000}`,",
-			"\tport: port + 10000,",
-			"\treuseExistingServer: !process.env.CI",
+			"\tport: port + 10000",
 			"},"
 		],
 		"e2e.pages": [

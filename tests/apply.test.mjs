@@ -173,7 +173,7 @@ test('merge instructions are a diff: repeated lines, removals and changed script
 	const { manual } = add(dir, ['auth', 'pwa']);
 	const lines = (path) => manual.find((entry) => entry.path === path).lines;
 	assert.match(lines('src/lib/server/chat-access.ts'), /^- export const mayChat/m);
-	assert.match(lines('playwright.config.ts'), /^\+\s+command: .*stub[\s\S]*?^\+\s+reuseExistingServer.*\n\+\s+\},\n\+\s+\{/m);
+	assert.match(lines('playwright.config.ts'), /^\+\s+command: .*stub[\s\S]*?^\+\s+port: port \+ 10000\n\+\s+\},\n\+\s+\{/m);
 	assert.match(lines('package.json'), /"check"/);
 	assert.equal(JSON.parse(read('package.json')).scripts.check, 'my-check');
 });

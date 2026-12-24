@@ -183,3 +183,8 @@ test('templates name no address that ignores the base path', () => {
 		}
 	}
 });
+
+test('a conflict names the capability that brought in the other one', () => {
+	assert.throws(() => compose({ name: 'x', preset: 'website', capabilities: ['auth'] }), /"supabase" \(needed by "auth"\) cannot be combined with "static"/);
+	assert.throws(() => compose({ name: 'x', preset: 'website', capabilities: ['supabase'] }), /"supabase" cannot be combined with "static"/);
+});

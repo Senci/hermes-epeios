@@ -75,6 +75,6 @@ test('the settings have the defaults of the generator, are documented, and every
 	}
 	for (const name of names) {
 		const text = read(`skills/${name}/SKILL.md`);
-		if (/ create <dir>/.test(text)) assert.ok(text.includes('hermes config get plugins.entries.epeios.settings'), name);
+		if (/ create "<dir>"/.test(text)) assert.ok(text.includes('hermes config get plugins.entries.epeios.settings'), name);
 	}
 });

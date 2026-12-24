@@ -19,14 +19,19 @@ Prerendered pages with metadata, sitemap and language alternates. Runs on any st
 
 ## Create
 
-```sh
-node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset website
-cd <dir> && git init && bun install && bun run verify
-```
+1. Read the user's defaults: `hermes config get plugins.entries.epeios.settings`. What the user asks for wins. Where
+   neither says anything, or the command fails, use the current folder and `en,de`.
+2. Create the project inside `projects_dir` (write `~` out as the home folder), with `locales` as its languages, base
+   language first:
 
-First read the user's defaults: `hermes config get plugins.entries.epeios.settings`. Create `<dir>` inside `projects_dir`
-and pass `locales` as `--locales`, base language first. What the user asks for wins. If the command fails or a value is
-missing, use the current folder, English and German. Commit the green result before you change it.
+   ```sh
+   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset website --locales <locales>
+   cd "<dir>" && git init && bun install && bun run verify
+   ```
+
+   If it refuses a value from the settings, use the default and tell the user which setting to correct.
+3. Commit the green result before you change it. Unless English comes first and German is included, the sample browser
+   tests are skipped: adapt them and remove `testIgnore` from `playwright.config.ts`.
 
 ## What you get
 

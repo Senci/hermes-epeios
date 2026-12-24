@@ -12,8 +12,11 @@ An installation follows the `main` branch. While a Hermes gateway runs, it insta
 auto-update off` stops that for all plugins. To stay on one version, install the full commit SHA of a release:
 
 ```sh
-hermes plugins install Senci/hermes-epeios --enable --ref <40-character SHA>
+hermes plugins install Senci/hermes-epeios --enable --force --ref <40-character SHA>
 ```
+
+`update` then leaves the plugin alone. To follow `main` again, remove the plugin and install it once more. That deletes
+your settings.
 
 Start a new session afterwards. If a Hermes gateway is running, restart it as the command output says.
 

@@ -88,10 +88,15 @@ export function resolveSelection({ preset, capabilities = [], without = [], adap
 	if (chosenAdapter) get(chosenAdapter, 'adapters');
 
 	const selection = [...base, chosenAdapter, ...ordered, preset].filter(Boolean);
+	// Names what brought in a module nobody asked for.
+	const named = (id) => {
+		const user = wanted.includes(id) ? undefined : ordered.find((other) => modules.get(other).requires?.includes(id));
+		return user ? `"${id}" (needed by "${user}")` : `"${id}"`;
+	};
 	for (const id of selection) {
 		for (const rival of modules.get(id).conflicts ?? []) {
 			if (selection.includes(rival)) {
-				throw new FactoryError(`"${id}" cannot be combined with "${rival}": ${modules.get(id).conflictReason}`);
+				throw new FactoryError(`${named(id)} cannot be combined with ${named(rival)}: ${modules.get(id).conflictReason}`);
 			}
 		}
 	}

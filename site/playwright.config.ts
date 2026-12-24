@@ -20,9 +20,8 @@ export default defineConfig({
 	webServer: [
 		{
 			command: `bun run preview --port ${port} --strictPort`,
-			port,
 			env: {},
-			reuseExistingServer: !process.env.CI
+			port
 		}
 	]
 });

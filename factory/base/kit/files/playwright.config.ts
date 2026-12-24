@@ -22,11 +22,10 @@ export default defineConfig({
 		@@e2e.servers@@
 		{
 			command: `bun run preview --port ${port} --strictPort`,
-			port,
 			env: {
 				@@e2e.env@@
 			},
-			reuseExistingServer: !process.env.CI
+			port
 		}
 	]
 });

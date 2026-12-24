@@ -24,7 +24,7 @@ Not for single pages or components: use `feature`.
 
 ```sh
 node "${HERMES_SKILL_DIR}/scripts/epeios.mjs" list
-node "${HERMES_SKILL_DIR}/scripts/epeios.mjs" create <dir> --preset <id> [--with a,b] [--without a] [--adapter node|static] [--locales en,de]
+node "${HERMES_SKILL_DIR}/scripts/epeios.mjs" create "<dir>" --preset <id> [--with a,b] [--without a] [--adapter node|static] [--locales en,de]
 node "${HERMES_SKILL_DIR}/scripts/epeios.mjs" add <capability...> --dir <project> [--dry-run]
 node "${HERMES_SKILL_DIR}/scripts/epeios.mjs" inspect <project>
 ```
@@ -36,8 +36,9 @@ If your harness does not replace `${HERMES_SKILL_DIR}`, use the directory this f
 1. Run `list` and choose the smallest preset that covers the request. Ask only if two presets fit and the difference
    matters to the user.
 2. Read the user's defaults: `hermes config get plugins.entries.epeios.settings`. Create the project inside
-   `projects_dir` and pass `locales` as `--locales`. What the user asks for wins. If the command fails or a value is
-   missing, use the current folder, English and German.
+   `projects_dir` and pass `locales` as `--locales`. What the user asks for wins. Where neither says
+   anything, or the command fails, use the current folder and `en,de`. If the CLI refuses a value from the settings, use
+   the default and tell the user which setting to correct.
 3. Run `create`. Done when it reports the number of files.
 4. In the project: `git init`, `bun install`, then `bun run verify`. Done when `verify` exits with 0. If Playwright has
    no browser, run `bunx playwright install chromium` or set `CHROMIUM_PATH` to an installed one.

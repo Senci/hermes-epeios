@@ -7,7 +7,7 @@
 | The Svelte MCP server does not connect | `npx` is missing, or npm cannot be reached at the first start | install Node.js 22.17 or newer and check the connection. The skills work without the server, but cannot look up the documentation |
 | `bun: command not found` | Bun is missing | [install Bun](https://bun.sh) |
 | The browser tests find no browser | Playwright has not downloaded one, or it does not start on your system | [use an installed browser](browser.md) |
-| The tests say that port 4173 is in use | another server runs there | `E2E_PORT=4300 bun run verify` |
+| The browser tests stop because port 4173 is already used | another server runs there, perhaps the preview of another project | `E2E_PORT=4300 bun run verify` |
 | `MERGE BY HAND` after `add` | the file differs from the template, so Epeios left it alone | [merge the printed lines](existing-project.md), or let Hermes do it |
 | `add` refuses a SvelteKit 2 project | capabilities are written for SvelteKit 3 | [upgrade first](modernize.md) |
 | `cannot be combined` | two parts exclude each other, for example sign-in and a site without a server | the message names the reason; the [reference](../reference/README.md) lists all conflicts |
@@ -19,6 +19,8 @@ To check the plugin itself:
 hermes plugins show epeios
 hermes plugins doctor epeios
 ```
+
+`show` tells you whether the plugin is enabled. `doctor` checks its files, also while it is disabled.
 
 Still stuck? [Open an issue](https://github.com/Senci/hermes-epeios/issues) with the command, its output and the versions
 of Hermes, Node.js and Bun. Report security problems [privately](https://github.com/Senci/hermes-epeios/security/advisories/new).

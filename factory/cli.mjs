@@ -1,3 +1,4 @@
+import { homedir } from 'node:os';
 import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { add, create } from './lib/apply.mjs';
@@ -31,6 +32,8 @@ const ACCEPTS = {
 };
 
 const list = (value) => (value ? value.split(',').map((item) => item.trim()).filter(Boolean) : []);
+// A shell leaves `~` alone inside quotes, and a setting may contain it.
+const place = (path) => resolve(path.replace(/^~(?=$|[\\/])/, homedir));
 // JSON leaves some characters alone that `printable` escapes. As \uXXXX they stay valid JSON.
 const json = (value) =>
 	JSON.stringify(value, null, 2).replace(/[\x7f-\x9f\p{Cf}\p{Zl}\p{Zp}]/gu, (char) =>
@@ -66,7 +69,7 @@ const commands = {
 	},
 	create([dir], values) {
 		if (!dir || !values.preset) throw new FactoryError('create needs a directory and --preset. See "list".');
-		const target = resolve(dir);
+		const target = place(dir);
 		const options = {
 			name: values.name ?? slug(basename(target)),
 			preset: values.preset,
@@ -80,14 +83,14 @@ const commands = {
 	add(ids, values) {
 		const names = ids.flatMap(list);
 		if (names.length === 0) throw new FactoryError('add needs at least one capability. See "list".');
-		reportPlan('Wrote', add(resolve(values.dir ?? '.'), names, { dryRun: values['dry-run'] }), values);
+		reportPlan('Wrote', add(place(values.dir ?? '.'), names, { dryRun: values['dry-run'] }), values);
 	},
 	inspect([dir = '.']) {
-		print(inspect(resolve(dir)));
+		print(inspect(place(dir)));
 	},
 	audit([dir = '.'], values) {
 		if (values.topic && !TOPICS.includes(values.topic)) throw new FactoryError(`Unknown topic "${values.topic}". Known: ${TOPICS.join(', ')}.`);
-		const findings = audit(resolve(dir)).filter((finding) => !values.topic || finding.topic === values.topic);
+		const findings = audit(place(dir)).filter((finding) => !values.topic || finding.topic === values.topic);
 		if (values.json) print(findings);
 		else {
 			for (const f of findings) print(`${f.severity.toUpperCase().padEnd(5)} ${printable(f.file)}:${f.line} [${f.topic}/${f.id}] ${printable(f.message)}`);

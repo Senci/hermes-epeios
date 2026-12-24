@@ -20,13 +20,16 @@ A page inside Hermes Desktop, written in Svelte and built into the single file H
 
 ## Create
 
-```sh
-node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset hermes-desktop-app
-cd <dir> && git init && bun install && bun run verify
-```
+1. Unless the user names a folder, use the one that `hermes config get plugins.entries.epeios.settings.projects_dir`
+   prints. If it fails or prints nothing, use the current folder.
+2. Create the project there (write `~` out as the home folder):
 
-Create `<dir>` inside the folder that `hermes config get plugins.entries.epeios.settings.projects_dir` prints, unless the
-user names another. If it fails, use the current folder. Commit the green result before you change it.
+   ```sh
+   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset hermes-desktop-app
+   cd "<dir>" && git init && bun install && bun run verify
+   ```
+
+3. Commit the green result before you change it.
 
 ## What you get
 

@@ -22,8 +22,7 @@
 		"e2e.servers": [
 			"{",
 			"\tcommand: `node tests/e2e/mock-model.mjs ${port + 1}`,",
-			"\tport: port + 1,",
-			"\treuseExistingServer: !process.env.CI",
+			"\tport: port + 1",
 			"},"
 		],
 		"e2e.env": [
