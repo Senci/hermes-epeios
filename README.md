@@ -93,6 +93,8 @@ Report problems as described in [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
+Also on the [website](https://senci.github.io/hermes-epeios/), with a showcase, live demos and a component explorer.
+
 | Kind | Read this when you want to |
 |---|---|
 | [Tutorial](docs/tutorial/getting-started.md) | build a first app |

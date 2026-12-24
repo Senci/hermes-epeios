@@ -27,7 +27,7 @@ cd ~/dev/bookshop
 bun run dev
 ```
 
-Open <http://localhost:5173>. Switch the language at the top right. Make the window narrow. Sort the table with the
+Open `http://localhost:5173`. Switch the language at the top right. Make the window narrow. Sort the table with the
 keyboard.
 
 ## 4. Make it yours
