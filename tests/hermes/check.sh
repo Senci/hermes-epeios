@@ -11,6 +11,5 @@ hermes plugins validate "$repo"
 hermes plugins install "file://$repo" --enable </dev/null
 hermes plugins list | grep -q epeios
 
-python=$(sed -n '1s/^#!//p' "$(readlink -f "$(command -v hermes)")")
-[ -x "$python" ] || python=python3
-"$python" "$repo/tests/hermes/discover.py" "$repo"
+# HERMES_PYTHON: the interpreter Hermes is installed in, if it is not python3.
+"${HERMES_PYTHON:-python3}" "$repo/tests/hermes/discover.py" "$repo"
