@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { loadModules, versions } from '../factory/lib/compose.mjs';
+import { compose, loadModules, versions } from '../factory/lib/compose.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -47,6 +47,8 @@ for (const name of names) {
 test('the MCP server is pinned and versions agree', () => {
 	const { mcpServers } = JSON.parse(read('mcp.json'));
 	assert.match(mcpServers.svelte.args.at(-1), /^@sveltejs\/mcp@\d+\.\d+\.\d+$/);
+	// Both tell users what the plugin starts.
+	for (const path of ['README.md', 'docs/catalog-entry.yaml']) assert.ok(read(path).includes(mcpServers.svelte.args.join(' ')), path);
 	const { version } = JSON.parse(read('plugin.json'));
 	assert.match(read('CHANGELOG.md'), new RegExp(`^## ${version.replaceAll('.', '\\.')}\\b`, 'm'));
 });
@@ -62,5 +64,17 @@ test('skills run command-line tools in the versions we checked', () => {
 				assert.equal(version, tool === '@sveltejs/mcp' ? mcp : versions.tools[tool], `${name}/${file}: ${tool}`);
 			}
 		}
+	}
+});
+
+test('the settings have the defaults of the generator, are documented, and every skill that creates reads them', () => {
+	const { config_schema: schema } = JSON.parse(read('plugin.json')).extensions['com.nousresearch.hermes'];
+	assert.deepEqual(compose({ name: 'x', preset: 'minimal' }).state.locales, schema.locales.default.split(','));
+	for (const key of Object.keys(schema)) {
+		for (const path of ['README.md', 'docs/how-to/settings.md']) assert.ok(read(path).includes(`| \`${key}\` |`), `${path}: ${key}`);
+	}
+	for (const name of names) {
+		const text = read(`skills/${name}/SKILL.md`);
+		if (/ create <dir>/.test(text)) assert.ok(text.includes('hermes config get plugins.entries.epeios.settings'), name);
 	}
 });

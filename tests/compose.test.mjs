@@ -1,10 +1,46 @@
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { FactoryError, compose, formatJson, loadModules, mergeJson, versions } from '../factory/lib/compose.mjs';
+import { FACTORY_ROOT, FactoryError, compose, formatJson, loadModules, mergeJson, versions } from '../factory/lib/compose.mjs';
 
 const modules = [...loadModules().values()];
 const ids = (kind) => modules.filter((module) => module.kind === kind).map((module) => module.id);
 const text = (result, path) => String(result.files.get(path));
+
+test('modules use only known keys and name only modules that exist', () => {
+	// A key nobody reads would be ignored without a word, here and in every project.
+	const content = ['dependencies', 'devDependencies', 'scripts', 'merge', 'slots', 'when', 'unless'];
+	const allowed = {
+		base: ['summary', ...content],
+		adapters: ['summary', ...content],
+		capabilities: ['summary', 'requires', 'conflicts', 'conflictReason', 'experimental', ...content],
+		presets: ['summary', 'base', 'adapter', 'capabilities', 'required', 'conflicts', 'conflictReason', ...content]
+	};
+	const known = new Set(modules.map(({ id }) => id));
+	const check = (part, keys, where) => {
+		for (const key of Object.keys(part)) assert.ok(keys.includes(key), `${where}: unknown key "${key}"`);
+		for (const key of ['when', 'unless']) {
+			for (const [id, variant] of Object.entries(part[key] ?? {})) {
+				assert.ok(known.has(id), `${where}: ${key} "${id}"`);
+				check(variant, content, `${where} > ${key} ${id}`);
+			}
+		}
+	};
+	let folders = 0;
+	for (const [kind, keys] of Object.entries(allowed)) {
+		for (const entry of readdirSync(join(FACTORY_ROOT, kind))) {
+			folders += 1;
+			const module = JSON.parse(readFileSync(join(FACTORY_ROOT, kind, entry, 'module.json'), 'utf8'));
+			check(module, keys, `${kind}/${entry}`);
+			assert.ok(module.summary, `${kind}/${entry}: summary`);
+			assert.equal(Boolean(module.conflicts), Boolean(module.conflictReason), `${kind}/${entry}: conflicts and conflictReason belong together`);
+			for (const id of [...(module.requires ?? []), ...(module.conflicts ?? []), ...(module.capabilities ?? [])]) assert.ok(known.has(id), `${kind}/${entry}: ${id}`);
+			for (const id of module.required ?? []) assert.ok(module.capabilities.includes(id), `${kind}/${entry}: required ${id}`);
+		}
+	}
+	assert.equal(known.size, folders, 'two modules have the same name');
+});
 
 test('every preset composes and leaves no template syntax behind', () => {
 	for (const preset of ids('presets')) {
@@ -22,7 +58,7 @@ test('every preset composes and leaves no template syntax behind', () => {
 test('every capability composes on its own and next to every compatible one', () => {
 	for (const first of ids('capabilities')) {
 		for (const second of ids('capabilities')) {
-			const rivals = (id) => loadModules().get(id).conflicts ?? [];
+			const rivals = (id) => modules.find((module) => module.id === id).conflicts ?? [];
 			if (rivals(first).includes(second) || rivals(second).includes(first)) continue;
 			const adapter = [first, second].some((id) => rivals(id).includes('node')) ? 'static' : 'node';
 			if ([first, second].some((id) => rivals(id).includes(adapter))) continue;
@@ -31,6 +67,21 @@ test('every capability composes on its own and next to every compatible one', ()
 			} catch (error) {
 				// A requirement of one may rule out the adapter the other needs. That must be explained.
 				assert.ok(error instanceof FactoryError && /cannot be combined/.test(error.message), `${first}+${second}: ${error.message}`);
+			}
+		}
+	}
+});
+
+test('every preset takes every capability or says why not, and its optional ones can be left out', () => {
+	for (const preset of modules.filter(({ kind, base }) => kind === 'presets' && !base)) {
+		const optional = preset.capabilities.filter((id) => !preset.required?.includes(id));
+		for (const adapter of ids('adapters')) {
+			for (const options of [{ without: optional }, ...ids('capabilities').map((id) => ({ capabilities: [id] }))]) {
+				try {
+					compose({ name: 'x', preset: preset.id, adapter, ...options });
+				} catch (error) {
+					assert.ok(error instanceof FactoryError && /cannot be combined/.test(error.message), `${preset.id} ${adapter} ${JSON.stringify(options)}: ${error.message}`);
+				}
 			}
 		}
 	}

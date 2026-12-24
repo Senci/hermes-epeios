@@ -3,7 +3,7 @@ name: epeios
 title: Epeios
 repo: https://github.com/Senci/hermes-epeios
 sha: "0000000000000000000000000000000000000000"
-version: "0.1.0"
+version: "0.2.0"
 description: >-
   Builds, extends and audits Svelte 5 and SvelteKit 3 applications: 21 skills and a generator with tested presets for
   full-stack apps, dashboards, websites, PWAs, tools, AI chats, documentation sites, Hermes Desktop pages and Tauri

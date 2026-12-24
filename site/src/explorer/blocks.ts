@@ -1,4 +1,4 @@
-import { attributes, defineEntry, number, select, text, toggle } from './controls.js';
+import { attributes, defineEntry, escape, number, select, text, toggle } from './controls.js';
 
 export const areaChart = defineEntry({
 	id: 'area-chart',
@@ -25,12 +25,12 @@ export const areaChart = defineEntry({
 			'<AreaChart',
 			'\tdata={sales}',
 			'\tx={(row) => row.day}',
-			`\txLabel="${xLabel}"`,
+			`\txLabel="${escape(xLabel)}"`,
 			'\tseries={[',
 			`\t\t{ label: 'Shop', value: (row) => row.shop }${second ? ',' : ''}`,
 			second && "\t\t{ label: 'Online', value: (row) => row.online }",
 			'\t]}',
-			`\tcaption="${caption}"`,
+			`\tcaption="${escape(caption)}"`,
 			'\tformatX={(day) => day.toLocaleDateString()}',
 			'\tformatY={(value) => value.toLocaleString()}',
 			'/>'
@@ -97,7 +97,8 @@ export const colorField = defineEntry({
 		{ name: 'Valid', values: {} },
 		{ name: 'Not a colour', values: { value: 'purple-ish' } }
 	],
-	usage: ({ label }) => `<ColorField label="${label}" bind:value={color} oninput={update} />`,
+	usage: ({ label }) =>
+		`<ColorField label="${escape(label)}" bind:value={color} oninput={update} />`,
 	keyboard: [
 		['Tab', 'Moves from the colour picker to the text field.'],
 		['Enter, Space', 'Opens the picker of the browser.']
@@ -187,7 +188,7 @@ export const flowCanvas = defineEntry({
 		{ name: 'Fixed positions', values: { nodesDraggable: false } }
 	],
 	usage: ({ label, nodesDraggable }) =>
-		`<script lang="ts">\n\tlet nodes = $state.raw<Node[]>([\n\t\t{ id: 'idea', position: { x: 0, y: 0 }, data: { label: 'Idea' } },\n\t\t{ id: 'app', position: { x: 0, y: 100 }, data: { label: 'App' } }\n\t]);\n\tlet edges = $state.raw<Edge[]>([{ id: 'build', source: 'idea', target: 'app' }]);\n</script>\n\n<FlowCanvas bind:nodes bind:edges label="${label}"${nodesDraggable ? '' : ' nodesDraggable={false}'} />`,
+		`<script lang="ts">\n\tlet nodes = $state.raw<Node[]>([\n\t\t{ id: 'idea', position: { x: 0, y: 0 }, data: { label: 'Idea' } },\n\t\t{ id: 'app', position: { x: 0, y: 100 }, data: { label: 'App' } }\n\t]);\n\tlet edges = $state.raw<Edge[]>([{ id: 'build', source: 'idea', target: 'app' }]);\n</script>\n\n<FlowCanvas bind:nodes bind:edges label="${escape(label)}"${nodesDraggable ? '' : ' nodesDraggable={false}'} />`,
 	height: 420,
 	keyboard: [
 		['Tab', 'Moves through nodes, connections and the control buttons.'],
@@ -227,7 +228,7 @@ export const formField = defineEntry({
 		}
 	],
 	usage: ({ errors, ...props }) =>
-		`<FormField name="field"${attributes(props, { type: 'text' })}${errors ? ` errors={['${errors}']}` : ''} />`,
+		`<FormField name="field"${attributes(props, { type: 'text' })}${errors ? ` errors={[${JSON.stringify(errors)}]}` : ''} />`,
 	standIn:
 		'In a project the errors come from a form action on the server. Here the button runs a check in the preview that refuses values without an @ or, for passwords, shorter than 8 characters. Nothing is sent.',
 	keyboard: [

@@ -17,13 +17,13 @@ export const RULES = [
 	['raw-html', 'warn', 'security', SVELTE, /\{@html\s/, 'Rendered as raw HTML. Confirm the value can never contain user or model input.'],
 	['get-session-on-server', 'error', 'security', SERVER, /\.auth\s*\.getSession\((?![\s\S]{0,400}?\.auth\s*\.get(?:User|Claims)\()/, 'getSession() does not verify the token. Use getClaims() to decide who the user is.'],
 	['service-role-key', 'warn', 'security', CODE, /SERVICE_ROLE|SUPABASE_SECRET_KEY/, 'This key bypasses row level security. Keep it in $lib/server and check authorization by hand.'],
-	['csrf-disabled', 'error', 'security', CODE, /checkOrigin\s*:\s*false|trustedOrigins\s*:\s*\[[^\]]*['"]\*['"]/, 'CSRF protection is switched off.'],
+	['csrf-disabled', 'error', 'security', CODE, /checkOrigin\s*:\s*false|trustedOrigins\s*:\s*\[(?:(?!trustedOrigins)[^\]])*['"]\*['"]/, 'CSRF protection is switched off.'],
 	['unsafe-eval', 'error', 'security', /\.(svelte|[cm]?[jt]s|html|json)$/, /['"]unsafe-eval['"]/, 'The CSP allows eval.'],
-	['unvalidated-redirect', 'warn', 'security', CODE, /redirect\(\s*30\d\s*,\s{0,20}[^'"`()\n]*searchParams|(?:const|let)\s+(\w+)\s*=\s*(?:event\.)?url\.searchParams\.get\([^)]*\)[^\n]*(?:\n.*){0,8}?redirect\(\s*30\d\s*,\s*\1\b/, 'Redirects to a request parameter. Accept same-origin paths only.'],
-	['security-definer', 'warn', 'security', SQL, /create\s+(?:or\s+replace\s+)?function(?:(?!\$\w*\$)[\s\S])*(\$\w*\$)[\s\S]*?\1[^;]*(?:;|$)/i, 'SECURITY DEFINER without a fixed search_path.'],
+	['unvalidated-redirect', 'warn', 'security', CODE, /redirect\(\s*30\d\s*,\s{0,20}[^'"`()\n]*searchParams|(?:const|let)\s+(\w+)\s*=\s*(?:event\.)?url\.searchParams\.get\([^)]{0,200}\)[^\n]{0,1000}(?:\n.{0,1000}){0,8}?redirect\(\s*30\d\s*,\s*\1\b/, 'Redirects to a request parameter. Accept same-origin paths only.'],
+	['security-definer', 'warn', 'security', SQL, /create\s+(?:or\s+replace\s+)?function(?:(?!\$\w*\$|create\s+(?:or\s+replace\s+)?function)[\s\S])*(\$\w*\$)[\s\S]*?\1[^;]*(?:;|$)/i, 'SECURITY DEFINER without a fixed search_path.'],
 	['policy-using-true', 'warn', 'security', SQL, /(?:using|with\s+check)\s*\(\s*true\s*\)/i, 'This policy lets every row through. Confirm that everyone it names may read or write all of them.'],
 	['positive-tabindex', 'error', 'accessibility', SVELTE, /tabindex=["{]*[1-9]/, 'A positive tabindex overrides the natural focus order.'],
-	['outline-none', 'warn', 'accessibility', SVELTE, /class="(?<!tabindex="-1"[^<>]*class=")(?![^"]*\bfocus(?:-visible|-within)?:(?:ring|border|shadow|bg|underline|outline-(?!none|hidden)))[^"]*\boutline-none\b(?![^<>]*tabindex="-1")/, 'The focus outline is removed without a focus-visible replacement.'],
+	['outline-none', 'warn', 'accessibility', SVELTE, /class="(?<!tabindex="-1"[^<>]{0,1000}class=")(?![^"]*\bfocus(?:-visible|-within)?:(?:ring|border|shadow|bg|underline|outline-(?!none|hidden)))[^"]*\boutline-none\b(?![^<>]{0,1000}tabindex="-1")/, 'The focus outline is removed without a focus-visible replacement.'],
 	['zoom-blocked', 'error', 'accessibility', /\.(html|svelte)$/, /maximum-scale=1(?:\.0+)?(?![\d.])|user-scalable=(?:no|0)/, 'Zooming is blocked for people with low vision.'],
 	['legacy-export-let', 'warn', 'modernization', SVELTE, /^[ \t]*export let /m, 'Svelte 4 props. Use $props().'],
 	['legacy-reactive', 'warn', 'modernization', SVELTE, /^[ \t]*\$:\s/m, 'Svelte 4 reactive statement. Use $derived, or $effect for side effects.'],
@@ -33,7 +33,7 @@ export const RULES = [
 	['kit2-app-stores', 'error', 'modernization', CODE, /['"]\$app\/stores['"]/, '$app/stores was removed in SvelteKit 3. Use $app/state.'],
 	['kit2-environment', 'warn', 'modernization', CODE, /['"](\$app\/environment|\$env\/[a-z/]+)['"]/, 'Deprecated in SvelteKit 3. Use $app/env and src/env.ts.'],
 	['kit2-service-worker', 'error', 'modernization', CODE, /['"]\$service-worker['"]/, '$service-worker was removed in SvelteKit 3.'],
-	['state-from-effect', 'warn', 'quality', SVELTE, /\$effect\(\(\)\s*=>\s*\{\s*\w+\s*=[^=][^;{}]*;?\s*\}\)/, 'State assigned inside $effect. This is usually a $derived.']
+	['state-from-effect', 'warn', 'quality', SVELTE, /\$effect\(\(\)\s*=>\s*\{\s*\w+\s*=[^=][^;{}]*(?:;\s*)?\}\)/, 'State assigned inside $effect. This is usually a $derived.']
 ];
 
 export const TOPICS = [...new Set(RULES.map(([, , topic]) => topic)), 'reproducibility'];

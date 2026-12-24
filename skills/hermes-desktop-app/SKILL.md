@@ -25,7 +25,8 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-Commit the green result before you change it.
+Create `<dir>` inside the folder that `hermes config get plugins.entries.epeios.settings.projects_dir` prints, unless the
+user names another. If it fails, use the current folder. Commit the green result before you change it.
 
 ## What you get
 

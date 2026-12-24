@@ -45,7 +45,7 @@ Exit codes: 0 success, 1 `audit` found errors, 2 the request was refused.
 | Capability | Contents | Needs | Not with |
 |---|---|---|---|
 | `ai` | Streaming chat with any OpenAI-compatible model (AI SDK) | - | `static` |
-| `auth` | Email and password accounts with protected routes | `supabase` | - |
+| `auth` | Email and password accounts with protected routes | `supabase` | `static` |
 | `charts` | Accessible area charts in the theme's colours (LayerChart) | - | - |
 | `content` | Markdown documentation with navigation, table of contents and search | - | - |
 | `experimental` | Remote functions and await in components (experimental) | - | - |
@@ -55,7 +55,7 @@ Exit codes: 0 success, 1 `audit` found errors, 2 the request was refused.
 | `seo` | Meta tags, hreflang alternates, sitemap.xml and robots.txt | - | - |
 | `supabase` | Supabase client per request, migrations, pgTAP database tests | - | `static` |
 | `table` | Data table with sorting, search and pagination (TanStack Table) | - | - |
-| `tauri` | Desktop shell with Tauri 2 | - | `node` |
+| `tauri` | Desktop shell with Tauri 2 | - | `node`, `pwa` |
 
 ## Audit rules
 

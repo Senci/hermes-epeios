@@ -146,6 +146,9 @@ function pin(names = []) {
 	);
 }
 
+/** The characters of `text` a project name may have. Empty if there are none, and not limited in length. */
+export const slug = (text) => String(text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 /** A module's base definition and its `when` / `unless` variants, which can have variants themselves. */
 function variants(module, selected) {
 	return [

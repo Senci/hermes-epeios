@@ -1,7 +1,7 @@
 {
 	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
 	"name": "epeios",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Builds, extends and audits Svelte 5 and SvelteKit 3 applications from one tested base with composable presets.",
 	"author": {
 		"name": "Senad Ličina",
@@ -18,5 +18,23 @@
 		"tailwindcss",
 		"tauri",
 		"pwa"
-	]
+	],
+	"extensions": {
+		"com.nousresearch.hermes": {
+			"config_schema": {
+				"locales": {
+					"type": "str",
+					"label": "Languages of new projects",
+					"description": "Comma-separated language tags. The first one is the base language.",
+					"default": "en,de"
+				},
+				"projects_dir": {
+					"type": "str",
+					"label": "Folder for new projects",
+					"description": "Absolute path. If it is empty, Hermes uses the folder it is working in.",
+					"default": ""
+				}
+			}
+		}
+	}
 }

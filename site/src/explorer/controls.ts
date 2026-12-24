@@ -3,7 +3,7 @@ export type Value = string | number | boolean;
 /** `about` marks a control that is no prop of the component, and says what it changes. */
 export type Control<T extends Value = Value> = { value: T; about?: string } & (
 	| { kind: 'select'; options: readonly T[] }
-	| { kind: 'text' | 'toggle' }
+	| { kind: 'text' | 'toggle' | 'anchor' }
 	| { kind: 'number'; min: number; max: number }
 );
 export type Controls = Record<string, Control>;
@@ -19,6 +19,12 @@ export const select = <const T extends string>(
 ): Control<T> => ({ kind: 'select', options, value, about });
 export const text = (value: string, about?: string): Control<string> => ({
 	kind: 'text',
+	value,
+	about
+});
+/** Where a link leads. An address can only set a place on the page, or anyone could send visitors elsewhere from here. */
+export const anchor = (value: string, about?: string): Control<string> => ({
+	kind: 'anchor',
 	value,
 	about
 });
@@ -69,6 +75,7 @@ function parseValue(control: Control, raw: string): Value {
 		return raw && parsed >= control.min && parsed <= control.max ? parsed : control.value;
 	}
 	if (control.kind === 'select') return control.options.includes(raw) ? raw : control.value;
+	if (control.kind === 'anchor' && !raw.startsWith('#')) return control.value;
 	return raw.slice(0, 200);
 }
 
@@ -94,6 +101,16 @@ export type Theme = (typeof themes)[number];
 export const readTheme = (query: URLSearchParams): Theme =>
 	themes.find((theme) => theme === query.get('theme')) ?? 'system';
 
+const entities: Record<string, string> = {
+	'&': '&amp;',
+	'<': '&lt;',
+	'"': '&quot;',
+	'{': '&#123;'
+};
+/** Text for the markup of a usage example. It can come from the address, and readers copy the result into their code. */
+export const escape = (text: string): string =>
+	text.replace(/[&<"{]/g, (character) => entities[character] ?? character);
+
 /** Attributes for a usage example. Leaves out what the component assumes anyway. */
 export const attributes = (values: Values, assumed: Values = {}): string =>
 	Object.entries(values)
@@ -103,7 +120,7 @@ export const attributes = (values: Values, assumed: Values = {}): string =>
 				? ` ${name}`
 				: typeof value === 'number'
 					? ` ${name}={${value}}`
-					: ` ${name}="${String(value).replaceAll('"', '&quot;')}"`
+					: ` ${name}="${escape(String(value))}"`
 		)
 		.join('');
 

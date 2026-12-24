@@ -1,3 +1,4 @@
+import { parse } from 'svelte/compiler';
 import { describe, expect, it } from 'vitest';
 import pins from '#generated/versions.json' with { type: 'json' };
 import manifest from '#package.json' with { type: 'json' };
@@ -37,6 +38,31 @@ describe('explorer', () => {
 				expect(entry.usage(state), name).not.toMatch(/undefined|\[object/);
 			}
 		});
+	});
+
+	it.each(entries.map((entry) => [entry.id, entry] as const))(
+		'shows text from an address as text in the code of %s',
+		(_, entry) => {
+			for (const text of ['{evil()}', '"{evil()}', "'+evil()+'", '\\', '</Button>{evil()}<b x="']) {
+				const names = Object.keys(entry.controls).filter((name) => {
+					return entry.controls[name]?.kind === 'text' || entry.controls[name]?.kind === 'anchor';
+				});
+				const values = Object.fromEntries(names.map((name) => [name, text]));
+				const code = entry.usage({ ...defaults(entry), ...values });
+				expect(JSON.stringify(parse(code, { modern: true }))).not.toContain('"name":"evil"');
+			}
+		}
+	);
+
+	it('takes no link to another place from an address', () => {
+		const linked = entries.filter(({ controls }) => 'href' in controls);
+		expect(linked.map(({ id }) => id)).toEqual(['badge', 'button']);
+		for (const entry of linked) {
+			for (const href of ['javascript:alert(1)', 'https://example.org', '//example.org', ' #a']) {
+				expect(readValues(entry, new URLSearchParams({ href })).href).toBe('');
+			}
+			expect(readValues(entry, new URLSearchParams({ href: '#a' })).href).toBe('#a');
+		}
 	});
 
 	it('ignores names and values in an address that a component does not know', () => {

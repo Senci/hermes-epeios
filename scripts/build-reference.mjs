@@ -10,7 +10,15 @@ export function reference() {
 	const modules = [...loadModules().values()];
 	const of = (kind) => modules.filter((module) => module.kind === kind);
 	const presets = of('presets').map((m) => `| \`${m.id}\` | ${m.summary} | ${code(m.capabilities)} | ${code([m.adapter].filter(Boolean))} |`);
-	const capabilities = of('capabilities').map((m) => `| \`${m.id}\` | ${m.summary}${m.experimental ? ' (experimental)' : ''} | ${code(m.requires)} | ${code(m.conflicts)} |`);
+	// A conflict is declared on one side only, and a capability also inherits those of what it needs.
+	const rivals = (m) => [
+		...new Set([
+			...(m.conflicts ?? []),
+			...of('capabilities').filter(({ conflicts }) => conflicts?.includes(m.id)).map(({ id }) => id),
+			...(m.requires ?? []).flatMap((id) => rivals(modules.find((module) => module.id === id)))
+		])
+	];
+	const capabilities = of('capabilities').map((m) => `| \`${m.id}\` | ${m.summary}${m.experimental ? ' (experimental)' : ''} | ${code(m.requires)} | ${code(rivals(m))} |`);
 	const rules = RULES.map(([id, severity, topic, , , message]) => `| \`${id}\` | ${topic} | ${severity} | ${message.replaceAll('|', '\\|').replace(/\$?\{@?\w+\}/g, '`$&`')} |`);
 	return `# Reference
 

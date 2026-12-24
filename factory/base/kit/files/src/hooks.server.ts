@@ -27,7 +27,6 @@ const locale: Handle = ({ event, resolve }) =>
 		return new Response(response.body, response);
 	});
 
-@@hooks.handlers@@
 // Order matters: `locale` replaces the request, so handlers that read cookies come before it.
 export const handle = sequence(
 	// Wraps every response.

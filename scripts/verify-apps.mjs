@@ -1,6 +1,7 @@
 // Generates projects and runs their own `verify`, exactly as a user would.
 //   node scripts/verify-apps.mjs                    every preset and the extra combinations
 //   node scripts/verify-apps.mjs dashboard website  only these
+//   node scripts/verify-apps.mjs dashboard --keep   leaves the project in place and says where
 //   node scripts/verify-apps.mjs --list             names as JSON, for the CI matrix
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -24,6 +25,7 @@ Object.assign(cases, {
 	// Below a path, as on GitHub Pages: one project for each adapter.
 	'base-path': { preset: 'website', capabilities: ['content', 'pwa'], basePath: '/some/path' },
 	'base-path-server': { preset: 'ai-app', capabilities: ['auth', 'content', 'pwa', 'seo'], basePath: '/some/path' },
+	'without-seo': { preset: 'website', without: ['seo'], capabilities: ['charts', 'table', 'flow', 'offline'] },
 	'one-locale': { preset: 'website', locales: ['en'] },
 	'german-first': { preset: 'fullstack', capabilities: ['content', 'seo', 'pwa'], locales: ['de', 'en'] }
 });

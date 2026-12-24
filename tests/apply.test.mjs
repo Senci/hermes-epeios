@@ -148,6 +148,22 @@ test('open merges and lost files show up again when asked again, finished ones d
 	assert.equal(find(add(dir, ['auth'])), undefined);
 });
 
+test('add brings back what the new files need from the base, and names what an older file lacks', () => {
+	create(dir, { name: 'my-app', preset: 'minimal' });
+	rmSync(join(dir, 'src/lib/components/ui/alert'), { recursive: true });
+	const pkg = JSON.parse(read('package.json'));
+	delete pkg.dependencies.zod;
+	writeFileSync(join(dir, 'package.json'), `${JSON.stringify(pkg, null, '\t')}\n`);
+	writeFileSync(join(dir, 'src/lib/navigation.ts'), read('src/lib/navigation.ts').replace('export const address', 'const address'));
+
+	const { manual, written } = add(dir, ['auth']);
+	assert.ok(written.includes('src/lib/components/ui/alert/index.ts'));
+	assert.ok(JSON.parse(read('package.json')).dependencies.zod);
+	assert.deepEqual(manual.map(({ path }) => path), ['src/lib/navigation.ts']);
+	assert.match(manual[0].reason, /import address from it/);
+	assert.match(manual[0].lines, /^\+ export const address/m);
+});
+
 test('merge instructions are a diff: repeated lines, removals and changed scripts included', () => {
 	create(dir, { name: 'my-app', preset: 'ai-app' });
 	for (const path of ['src/lib/server/chat-access.ts', 'playwright.config.ts']) writeFileSync(join(dir, path), `${read(path)}// mine\n`);
@@ -266,6 +282,17 @@ test('a foreign project gets only the texts the new files use, and hears about u
 	assert.ok(!('home_title' in texts) && !('app_name' in texts));
 	assert.deepEqual(untranslated, ['fr']);
 	assert.match(setup.join('\n'), /Texts for "de", which has no messages\/de\.json: .*table_filter/);
+});
+
+test('a foreign project gives its name to the new files', () => {
+	// Supabase names its containers and volumes after `project_id`: two projects with one name share a database.
+	for (const [name, id] of [['@acme/shop', 'acme-shop'], ['x'.repeat(62) + '-y', 'x'.repeat(62)], [undefined, 'app']]) {
+		foreign();
+		writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...JSON.parse(read('package.json')), name }));
+		add(dir, ['supabase']);
+		assert.ok(read('supabase/config.toml').includes(`project_id = "${id}"`), id);
+		rmSync(dir, { recursive: true });
+	}
 });
 
 test('commands for a foreign project use its package manager', () => {

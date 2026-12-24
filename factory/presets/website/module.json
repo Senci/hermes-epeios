@@ -4,6 +4,10 @@
 	"capabilities": [
 		"seo"
 	],
+	"conflicts": [
+		"tauri"
+	],
+	"conflictReason": "a desktop app has no addresses for search engines and needs JavaScript; use the preset desktop-app.",
 	"merge": {
 		"messages/en.json": {
 			"nav_about": "About",

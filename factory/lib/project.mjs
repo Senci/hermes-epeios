@@ -19,11 +19,15 @@ export function assertInside(dir, path) {
 	}
 }
 
+/** The content as a Buffer. A pipe would block forever. */
+export function readBytes(path) {
+	if (!statSync(path).isFile()) throw new FactoryError(`${path} is not a regular file.`);
+	return readFileSync(path);
+}
+
 /** Text with LF line ends and without a byte order mark, so that a checkout on Windows compares equal. */
 export function readText(path) {
-	// A pipe would block forever.
-	if (!statSync(path).isFile()) throw new FactoryError(`${path} is not a regular file.`);
-	return readFileSync(path, 'utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
+	return readBytes(path).toString('utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
 }
 
 /** Names and values of a project may hold line breaks or escape sequences that pass for output of this program. */

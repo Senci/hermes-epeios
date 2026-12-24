@@ -30,6 +30,17 @@ Start a new session, then ask:
 
 The [tutorial](docs/tutorial/getting-started.md) walks through a first app.
 
+## Settings
+
+Optional. Change them in Hermes Desktop, or with `hermes plugins config epeios`:
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `locales` | languages of new projects, the base language first | `en,de` |
+| `projects_dir` | folder for new projects | where Hermes is working |
+
+What you ask for wins over a setting. More in [Change the settings](docs/how-to/settings.md).
+
 ## Skills
 
 Hermes picks them by itself. To choose one, name it: `epeios:dashboard`.
@@ -98,7 +109,7 @@ Also on the [website](https://senci.github.io/hermes-epeios/), with a showcase, 
 | Kind | Read this when you want to |
 |---|---|
 | [Tutorial](docs/tutorial/getting-started.md) | build a first app |
-| [How-to guides](docs/how-to/README.md) | extend an existing project, change the target, work without Docker |
+| [How-to guides](docs/how-to/README.md) | change settings, solve problems, extend an existing project |
 | [Reference](docs/reference/README.md) | look up commands, presets, capabilities, audit rules |
 | [Explanation](docs/explanation/decisions.md) | understand why it is built this way |
 

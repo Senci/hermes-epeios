@@ -24,8 +24,9 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
-before you change it.
+First read the user's defaults: `hermes config get plugins.entries.epeios.settings`. Create `<dir>` inside `projects_dir`
+and pass `locales` as `--locales`, base language first. What the user asks for wins. If the command fails or a value is
+missing, use the current folder, English and German. Commit the green result before you change it.
 
 ## What you get
 

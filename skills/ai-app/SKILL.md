@@ -24,8 +24,9 @@ node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset 
 cd <dir> && git init && bun install && bun run verify
 ```
 
-The languages are English and German; `--locales fr,en` changes that, base language first. Commit the green result
-before you change it.
+First read the user's defaults: `hermes config get plugins.entries.epeios.settings`. Create `<dir>` inside `projects_dir`
+and pass `locales` as `--locales`, base language first. What the user asks for wins. If the command fails or a value is
+missing, use the current folder, English and German. Commit the green result before you change it.
 
 ## What you get
 
@@ -38,7 +39,8 @@ before you change it.
 ## Make it theirs
 
 1. Settle the task, the model endpoint and who may use it. An open endpoint spends the owner's money.
-2. Put `AI_BASE_URL`, `AI_MODEL` and, if needed, `AI_API_KEY` into `.env`. Until then the chat answers 503.
+2. Put `AI_BASE_URL` and `AI_MODEL` into `.env`. Let the user add `AI_API_KEY` there: a key in the conversation is no
+   longer secret. Until then the chat answers 503.
 3. Write the system prompt on the server: the `instructions` option of `streamText` in `+server.ts`. Collect a few real
    inputs with expected results and check them after each change.
 4. Add tools only when needed. Validate their input with Zod, check permissions inside the tool, and ask the user before

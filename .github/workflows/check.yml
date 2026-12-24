@@ -52,6 +52,22 @@ jobs:
             jq -r '"bun=\(.tools.bun)", "supabase=\(.tools.supabase)", "playwright=\(.packages.playwright)"' factory/versions.json
           } >> "$GITHUB_OUTPUT"
 
+  version:
+    # Hermes installs and updates from main, so a changed plugin needs a new version.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          tag="v$(jq -r .version plugin.json)"
+          if git rev-parse --verify --quiet "refs/tags/$tag" && ! git diff --stat --exit-code "$tag" -- factory skills plugin.json mcp.json after-install.md; then
+            echo "::error::The plugin changed since $tag. Raise the version in plugin.json and add it to CHANGELOG.md."
+            exit 1
+          fi
+
   apps:
     # Generates each project and runs its own checks. The weekly run notices upstream changes.
     needs: plan
@@ -109,8 +125,12 @@ jobs:
   hermes-validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      HERMES_REF: a6a705983d77be85fa50121eb5f7768f4f6c321d # v1.0.8, matches requires_hermes in the catalog entry
+    strategy:
+      fail-fast: false
+      matrix:
+        hermes:
+          - a6a705983d77be85fa50121eb5f7768f4f6c321d # v1.0.8, matches requires_hermes in the catalog entry
+          - 064c0c9df2d1df27a813b5978bcd11fd757dcb2d # v1.1.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -120,7 +140,7 @@ jobs:
         with:
           persist-credentials: false
           repository: NousResearch/hermes-agent
-          ref: ${{ env.HERMES_REF }}
+          ref: ${{ matrix.hermes }}
           path: hermes-agent
       # The Svelte MCP server runs on Node.js.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -130,7 +150,11 @@ jobs:
         with:
           python-version: '3.14'
       - name: Install Hermes
-        run: pip install -e './hermes-agent[mcp]'
+        # Hermes overrides some pins of its dependencies, which plain pip cannot do.
+        run: |
+          pip install uv==0.13.3
+          python -c "import tomllib; print('\n'.join(tomllib.load(open('hermes-agent/pyproject.toml', 'rb')).get('tool', {}).get('uv', {}).get('override-dependencies', [])))" > overrides.txt
+          uv pip install --system --overrides overrides.txt -e './hermes-agent[mcp]'
       - name: hermes plugins doctor
         run: hermes plugins doctor --ci plugin
       - name: Hermes validates the plugin and discovers all skills and the MCP server

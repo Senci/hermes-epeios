@@ -69,5 +69,24 @@
 				"sitemap.paths": "'/',"
 			}
 		}
+	},
+	"unless": {
+		"tauri": {
+			"slots": {
+				"tool.e2e": [
+					"",
+					"test('the link can be copied in the language of the page', async ({ page, context }) => {",
+					"\tawait context.grantPermissions(['clipboard-read', 'clipboard-write']);",
+					"\tawait page.goto('./de?text=000&on=fff');",
+					"\tawait expect(page.getByLabel('Kontrastverhältnis')).toHaveText('21:1');",
+					"\tawait page.getByRole('button', { name: 'Farben tauschen' }).click();",
+					"\tawait page.getByRole('button', { name: 'Link kopieren' }).click();",
+					"\tawait expect(page.getByRole('status').filter({ hasText: 'Link kopiert' })).toBeVisible();",
+					"\tconst link = await page.evaluate(() => navigator.clipboard.readText());",
+					"\texpect(link).toMatch(/\\/de\\/?\\?text=ffffff&on=000000$/);",
+					"});"
+				]
+			}
+		}
 	}
 }

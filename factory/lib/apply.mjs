@@ -1,9 +1,9 @@
 // Writes composed files. A file the user changed is never overwritten: it is reported instead.
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { FactoryError, STATE_FILE, compose, factoryVersion, formatJson, loadModules, mergeJson, resolveSelection, sorted, versions } from './compose.mjs';
+import { FactoryError, STATE_FILE, compose, factoryVersion, formatJson, loadModules, mergeJson, resolveSelection, slug, sorted, versions } from './compose.mjs';
 import { diff, isApplied } from './diff.mjs';
-import { assertInside, inspect, major, parseJson, readJson, readText, sourceFiles } from './project.mjs';
+import { assertInside, inspect, major, parseJson, printable, readBytes, readJson, readText, sourceFiles } from './project.mjs';
 
 const MESSAGES = /^messages\/[^/]+\.json$/;
 const SECTIONS = ['scripts', 'dependencies', 'devDependencies'];
@@ -11,8 +11,8 @@ const SECTIONS = ['scripts', 'dependencies', 'devDependencies'];
 function writeAll(dir, files) {
 	for (const [path, content] of files) {
 		const target = join(dir, path);
-		const crlf = isText(content) && existsSync(target) && readFileSync(target, 'utf8').includes('\r\n');
 		assertInside(dir, path);
+		const crlf = isText(content) && existsSync(target) && readBytes(target).includes('\r\n');
 		mkdirSync(dirname(target), { recursive: true });
 		// Writing into a hard link would change its other names too, for example in a backup.
 		if (lstatSync(target, { throwIfNoEntry: false })?.nlink > 1) rmSync(target);
@@ -44,7 +44,7 @@ function readOwn(dir, path, asText = true) {
 	assertInside(dir, path);
 	const target = join(dir, path);
 	if (!existsSync(target)) return undefined;
-	return asText ? readText(target) : readFileSync(target);
+	return asText ? readText(target) : readBytes(target);
 }
 
 /** The step from `old` to `content` for a merge by hand. Without `old`, only what `current` lacks: the rest is the user's. */
@@ -67,7 +67,7 @@ function mergeManifest(text, before, after) {
 			if (section !== 'scripts' && (current.dependencies?.[key] || current.devDependencies?.[key])) continue;
 			const mine = current[section]?.[key];
 			if (mine === undefined || mine === before[section]?.[key]) (patch[section] ??= {})[key] = value;
-			else if (mine !== value) kept.push(`- "${key}": ${JSON.stringify(mine)}\n+ "${key}": ${JSON.stringify(value)}`);
+			else if (mine !== value) kept.push(`- "${key}": ${printable(JSON.stringify(mine))}\n+ "${key}": ${JSON.stringify(value)}`);
 		}
 	}
 	if (Object.keys(patch).length === 0) return { text, kept };
@@ -108,6 +108,68 @@ function projectLocales(dir, fallback) {
 	return baseLocale ? [...new Set([baseLocale, ...locales])] : fallback;
 }
 
+const packageOf = (specifier) => specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
+
+/** Yields `[specifier, names]` for every import. Names are empty for default, namespace and CSS imports. */
+function* importsOf(text) {
+	for (const [, names, specifier] of text.matchAll(/(?:\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from|\bfrom|\bimport|@import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
+		yield [specifier, (names ?? '').split(',').map((name) => name.trim().replace(/^type\s+/, '').replace(/\s+as\s[\s\S]*/, '')).filter(Boolean)];
+	}
+}
+
+// Each search stops at the next `export`: a file full of them would take quadratic time.
+const exportsName = (text, name) => /\bexport\s*\*/.test(text) || new RegExp(`\\bexport\\b(?:(?!\\bexport\\b)[^;=(])*\\b${name}\\b`).test(text);
+
+/** `manifest` as if it had never named these packages, so that a merge adds them. */
+function withoutPackages(manifest, names) {
+	const copy = structuredClone(manifest);
+	for (const section of ['dependencies', 'devDependencies']) for (const name of names) delete copy[section]?.[name];
+	return copy;
+}
+
+/**
+ * New files import from the base, which the project may have changed, or have in an older version. Adds the files it
+ * lacks to the plan, reports exports its own files lack, and returns the packages the new files import.
+ */
+function completeImports(dir, plan, files, { ownerOf = () => undefined, plannable = () => true } = {}) {
+	const queue = [...plan.write.keys()];
+	const packages = new Set();
+	const lacking = new Map();
+	for (const path of queue) {
+		if (!/\.(svelte|ts|css)$/.test(path)) continue;
+		for (const [specifier, names] of importsOf(plan.write.get(path))) {
+			if (!specifier.startsWith('#lib/')) {
+				if (/^[@a-z]/.test(specifier)) packages.add(packageOf(specifier));
+				continue;
+			}
+			const file = specifier.replace('#lib/', 'src/lib/');
+			const source = [file, file.replace(/\.js$/, '.ts')].find((candidate) => files.has(candidate));
+			if (!source || plan.write.has(source)) continue;
+			const own = existsSync(join(dir, source)) ? source : ownerOf(source);
+			if (own) {
+				const current = readOwn(dir, own);
+				const missing = names.filter((name) => !exportsName(current, name));
+				if (missing.length) lacking.set(own, { source, names: new Set([...(lacking.get(own)?.names ?? []), ...missing]) });
+				continue;
+			}
+			const folder = source.startsWith('src/lib/components/ui/') ? `${dirname(source)}/` : source;
+			for (const [extra, content] of files) {
+				if (!extra.startsWith(folder) || plan.write.has(extra) || existsSync(join(dir, extra)) || !plannable(extra)) continue;
+				plan.write.set(extra, content);
+				queue.push(extra);
+			}
+		}
+	}
+	// What was "missing" before may have come in as an import, with the changes in it. And a file that lacks an export
+	// needs more than the step of the capability.
+	plan.manual = plan.manual.filter(({ path }) => !plan.write.has(path) && !lacking.has(path));
+	for (const [path, { source, names }] of lacking) {
+		const reason = `The new files import ${[...names].join(', ')} from it, which it does not export.`;
+		plan.manual.push({ path, reason, lines: mergeLines(readOwn(dir, path), undefined, files.get(source)) });
+	}
+	return [...packages];
+}
+
 /** The project as it was without `ids`, so that asking again shows merges that are still open. */
 function composeBefore(options, state, ids) {
 	const modules = loadModules();
@@ -145,7 +207,7 @@ function addToOwn(dir, state, ids) {
 	const plan = { write: new Map(), manual: [], setup: [], capabilities: after.capabilities, untranslated: after.untranslated };
 	const changed =
 		state.epeios === factoryVersion
-			? 'You changed this file.'
+			? 'You changed this file, or Epeios did since the project was created.'
 			: `You changed this file, or Epeios did: the project comes from version ${state.epeios}, this is ${factoryVersion}.`;
 	// The other files keep the version they were created with.
 	after.files.set(STATE_FILE, `${formatJson({ ...after.state, epeios: state.epeios })}\n`);
@@ -158,7 +220,7 @@ function addToOwn(dir, state, ids) {
 			else plan.manual.push({ path, reason: 'Your project no longer has this file.', lines: mergeLines('', old, content) });
 		} else if (same(current, content)) continue;
 		else if (path === STATE_FILE || (old !== undefined && same(old, current))) plan.write.set(path, content);
-		else if (path === 'package.json') planManifest(plan, current, JSON.parse(old), JSON.parse(content));
+		else if (path === 'package.json') continue; // Merged below, once it is known what the new files import.
 		else if (MESSAGES.test(path)) {
 			const merged = mergeMessages(path, current, newTexts(old, content));
 			if (merged !== current) plan.write.set(path, merged);
@@ -166,6 +228,13 @@ function addToOwn(dir, state, ids) {
 			plan.manual.push({ path, reason: old === undefined ? 'This file exists with other content.' : changed, lines: mergeLines(current, old, content) });
 		}
 	}
+	// Unused parts of the base may be gone, and an older project never had the newest ones.
+	const packages = completeImports(dir, plan, after.files);
+	const text = plan.write.get('package.json') ?? readOwn(dir, 'package.json');
+	const { dependencies, devDependencies } = JSON.parse(text);
+	const absent = packages.filter((name) => !dependencies?.[name] && !devDependencies?.[name]);
+	const [old, wanted] = [before, after].map(({ files }) => JSON.parse(files.get('package.json')));
+	planManifest(plan, text, withoutPackages(old, absent), wanted);
 	return plan;
 }
 
@@ -185,17 +254,6 @@ function forPackageManager(name, text) {
 	const [run, execute] = RUNNERS[name] ?? ['bun run', 'bunx'];
 	return text.replace(/\bbun run\b/g, run).replace(/\bbunx\b/g, execute);
 }
-
-const packageOf = (specifier) => specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
-
-/** Yields `[specifier, names]` for every import. Names are empty for default, namespace and CSS imports. */
-function* importsOf(text) {
-	for (const [, names, specifier] of text.matchAll(/(?:\bimport\s+(?:type\s+)?\{([^}]*)\}\s*from|\bfrom|\bimport|@import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
-		yield [specifier, (names ?? '').split(',').map((name) => name.trim().replace(/^type\s+/, '').replace(/\s+as\s[\s\S]*/, '')).filter(Boolean)];
-	}
-}
-
-const exportsName = (text, name) => /\bexport\s*\*/.test(text) || new RegExp(`\\bexport\\b[^;=(]*\\b${name}\\b`).test(text);
 
 /**
  * Two files with the same role cannot both exist: `(app)/login/+page.svelte` and `login/+page.js` serve one address,
@@ -221,7 +279,7 @@ function addToForeign(dir, project, ids) {
 		throw new FactoryError('Capabilities import from #lib. Add "imports": { "#lib/*": "./src/lib/*" } to package.json first.');
 	}
 	const adapter = project.adapter.some((name) => name.endsWith('adapter-static')) ? 'static' : 'node';
-	const options = { name: 'app', preset: 'minimal', adapter, locales: projectLocales(dir, ['en']) };
+	const options = { name: slug(project.name).slice(0, 63).replace(/-$/, '') || 'app', preset: 'minimal', adapter, locales: projectLocales(dir, ['en']) };
 	const before = compose(options);
 	const after = compose({ ...options, capabilities: ids });
 	const text = readText(join(dir, 'package.json'));
@@ -243,9 +301,9 @@ function addToForeign(dir, project, ids) {
 		skippedTests.add(needs);
 		return false;
 	};
-	const merge = (path, old, content, reason = 'Your project has its own version.') => {
+	const merge = (path, old, content) => {
 		const current = readOwn(dir, path, isText(content));
-		if (!same(current, content) && !isMerged(current, old, content)) plan.manual.push({ path, reason, lines: mergeLines(current, old, content) });
+		if (!same(current, content) && !isMerged(current, old, content)) plan.manual.push({ path, reason: 'Your project has its own version.', lines: mergeLines(current, old, content) });
 	};
 	for (const [path, content] of after.files) {
 		const old = before.files.get(path);
@@ -261,49 +319,12 @@ function addToForeign(dir, project, ids) {
 		else plan.write.set(path, content);
 	}
 
-	// Capability files may import base files (UI components, helpers) the project does not have yet.
-	const queue = [...plan.write.keys()];
-	const packages = new Set();
-	const lacking = new Map();
-	for (const path of queue) {
-		if (!/\.(svelte|ts|css)$/.test(path)) continue;
-		for (const [specifier, names] of importsOf(plan.write.get(path))) {
-			if (!specifier.startsWith('#lib/')) {
-				if (/^[@a-z]/.test(specifier)) packages.add(packageOf(specifier));
-				continue;
-			}
-			const file = specifier.replace('#lib/', 'src/lib/');
-			const source = [file, file.replace(/\.js$/, '.ts')].find((candidate) => after.files.has(candidate));
-			if (!source || plan.write.has(source)) continue;
-			const own = existsSync(join(dir, source)) ? source : roles.get(roleOf(source));
-			if (own) {
-				const current = readOwn(dir, own);
-				const missing = names.filter((name) => !exportsName(current, name));
-				if (missing.length) lacking.set(own, { source, names: new Set([...(lacking.get(own)?.names ?? []), ...missing]) });
-				continue;
-			}
-			const folder = source.startsWith('src/lib/components/ui/') ? `${dirname(source)}/` : source;
-			for (const [extra, content] of after.files) {
-				if (!extra.startsWith(folder) || plan.write.has(extra) || existsSync(join(dir, extra)) || !plannable(extra)) continue;
-				plan.write.set(extra, content);
-				queue.push(extra);
-			}
-		}
-	}
-	for (const [path, { source, names }] of lacking) {
-		if (plan.manual.some((entry) => entry.path === path)) continue;
-		merge(path, undefined, after.files.get(source), `The new files import ${[...names].join(', ')} from it, which it does not export.`);
-	}
-
-	// What was "missing" above may have come in as an import, with the changes in it.
-	plan.manual = plan.manual.filter(({ path }) => !plan.write.has(path));
+	const ownerOf = (path) => roles.get(roleOf(path));
+	const absent = completeImports(dir, plan, after.files, { ownerOf, plannable }).filter((name) => !installed[name]);
 
 	const manager = packageManagerOf(project);
 	const [old, wanted] = [before, after].map(({ files }) => JSON.parse(forPackageManager(manager, files.get('package.json'))));
-	for (const section of ['dependencies', 'devDependencies']) {
-		for (const name of packages) if (!installed[name]) delete old[section]?.[name];
-	}
-	planManifest(plan, text, old, wanted);
+	planManifest(plan, text, withoutPackages(old, absent), wanted);
 
 	const written = [...plan.write].filter(([path]) => path !== 'package.json').map(([, content]) => String(content)).join('\n');
 	const isUsed = (key) => new RegExp(`\\bm\\.${key}\\b`).test(written);
@@ -326,7 +347,7 @@ function addToForeign(dir, project, ids) {
 	if (/\bclass(?:Name)?=/.test(written) && !installed.tailwindcss) {
 		plan.setup.push(`The components are styled with Tailwind CSS 4, which this project does not use. Run "bunx sv@${versions.tools.sv} add tailwindcss".`);
 	}
-	const styles = existing.filter((path) => path.endsWith('.css')).map((path) => readFileSync(join(dir, path), 'utf8')).join('\n');
+	const styles = existing.filter((path) => path.endsWith('.css')).map((path) => readText(join(dir, path))).join('\n');
 	const usesTokens = /--chart-\d|\b(?:bg|text|border)-(?:muted|card|primary|destructive|foreground|background)\b/.test(written);
 	if (usesTokens && !(styles.includes('--muted-foreground') && styles.includes('--chart-1'))) {
 		plan.setup.push(`The components use the shadcn-svelte theme colours, including --chart-1 to --chart-5. Add them with "bunx shadcn-svelte@${versions.tools['shadcn-svelte']} init", or define them in your CSS.`);

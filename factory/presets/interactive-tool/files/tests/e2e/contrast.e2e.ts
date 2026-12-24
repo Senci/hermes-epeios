@@ -29,14 +29,4 @@ test('typing updates result and address, and keeps the last valid colours', asyn
 	await expect(ratio).toHaveText('21:1');
 	await expect(text).toBeFocused();
 });
-
-test('the link can be copied in the language of the page', async ({ page, context }) => {
-	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-	await page.goto('./de?text=000&on=fff');
-	await expect(page.getByLabel('Kontrastverhältnis')).toHaveText('21:1');
-	await page.getByRole('button', { name: 'Farben tauschen' }).click();
-	await page.getByRole('button', { name: 'Link kopieren' }).click();
-	await expect(page.getByRole('status').filter({ hasText: 'Link kopiert' })).toBeVisible();
-	const link = await page.evaluate(() => navigator.clipboard.readText());
-	expect(link).toMatch(/\/de\/?\?text=ffffff&on=000000$/);
-});
+@@tool.e2e@@

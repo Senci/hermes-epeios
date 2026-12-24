@@ -27,13 +27,15 @@ Order is base, adapter, capabilities (requirements first), preset. A later modul
 | `scripts` | added to `package.json` |
 | `merge` | JSON patches by file: objects merge, arrays are united (`messages/en.json`, `tsconfig.json`, ...) |
 | `slots` | text for `@@slot@@` lines in any template; a string or an array of lines |
-| `when`, `unless` | the same keys again, applied if another module is or is not selected; can be nested |
-| `requires`, `conflicts`, `conflictReason` | capability rules |
+| `when`, `unless` | the keys from `dependencies` to here again, applied if another module is or is not selected |
+| `requires` | capabilities only: other capabilities that come along |
+| `conflicts`, `conflictReason` | modules that cannot be selected together, named by one of the two, and why |
 | `experimental` | marks an opt-in capability that depends on unstable upstream features |
 | `capabilities`, `required`, `adapter`, `base` | presets only; `required` ones cannot be removed with `--without` |
 
 Template files may use `{{name}}`, `{{title}}`, `{{crate}}`, `{{baseLocale}}` and the other variables in
-`compose.mjs`. Dotfiles are stored as `_dot_name`. A slot without a place in any file is an error.
+`compose.mjs`. Dotfiles are stored as `_dot_name`. A slot without a place in any file is an error, and
+`tests/compose.test.mjs` refuses unknown keys and module names.
 
 ### Slots
 
@@ -44,7 +46,7 @@ These are the slots capabilities use most. `grep -rho '@@[a-z0-9.-]*@@' factory 
 | `vite.imports`, `vite.setup`, `vite.options`, `vite.plugins`, `kit.adapter`, `kit.options`, `kit.compiler`, `csp` | `vite.config.ts` |
 | `env.imports`, `env.variables` | `src/env.ts` |
 | `types.imports`, `types.app` | `src/app.d.ts` |
-| `hooks.imports`, `hooks.handlers`, `hooks.sequence` | `src/hooks.server.ts` |
+| `hooks.imports`, `hooks.sequence` | `src/hooks.server.ts` |
 | `nav.imports`, `nav.items` | `src/lib/navigation.ts` |
 | `layout.imports`, `layout.runtime`, `layout.script`, `layout.actions`, `layout.language`, `layout.footer` | `src/routes/+layout.svelte` |
 | `app.head`, `css.imports` | `src/app.html`, `src/app.css` |
@@ -71,8 +73,11 @@ These are the slots capabilities use most. `grep -rho '@@[a-z0-9.-]*@@' factory 
 
 `node scripts/update-versions.mjs` moves the pins to the newest stable releases that are at least seven days old.
 `ceilings` in `factory/versions.json` records why a package is held back. Run all presets afterwards.
+The site uses the same pins: change them in `site/package.json` and run `bun install` there, or its unit tests fail. The
+Svelte MCP server is pinned by hand in `mcp.json`, and named in `README.md` and `docs/catalog-entry.yaml`.
 
 ## Releases
 
+Hermes installs and updates from `main`, so every change to the plugin there needs its own version; CI checks that.
 Bump `version` in `plugin.json`, add a `CHANGELOG.md` entry, commit as `...; release x.y.z`, tag `vx.y.z`. The plugin
 catalog pins a commit, so a listed release also needs a pull request that moves the pin.

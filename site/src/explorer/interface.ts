@@ -1,4 +1,4 @@
-import { attributes, defineEntry, select, text, toggle } from './controls.js';
+import { anchor, attributes, defineEntry, escape, select, text, toggle } from './controls.js';
 
 const variants = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
 
@@ -35,8 +35,8 @@ export const alert = defineEntry({
 		[
 			`<Alert.Root${attributes({ variant }, { variant: 'default' })}>`,
 			icon && '\t<Info aria-hidden="true" />',
-			`\t<Alert.Title>${title}</Alert.Title>`,
-			description && `\t<Alert.Description>${description}</Alert.Description>`,
+			`\t<Alert.Title>${escape(title)}</Alert.Title>`,
+			description && `\t<Alert.Description>${escape(description)}</Alert.Description>`,
 			action &&
 				'\t<Alert.Action>\n\t\t<Button size="xs" variant="outline">Undo</Button>\n\t</Alert.Action>',
 			'</Alert.Root>'
@@ -63,7 +63,7 @@ export const badge = defineEntry({
 	controls: {
 		variant: select(variants, 'default'),
 		label: text('Shipped', 'Content of the badge'),
-		href: text('')
+		href: anchor('')
 	},
 	examples: [
 		{ name: 'Default', values: {} },
@@ -73,7 +73,7 @@ export const badge = defineEntry({
 		{ name: 'As a link', values: { variant: 'outline', label: '12 orders', href: '#orders' } }
 	],
 	usage: ({ label, ...props }) =>
-		`<Badge${attributes(props, { variant: 'default' })}>${label}</Badge>`,
+		`<Badge${attributes(props, { variant: 'default' })}>${escape(label)}</Badge>`,
 	keyboard: [['Enter', 'Follows the link, if the badge has an href.']],
 	accessibility: [
 		'Without href it is a span: plain text for screen readers, and nothing to focus.',
@@ -95,7 +95,7 @@ export const button = defineEntry({
 		size: select(['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'], 'default'),
 		label: text('Save changes', 'Content, or the accessible name of an icon button'),
 		disabled: toggle(false),
-		href: text('')
+		href: anchor('')
 	},
 	examples: [
 		{ name: 'Default', values: {} },
@@ -108,8 +108,8 @@ export const button = defineEntry({
 	usage({ label, ...props }) {
 		const given = attributes(props, { variant: 'default', size: 'default' });
 		return props.size.startsWith('icon')
-			? `<Button${given} aria-label="${label}">\n\t<Plus />\n</Button>`
-			: `<Button${given}>${label}</Button>`;
+			? `<Button${given} aria-label="${escape(label)}">\n\t<Plus />\n</Button>`
+			: `<Button${given}>${escape(label)}</Button>`;
 	},
 	keyboard: [
 		['Enter', 'Activates the button or follows the link.'],
@@ -148,8 +148,8 @@ export const card = defineEntry({
 		[
 			`<Card.Root${attributes({ size }, { size: 'default' })}>`,
 			'\t<Card.Header>',
-			`\t\t<Card.Title><h2>${title}</h2></Card.Title>`,
-			description && `\t\t<Card.Description>${description}</Card.Description>`,
+			`\t\t<Card.Title><h2>${escape(title)}</h2></Card.Title>`,
+			description && `\t\t<Card.Description>${escape(description)}</Card.Description>`,
 			action &&
 				'\t\t<Card.Action><Button size="sm" variant="outline">Change</Button></Card.Action>',
 			'\t</Card.Header>',
@@ -217,8 +217,8 @@ export const label = defineEntry({
 	],
 	usage: ({ text, disabled }) =>
 		disabled
-			? `<div class="group grid gap-2" data-disabled="true">\n\t<Label for="name">${text}</Label>\n\t<Input id="name" disabled />\n</div>`
-			: `<Label for="name">${text}</Label>\n<Input id="name" />`,
+			? `<div class="group grid gap-2" data-disabled="true">\n\t<Label for="name">${escape(text)}</Label>\n\t<Input id="name" disabled />\n</div>`
+			: `<Label for="name">${escape(text)}</Label>\n<Input id="name" />`,
 	keyboard: [],
 	accessibility: [
 		'It is a native label. The for attribute has to match the id of the field.',
@@ -246,7 +246,7 @@ export const table = defineEntry({
 	usage: ({ caption, footer }) =>
 		[
 			'<Table.Root>',
-			`\t<Table.Caption>${caption}</Table.Caption>`,
+			`\t<Table.Caption>${escape(caption)}</Table.Caption>`,
 			'\t<Table.Header>\n\t\t<Table.Row>\n\t\t\t<Table.Head scope="col">Day</Table.Head>\n\t\t\t<Table.Head scope="col">Open</Table.Head>\n\t\t</Table.Row>\n\t</Table.Header>',
 			'\t<Table.Body>\n\t\t<Table.Row>\n\t\t\t<Table.Cell>Monday</Table.Cell>\n\t\t\t<Table.Cell>9 to 17</Table.Cell>\n\t\t</Table.Row>\n\t</Table.Body>',
 			footer &&

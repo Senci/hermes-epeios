@@ -2,7 +2,7 @@ import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { add, create } from './lib/apply.mjs';
 import { TOPICS, audit } from './lib/audit.mjs';
-import { FactoryError, factoryVersion, loadModules } from './lib/compose.mjs';
+import { FactoryError, factoryVersion, loadModules, slug } from './lib/compose.mjs';
 import { inspect, printable } from './lib/project.mjs';
 
 const USAGE = `epeios ${factoryVersion}
@@ -31,7 +31,12 @@ const ACCEPTS = {
 };
 
 const list = (value) => (value ? value.split(',').map((item) => item.trim()).filter(Boolean) : []);
-const print = (value) => console.log(typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+// JSON leaves some characters alone that `printable` escapes. As \uXXXX they stay valid JSON.
+const json = (value) =>
+	JSON.stringify(value, null, 2).replace(/[\x7f-\x9f\p{Cf}\p{Zl}\p{Zp}]/gu, (char) =>
+		char.split('').map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, '0')}`).join('')
+	);
+const print = (value) => console.log(typeof value === 'string' ? value : json(value));
 
 function reportPlan(verb, result, values) {
 	if (values.json) return print(result);
@@ -63,7 +68,7 @@ const commands = {
 		if (!dir || !values.preset) throw new FactoryError('create needs a directory and --preset. See "list".');
 		const target = resolve(dir);
 		const options = {
-			name: values.name ?? basename(target).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+			name: values.name ?? slug(basename(target)),
 			preset: values.preset,
 			capabilities: list(values.with),
 			without: list(values.without),
@@ -114,7 +119,7 @@ export function main(argv) {
 		});
 		const [command, ...rest] = positionals;
 		if (values.help || !command) return print(USAGE), 0;
-		if (!Object.hasOwn(commands, command)) throw new FactoryError(`Unknown command "${command}".\n\n${USAGE}`);
+		if (!Object.hasOwn(commands, command)) throw new FactoryError(`Unknown command "${command}". See --help.`);
 		const [places, ...accepted] = ACCEPTS[command];
 		if (rest.length > places) throw new FactoryError(`Unexpected "${rest[places]}" after "${command}".`);
 		for (const option of Object.keys(values)) {
@@ -124,7 +129,8 @@ export function main(argv) {
 	} catch (error) {
 		// `syscall`: the file system refused, for example for lack of permission. The message says what and where.
 		if (!(error instanceof FactoryError) && !error.syscall && !error.code?.startsWith('ERR_PARSE_ARGS')) throw error;
-		console.error(`epeios: ${error.message}`);
+		// Messages quote versions and names from the project.
+		console.error(`epeios: ${printable(error.message)}`);
 		return 2;
 	}
 }
