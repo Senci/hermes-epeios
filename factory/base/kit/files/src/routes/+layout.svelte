@@ -25,7 +25,7 @@
 <div class="flex min-h-dvh flex-col">
 	<header class="border-b">
 		<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-			<a href={resolve(localized('/'))} class={[linkClass, 'font-semibold']}>{m.app_name()}</a>
+			<a href={resolve(localized('/'))} class={[linkClass, '-ms-3 font-semibold']}>{m.app_name()}</a>
 			<nav aria-label={m.nav_main()} class="flex flex-wrap items-center">
 				{#each mainNavigation as item (item.path)}
 					<a
@@ -37,7 +37,7 @@
 					</a>
 				{/each}
 			</nav>
-			<div class="ms-auto flex flex-wrap items-center">
+			<div class="ms-auto -me-3 flex flex-wrap items-center">
 				@@layout.actions@@
 				@@layout.language@@
 			</div>
