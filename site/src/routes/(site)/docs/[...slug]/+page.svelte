@@ -1,4 +1,5 @@
 <script lang="ts">
+	import cover from '#generated/cover.jpg';
 	import Seo from '#generated/lib/components/seo.svelte';
 	import { repository } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -10,7 +11,7 @@
 	const locale = getLocale();
 </script>
 
-<Seo title={data.doc.title} description={data.doc.description} type="article" />
+<Seo title={data.doc.title} description={data.doc.description} type="article" image={cover} />
 
 <article
 	lang={data.doc.locale}

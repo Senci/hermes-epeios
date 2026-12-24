@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import cover from '#generated/cover.jpg';
 	import Seo from '#generated/lib/components/seo.svelte';
 	import Command from '#lib/components/command.svelte';
 	import Horse from '#lib/components/horse.svelte';
@@ -25,7 +26,7 @@
 		'font-medium underline decoration-mane decoration-2 underline-offset-4 hover:decoration-current';
 </script>
 
-<Seo description={m.home_description()} />
+<Seo description={m.home_description()} image={cover} />
 
 <div class="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
 	<div>

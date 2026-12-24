@@ -1,6 +1,6 @@
-// Writes generated/: the components as the generator delivers them, facts about them, and the documentation.
+// Writes generated/: the components as the generator delivers them, facts about them, the documentation and the cover.
 // The sources are factory/ and docs/ of this repository. Nothing in generated/ is edited or committed.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { compose, loadModules, versions } from '../factory/lib/compose.mjs';
 import { composeComponents, describeComponents, scenarios } from './generator/components.mjs';
@@ -24,4 +24,5 @@ for (const [path, content] of files) write(path, content);
 write('components.json', json(describeComponents(components, target)));
 write('scenarios.json', json(scenarios(modules)));
 write('versions.json', json(versions));
+copyFileSync(join(repository, 'docs/assets/cover.jpg'), join(target, 'cover.jpg'));
 for (const [path, content] of collectDocs(repository)) write(`docs/en/${path}`, content);

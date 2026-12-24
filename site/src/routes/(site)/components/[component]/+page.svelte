@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { entries } from '#explorer/entries.js';
+	import cover from '#generated/cover.jpg';
 	import Seo from '#generated/lib/components/seo.svelte';
 	import Command from '#lib/components/command.svelte';
 	import Playground from '#lib/components/playground.svelte';
@@ -38,7 +39,7 @@
 </script>
 
 {#if entry}
-	<Seo title={entry.name[locale]} description={entry.summary[locale]} />
+	<Seo title={entry.name[locale]} description={entry.summary[locale]} image={cover} />
 
 	<div class="min-w-0">
 		<h1 class="display text-4xl sm:text-5xl">{entry.name[locale]}</h1>

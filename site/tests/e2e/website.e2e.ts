@@ -28,6 +28,23 @@ test('an unknown address shows an error page in the frame of the site', async ({
 	await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 });
 
+test('every page has the cover as its link preview', () => {
+	const base = process.env.BASE_PATH ?? '';
+	const pages = readdirSync('build', { recursive: true, encoding: 'utf8' }).filter(
+		(file) => file.endsWith('.html') && !/^(demo|preview|404\.html)|[/\\]preview[/\\]/.test(file)
+	);
+	expect(pages.length).toBeGreaterThan(50);
+	for (const file of pages) {
+		const image = /property="og:image" content="([^"]+)"/.exec(
+			readFileSync(join('build', file), 'utf8')
+		)?.[1];
+		expect(image, file).toBeDefined();
+		const { pathname } = new URL(image ?? '');
+		expect(pathname.startsWith(`${base}/`), file).toBe(true);
+		expect(existsSync(join('build', pathname.slice(base.length))), `${file}: ${image}`).toBe(true);
+	}
+});
+
 test('all links in the built files lead somewhere', () => {
 	const files = readdirSync('build', { recursive: true, encoding: 'utf8' });
 	const pages = new Map(

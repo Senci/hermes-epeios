@@ -1,6 +1,6 @@
 # Epeios for Hermes
 
-![Epeios](docs/assets/cover.jpg)
+![Epeios, the craftsman of the Greek myth, draws an app and a wooden horse on a blueprint; layers join into finished apps](docs/assets/cover.jpg)
 
 Turns an idea into a working Svelte application. Epeios gives [Hermes](https://github.com/NousResearch/hermes-agent) 21
 skills, a generator with tested presets, and the official Svelte MCP server.

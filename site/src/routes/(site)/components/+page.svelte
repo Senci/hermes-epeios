@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { entries } from '#explorer/entries.js';
+	import cover from '#generated/cover.jpg';
 	import Seo from '#generated/lib/components/seo.svelte';
 	import { localized } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -13,7 +14,7 @@
 	];
 </script>
 
-<Seo title={m.components_title()} description={m.components_description()} />
+<Seo title={m.components_title()} description={m.components_description()} image={cover} />
 
 <h1 class="display text-4xl sm:text-5xl">{m.components_title()}</h1>
 <p class="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">{m.components_lead()}</p>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import cover from '#generated/cover.jpg';
 	import Seo from '#generated/lib/components/seo.svelte';
 	import Command from '#lib/components/command.svelte';
 	import { localized } from '#lib/navigation.js';
@@ -25,7 +26,7 @@
 		'font-medium underline decoration-mane decoration-2 underline-offset-4 hover:decoration-current';
 </script>
 
-<Seo title={app.name} description={app.text()} />
+<Seo title={app.name} description={app.text()} image={cover} />
 
 <p class="text-sm">
 	<a href={resolve(localized('/showcase'))} class={link}>{m.showcase_back()}</a>

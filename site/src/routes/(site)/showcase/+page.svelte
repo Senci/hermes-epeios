@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import cover from '#generated/cover.jpg';
 	import Seo from '#generated/lib/components/seo.svelte';
 	import { localized } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { showcase } from '#lib/showcase.js';
 </script>
 
-<Seo title={m.showcase_title()} description={m.showcase_description()} />
+<Seo title={m.showcase_title()} description={m.showcase_description()} image={cover} />
 
 <h1 class="display text-4xl sm:text-5xl">{m.showcase_title()}</h1>
 <p class="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">{m.showcase_lead()}</p>
