@@ -36,6 +36,7 @@ for (const path of pages) {
 
 test('the skip link moves focus past the navigation', async ({ page }) => {
 	await page.goto(pages[0] ?? '/');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	await page.keyboard.press('Tab');
 	await expect(page.locator(':focus')).toHaveAttribute('href', '#content');
 	await page.keyboard.press('Enter');
@@ -45,6 +46,7 @@ test('the skip link moves focus past the navigation', async ({ page }) => {
 test('has no accessibility violations in dark mode', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await page.goto(pages[0] ?? '/');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(violations).toEqual([]);
 });

@@ -1,0 +1,52 @@
+---
+name: deployment
+description: "Ship a Svelte app safely and prove that it runs."
+license: MIT
+metadata:
+  author: Senad Ličina
+  kind: engineering
+---
+
+# Deployment
+
+From a green commit to a running, observable app, with a way back.
+
+## When to use
+
+- First deployment, a new target, or a release that needs care.
+
+## Before
+
+1. Ask where it should run if that is not clear. Prefer what the user already operates.
+2. `bun install --frozen-lockfile && bun run verify` on a clean checkout.
+3. List the variables from `src/env.ts` and where each value comes from. The app refuses to start if one is invalid.
+4. Get explicit approval before anything that costs money, changes DNS or touches production data.
+
+## Targets
+
+| Target | How |
+| --- | --- |
+| Container, own server | node adapter, bundled `Dockerfile`, port 3000, health check `/healthz` |
+| Static host, CDN | static adapter, upload `build/`, serve `404.html` for unknown paths |
+| Vercel, Netlify, Cloudflare | `bunx sv add sveltekit-adapter`, then the provider's guide |
+| Desktop | `bun run desktop:build` on each operating system |
+
+Behind a reverse proxy set `ORIGIN=https://example.org`. Trust `ADDRESS_HEADER` or `PROTOCOL_HEADER` only if the proxy
+always overwrites them. See `references/self-hosting.md` for headers, containers and Supabase.
+
+## Order of a release
+
+1. Back up the database. Apply migrations that the old version tolerates.
+2. Deploy one immutable version, tagged with the commit.
+3. Prove it: `/healthz`, the main journey in a browser, response headers, logs.
+4. Remove old columns in a later release.
+
+Done when the public address serves the new version, step 3 is on record, and you know how to roll back.
+
+## Pitfalls
+
+- "Cross-site POST form submissions are forbidden" means that `ORIGIN` is missing or wrong.
+- Never bake secrets into an image or a build argument.
+- Do not put pages of signed-in users behind a shared cache.
+- A static host ignores `hooks.server.ts`; set the security headers in its own configuration.
+- HSTS is hard to undo. Add it at the proxy once HTTPS is stable.

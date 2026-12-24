@@ -5,7 +5,7 @@
 	@@layout.imports@@
 	import { localized, mainNavigation } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { deLocalizeHref, getLocale, locales } from '#lib/paraglide/runtime.js';
+	@@layout.runtime@@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -39,20 +39,7 @@
 			</nav>
 			<div class="ms-auto flex flex-wrap items-center">
 				@@layout.actions@@
-				<nav aria-label={m.language()} class="flex">
-					{#each locales as locale (locale)}
-						<a
-							href={resolve(localized(path, locale))}
-							hreflang={locale}
-							lang={locale}
-							aria-current={locale === getLocale() ? 'true' : undefined}
-							data-sveltekit-reload
-							class={[linkClass, 'uppercase']}
-						>
-							{locale}
-						</a>
-					{/each}
-				</nav>
+				@@layout.language@@
 			</div>
 		</div>
 	</header>

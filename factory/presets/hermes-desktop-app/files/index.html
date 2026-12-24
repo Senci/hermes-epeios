@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{{title}}</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--ui-text-primary: light-dark(#1c1c1e, #ececee);
+				--ui-text-secondary: light-dark(#55555c, #b4b4bc);
+				--ui-stroke-secondary: light-dark(#d8d8dd, #3a3a40);
+				--ui-accent: light-dark(#2f5bd0, #8fb0ff);
+				font-family: system-ui, sans-serif;
+				color: var(--ui-text-primary);
+				background: light-dark(#fff, #161618);
+			}
+			body,
+			#app {
+				height: 100dvh;
+				margin: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="app"></div>
+		<script type="module" src="/src/dev/main.ts"></script>
+	</body>
+</html>

@@ -117,7 +117,7 @@
 		}
 	},
 	"slots": {
-		"prettier.plugins": "'prettier-plugin-tailwindcss' // must be last",
+		"prettier.plugins": "// The Tailwind plugin must stay last.\nplugins: ['prettier-plugin-svelte', 'prettier-plugin-tailwindcss'],",
 		"prettier.options": [
 			"tailwindStylesheet: './src/app.css',",
 			"tailwindFunctions: ['cn', 'tv'],"
@@ -141,5 +141,28 @@
 			"\t}",
 			"},"
 		]
+	},
+	"unless": {
+		"tauri": {
+			"slots": {
+				"layout.runtime": "import { deLocalizeHref, getLocale, locales } from '#lib/paraglide/runtime.js';",
+				"layout.language": [
+					"<nav aria-label={m.language()} class=\"flex\">",
+					"\t{#each locales as locale (locale)}",
+					"\t\t<a",
+					"\t\t\thref={resolve(localized(path, locale))}",
+					"\t\t\threflang={locale}",
+					"\t\t\tlang={locale}",
+					"\t\t\taria-current={locale === getLocale() ? 'true' : undefined}",
+					"\t\t\tdata-sveltekit-reload",
+					"\t\t\tclass={[linkClass, 'uppercase']}",
+					"\t\t>",
+					"\t\t\t{locale}",
+					"\t\t</a>",
+					"\t{/each}",
+					"</nav>"
+				]
+			}
+		}
 	}
 }

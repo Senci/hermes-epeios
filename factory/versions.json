@@ -62,6 +62,10 @@
 		"@ai-sdk/openai-compatible": "3.0.107",
 		"mdsvex": "1.2.0",
 		"@tauri-apps/api": "2.13.0",
-		"@tauri-apps/cli": "2.13.1"
+		"@tauri-apps/cli": "2.13.1",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"@types/react": "19.3.4",
+		"@types/react-dom": "19.3.0"
 	}
 }

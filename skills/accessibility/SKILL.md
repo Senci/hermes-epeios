@@ -1,0 +1,49 @@
+---
+name: accessibility
+description: "Check and fix accessibility in Svelte interfaces."
+license: MIT
+metadata:
+  author: Senad Ličina
+  kind: engineering
+---
+
+# Accessibility
+
+Target: WCAG 2.2 level AA. Automated checks find perhaps a third of the problems, so test by hand too.
+
+## When to use
+
+- Before a release, for any new interactive component, or when someone reports a barrier.
+
+## Procedure
+
+1. Automated: `bun run check` (Svelte's own warnings), `bun run test:e2e` (axe on every listed page),
+   `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" audit <dir> --topic accessibility`.
+2. Keyboard, on the running app: everything reachable with Tab, in a sensible order, visibly focused, usable with Enter,
+   Space, arrows and Escape. Focus moves into dialogs and back out.
+3. Structure: one `h1`, no skipped levels, landmarks, a name for every control. Read the accessibility tree.
+4. Zoom to 400 percent and set the window to 320 pixels: nothing cut off, no sideways scrolling.
+5. Dynamic changes: errors, results and progress are announced.
+6. Fix, add a regression test, repeat. Done when each step passes; report what you could not test, such as a real screen
+   reader.
+
+## Fixes in order of preference
+
+1. A native element: `button`, `a`, `dialog`, `details`, `fieldset`, `output`.
+2. A Bits UI component.
+3. ARIA, following the matching pattern of the ARIA Authoring Practices, with all its keyboard behaviour.
+
+## Common cases
+
+- Form errors: `aria-invalid`, `aria-describedby` to the message, focus on the first invalid field after submit.
+- Status: a `role="status"` element that exists before its text changes.
+- Icon buttons: an `aria-label` that names the action. Decorative icons: `aria-hidden="true"`.
+- Charts: a text summary or data table. Never colour alone.
+- Touch targets: at least 24 by 24 pixels, better 44.
+- Navigation: SvelteKit announces the page title, so every page needs a unique one.
+
+## Pitfalls
+
+- Do not silence a Svelte `a11y_` warning without a written reason.
+- `role="alert"` interrupts. shadcn's `Alert` sets it; use `role="status"` for harmless messages.
+- Placeholder text is not a label.

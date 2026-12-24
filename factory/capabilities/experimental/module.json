@@ -1,0 +1,18 @@
+{
+	"summary": "Remote functions and await in components",
+	"experimental": true,
+	"slots": {
+		"kit.options": [
+			"// Experimental: these may change in any SvelteKit or Svelte release.",
+			"experimental: { remoteFunctions: true },"
+		],
+		"kit.compiler": "experimental: { async: true },",
+		"readme.sections": [
+			"",
+			"## Experimental features",
+			"",
+			"This project opted in to [remote functions](https://svelte.dev/docs/kit/remote-functions) and",
+			"[`await` in components](https://svelte.dev/docs/svelte/await-expressions). Read the changelogs before every update."
+		]
+	}
+}

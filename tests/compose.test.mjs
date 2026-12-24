@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { FactoryError, compose, formatJson, loadModules, mergeJson, versions } from '../factory/lib/compose.mjs';
+
+const modules = [...loadModules().values()];
+const ids = (kind) => modules.filter((module) => module.kind === kind).map((module) => module.id);
+const text = (result, path) => String(result.files.get(path));
+
+test('every preset composes and leaves no template syntax behind', () => {
+	for (const preset of ids('presets')) {
+		const result = compose({ name: 'sample-app', preset });
+		assert.ok(result.files.has('package.json'), preset);
+		for (const [path, content] of result.files) {
+			assert.ok(!path.includes('_dot_'), path);
+			if (/\.(png|ico|icns|woff2)$/.test(path)) continue;
+			assert.doesNotMatch(String(content), /@@[a-z0-9.-]+@@|\{\{[A-Za-z]+\}\}/, `${preset}: ${path}`);
+			if (path.endsWith('.json')) JSON.parse(content);
+		}
+	}
+});
+
+test('every capability composes on its own and next to every compatible one', () => {
+	for (const first of ids('capabilities')) {
+		for (const second of ids('capabilities')) {
+			const rivals = (id) => loadModules().get(id).conflicts ?? [];
+			if (rivals(first).includes(second) || rivals(second).includes(first)) continue;
+			const adapter = [first, second].some((id) => rivals(id).includes('node')) ? 'static' : 'node';
+			if ([first, second].some((id) => rivals(id).includes(adapter))) continue;
+			try {
+				compose({ name: 'x', preset: 'minimal', capabilities: [first, second], adapter });
+			} catch (error) {
+				// A requirement of one may rule out the adapter the other needs. That must be explained.
+				assert.ok(error instanceof FactoryError && /cannot be combined/.test(error.message), `${first}+${second}: ${error.message}`);
+			}
+		}
+	}
+});
+
+test('output is deterministic', () => {
+	const run = () => [...compose({ name: 'x', preset: 'minimal' }).files].map(([path, content]) => path + content).join();
+	assert.equal(run(), run());
+});
+
+test('dependencies are pinned to exact versions', () => {
+	for (const preset of ids('presets')) {
+		const pkg = JSON.parse(text(compose({ name: 'x', preset }), 'package.json'));
+		for (const [name, version] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
+			assert.match(version, /^\d+\.\d+\.\d+$/, name);
+		}
+	}
+	for (const [name, { below }] of Object.entries(versions.ceilings)) {
+		assert.ok(versions.packages[name].localeCompare(below, 'en', { numeric: true }) < 0, name);
+	}
+});
+
+test('all locales have the same message keys', () => {
+	for (const preset of ids('presets')) {
+		const { files } = compose({ name: 'x', preset });
+		if (!files.has('messages/en.json')) continue;
+		const keys = (locale) => Object.keys(JSON.parse(files.get(`messages/${locale}.json`))).sort();
+		assert.deepEqual(keys('de'), keys('en'), preset);
+	}
+	for (const module of modules) {
+		assert.deepEqual(Object.keys(module.merge?.['messages/de.json'] ?? {}).sort(), Object.keys(module.merge?.['messages/en.json'] ?? {}).sort(), module.id);
+	}
+});
+
+test('locales can be chosen and missing translations are reported', () => {
+	const result = compose({ name: 'x', preset: 'minimal', locales: ['de', 'fr'] });
+	const settings = JSON.parse(text(result, 'project.inlang/settings.json'));
+	assert.equal(settings.baseLocale, 'de');
+	assert.deepEqual(result.untranslated, ['fr']);
+	assert.ok(!result.files.has('messages/en.json'));
+});
+
+test('bad input is refused with an explanation', () => {
+	const cases = [
+		[{ name: '../evil', preset: 'minimal' }, /not a valid project name/],
+		[{ name: 'x', preset: 'nope' }, /Unknown presets "nope"/],
+		[{ name: 'x', preset: 'minimal', capabilities: ['nope'] }, /Unknown capabilities "nope"/],
+		[{ name: 'x', preset: 'minimal', capabilities: ['auth'], adapter: 'static' }, /cannot be combined/],
+		[{ name: 'x', preset: 'dashboard', without: ['charts'] }, /depend on it/],
+		[{ name: 'x', preset: 'minimal', locales: ['../x'] }, /not a locale tag/],
+		[{ name: 'x', preset: 'hermes-desktop-app', capabilities: ['charts'] }, /takes no capabilities/]
+	];
+	for (const [options, message] of cases) {
+		assert.throws(() => compose(options), (error) => error instanceof FactoryError && message.test(error.message));
+	}
+});
+
+test('JSON helpers merge arrays without duplicates and keep long arrays readable', () => {
+	assert.deepEqual(mergeJson({ a: [1], b: { c: 1 } }, { a: [1, 2], b: { d: 2 } }), { a: [1, 2], b: { c: 1, d: 2 } });
+	assert.equal(formatJson({ a: ['x', 'y'] }), '{\n\t"a": ["x", "y"]\n}');
+	assert.match(formatJson({ a: Array(20).fill('long-value') }), /\[\n\t\t"long-value",\n/);
+});

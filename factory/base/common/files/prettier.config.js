@@ -4,10 +4,7 @@ export default {
 	singleQuote: true,
 	trailingComma: 'none',
 	printWidth: 100,
-	plugins: [
-		'prettier-plugin-svelte',
-		@@prettier.plugins@@
-	],
+	@@prettier.plugins@@
 	@@prettier.options@@
 	overrides: [
 		{ files: '*.svelte', options: { parser: 'svelte' } },

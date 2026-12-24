@@ -3,14 +3,18 @@
 	"devDependencies": [
 		"@sveltejs/adapter-static"
 	],
-	"slots": {
-		"kit.adapter": "adapter: adapter({ fallback: '404.html' }),",
-		"readme.sections": [
-			"",
-			"## Deploy",
-			"",
-			"`bun run build` writes plain files to `build/`. Serve `404.html` for unknown paths, and send the headers",
-			"listed in `src/hooks.server.ts` from your web server: a static host does not run that file."
-		]
+	"unless": {
+		"tauri": {
+			"slots": {
+				"kit.adapter": "adapter: adapter({ fallback: '404.html' }),",
+				"readme.sections": [
+					"",
+					"## Deploy",
+					"",
+					"`bun run build` writes plain files to `build/`. Serve `404.html` for unknown paths, and send the headers",
+					"listed in `src/hooks.server.ts` from your web server: a static host does not run that file."
+				]
+			}
+		}
 	}
 }

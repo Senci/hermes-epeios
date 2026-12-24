@@ -1,0 +1,47 @@
+---
+name: dashboard
+description: "Build a Svelte dashboard with charts and data tables."
+license: MIT
+compatibility: Needs Node.js 22.17 or newer and Bun.
+metadata:
+  author: Senad Ličina
+  kind: scenario
+---
+
+# Dashboard
+
+A server-rendered dashboard with key figures, a chart and a sortable, searchable table.
+
+## When to use
+
+- Metrics, reports, admin overviews, monitoring views.
+- Add `--with auth` when the numbers are not public. The dashboard is already in the protected `(app)` group.
+
+## Create
+
+```sh
+node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset dashboard
+cd <dir> && git init && bun install && bun run verify
+```
+
+Commit the green result before you change it.
+
+## What you get
+
+- `src/lib/server/metrics.ts`: sample data. It is the only file that has to know the real source.
+- `src/routes/(app)/dashboard/`: the page. Filters live in the URL, so views can be shared.
+- `src/lib/components/charts/` and `src/lib/components/data-table.svelte`: reusable building blocks.
+
+## Make it theirs
+
+1. Ask which decision each number supports. Drop figures nobody acts on.
+2. Replace the body of `metrics.ts`. Keep its return type, and validate external data with Zod.
+3. Let the database aggregate. Send the browser the points it draws, not raw rows.
+4. Give every chart a title that says what it shows, a unit, and keep its data table for screen readers.
+5. Done when no sample data is left, empty and failed states look right, and `bun run verify` passes.
+
+## Pitfalls
+
+- Above a few hundred rows, sort and page on the server through URL parameters.
+- TanStack Table 9 differs from 8. Read `node_modules/@tanstack/svelte-table/skills/` before changing the table.
+- Do not use colour as the only difference between series.

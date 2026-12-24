@@ -1,0 +1,48 @@
+---
+name: website
+description: "Build a fast multilingual website with Svelte."
+license: MIT
+compatibility: Needs Node.js 22.17 or newer and Bun.
+metadata:
+  author: Senad Ličina
+  kind: scenario
+---
+
+# Website
+
+Prerendered pages with metadata, sitemap and language alternates. Runs on any static host.
+
+## When to use
+
+- Company, product, portfolio and event sites; landing pages.
+- For many Markdown documents use `knowledge-base`.
+
+## Create
+
+```sh
+node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create <dir> --preset website
+cd <dir> && git init && bun install && bun run verify
+```
+
+Commit the green result before you change it.
+
+## What you get
+
+- `src/lib/components/seo.svelte`: title, description, canonical URL, `hreflang`, Open Graph.
+- `sitemap.xml` and `robots.txt`, generated from the routes.
+- All text in `messages/<locale>.json`.
+
+## Make it theirs
+
+1. Get the real content first: purpose, audience, one main action per page. Never invent testimonials, figures or legal
+   text. Mark what is missing and tell the user.
+2. Set `SITE_URL` for the build. Canonical links and the sitemap depend on it.
+3. Shape the look with the skill `design-system`. Change the tokens before the components.
+4. Every page: one `h1`, a unique title and description, real `alt` texts, images with `width` and `height`.
+5. Done when `bun run verify` passes, `build/sitemap.xml` shows the real domain and no placeholder is left.
+
+## Pitfalls
+
+- A static host does not run `src/hooks.server.ts`. Configure the security headers there (skill `deployment`).
+- A contact form needs a server or a form service. Say so instead of building a form that goes nowhere.
+- New pages must be reachable by a link, or listed in `entries`, to be prerendered.

@@ -1,0 +1,111 @@
+{
+	"summary": "Desktop shell with Tauri 2",
+	"conflicts": [
+		"node"
+	],
+	"conflictReason": "a desktop app has no server; use --adapter static",
+	"dependencies": [
+		"@tauri-apps/api"
+	],
+	"devDependencies": [
+		"@tauri-apps/cli"
+	],
+	"scripts": {
+		"tauri": "tauri",
+		"desktop:dev": "tauri dev",
+		"desktop:build": "tauri build"
+	},
+	"slots": {
+		"kit.adapter": [
+			"// One HTML file for every route: Tauri serves local files, there is no server.",
+			"adapter: adapter({ fallback: 'index.html' }),"
+		],
+		"csp": "'connect-src': ['self', 'ipc:', 'http://ipc.localhost'],",
+		"gitignore": [
+			"/src-tauri/target",
+			"/src-tauri/gen"
+		],
+		"prettierignore": [
+			"/src-tauri/target",
+			"/src-tauri/gen"
+		],
+		"layout.runtime": "import { deLocalizeHref, getLocale, locales, setLocale } from '#lib/paraglide/runtime.js';",
+		"layout.language": [
+			"<div role=\"group\" aria-label={m.language()} class=\"flex\">",
+			"\t{#each locales as locale (locale)}",
+			"\t\t<button",
+			"\t\t\ttype=\"button\"",
+			"\t\t\tlang={locale}",
+			"\t\t\taria-pressed={locale === getLocale()}",
+			"\t\t\tonclick={() => setLocale(locale)}",
+			"\t\t\tclass={[linkClass, 'uppercase aria-pressed:font-semibold']}",
+			"\t\t>",
+			"\t\t\t{locale}",
+			"\t\t</button>",
+			"\t{/each}",
+			"</div>"
+		],
+		"readme.sections": [
+			"",
+			"## Desktop",
+			"",
+			"You need Rust and the [Tauri system packages](https://tauri.app/start/prerequisites/).",
+			"",
+			"- `bun run desktop:dev`: the app in its own window, with reload",
+			"- `bun run desktop:build`: installers for this operating system",
+			"",
+			"Rust commands live in `src-tauri/src/lib.rs`; `src/lib/desktop.ts` is the only file that calls them. Commit",
+			"`src-tauri/Cargo.lock`. Replace `src-tauri/icons/icon.png` and run `bun run tauri icon src-tauri/icons/icon.png`",
+			"for your own icon, and choose your own `identifier` in `src-tauri/tauri.conf.json` before the first release."
+		]
+	},
+	"merge": {
+		"src-tauri/tauri.conf.json": {
+			"$schema": "https://schema.tauri.app/config/2",
+			"productName": "{{title}}",
+			"version": "../package.json",
+			"identifier": "dev.example.{{name}}",
+			"build": {
+				"beforeDevCommand": "bun run dev",
+				"devUrl": "http://localhost:5173",
+				"beforeBuildCommand": "bun run build",
+				"frontendDist": "../build"
+			},
+			"app": {
+				"windows": [
+					{
+						"title": "{{title}}",
+						"width": 1000,
+						"height": 700,
+						"minWidth": 360,
+						"minHeight": 480
+					}
+				],
+				"security": {
+					"csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'"
+				}
+			},
+			"bundle": {
+				"active": true,
+				"targets": "all",
+				"icon": [
+					"icons/icon.png",
+					"icons/icon.icns",
+					"icons/icon.ico"
+				]
+			}
+		},
+		"src-tauri/capabilities/default.json": {
+			"$schema": "../gen/schemas/desktop-schema.json",
+			"identifier": "default",
+			"description": "What the main window may call",
+			"windows": [
+				"main"
+			],
+			"permissions": [
+				"allow-load-note",
+				"allow-save-note"
+			]
+		}
+	}
+}

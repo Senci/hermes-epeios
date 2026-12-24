@@ -1,0 +1,31 @@
+{
+	"summary": "Desktop application with Tauri",
+	"adapter": "static",
+	"capabilities": [
+		"tauri"
+	],
+	"required": [
+		"tauri"
+	],
+	"merge": {
+		"messages/en.json": {
+			"note_title": "Note",
+			"note_label": "Your note",
+			"note_hint": "Stored on this computer.",
+			"note_save": "Save",
+			"note_saved": "Saved.",
+			"note_error": "The note could not be saved. Please try again."
+		},
+		"messages/de.json": {
+			"note_title": "Notiz",
+			"note_label": "Deine Notiz",
+			"note_hint": "Wird auf diesem Computer gespeichert.",
+			"note_save": "Speichern",
+			"note_saved": "Gespeichert.",
+			"note_error": "Die Notiz konnte nicht gespeichert werden. Bitte versuche es erneut."
+		}
+	},
+	"slots": {
+		"e2e.pages": "'/'"
+	}
+}
