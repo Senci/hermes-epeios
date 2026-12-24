@@ -190,6 +190,21 @@ export function compose(options) {
 		}
 	}
 
+	// Sample tests look for English and German texts. For other languages they are listed, not run.
+	const adaptTests =
+		locales[0] === 'en' && locales.includes('de')
+			? []
+			: [...files.keys()].filter((path) => /^tests\/e2e\/(?!pages\.).*\.e2e\.ts$/.test(path));
+	if (adaptTests.length > 0) {
+		const names = adaptTests.map((path) => `'${path.replace('tests/e2e/', '**/')}'`);
+		const line = `testIgnore: [${names.join(', ')}],`;
+		const text = [
+			'// TODO: these samples expect English first and German second. Adapt them, then remove this list.',
+			line.length <= 96 ? line : `testIgnore: [\n\t${names.join(',\n\t')}\n],`
+		];
+		(slots['e2e.options'] ??= []).push({ module: 'locales', text: text.join('\n') });
+	}
+
 	const vars = {
 		name,
 		title: name.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' '),
@@ -256,9 +271,8 @@ export function compose(options) {
 	const removed = modules.at(-1).capabilities.filter((id) => !capabilities.includes(id));
 	const state = { epeios: factoryVersion, name, preset, adapter, capabilities: extra, without: removed, locales };
 	output.set(STATE_FILE, `${formatJson(state)}\n`);
-	const sampleTests = [...output.keys()].filter((path) => path.startsWith('tests/e2e/') && !path.endsWith('pages.e2e.ts'));
 	return {
-		adaptTests: locales[0] === 'en' && locales.includes('de') ? [] : sampleTests.filter((path) => path.endsWith('.e2e.ts')),
+		adaptTests,
 		files: new Map([...output].sort(([a], [b]) => (a < b ? -1 : 1))),
 		slots,
 		capabilities,

@@ -1,6 +1,7 @@
 import type { JwtPayload } from '@supabase/supabase-js';
 import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
+import { building } from '$app/env';
 import { localized } from '#lib/navigation.js';
 import { extractLocaleFromUrl } from '#lib/paraglide/runtime.js';
 
@@ -8,9 +9,12 @@ export type Claims = JwtPayload;
 
 /** Verifies the session and keeps signed-out visitors away from every route in the `(app)` group. */
 export const handleAuth: Handle = async ({ event, resolve }) => {
-	// getClaims() checks the signature of the token; getSession() would trust the cookie.
-	const { data } = await event.locals.supabase.auth.getClaims();
-	event.locals.claims = data?.claims ?? null;
+	event.locals.claims = null;
+	if (!building) {
+		// getClaims() checks the signature of the token; getSession() would trust the cookie.
+		const { data } = await event.locals.supabase.auth.getClaims();
+		event.locals.claims = data?.claims ?? null;
+	}
 	if (!event.route.id?.split('/').includes('(app)')) return resolve(event);
 
 	if (!event.locals.claims) {

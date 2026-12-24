@@ -95,6 +95,14 @@
 				"sitemap.imports": "import { listDocs } from '#lib/content/docs.server.js';",
 				"sitemap.paths": "...listDocs(baseLocale).map(({ path }) => path),"
 			}
+		},
+		"auth": {
+			"slots": {
+				"docs.prerender": [
+					"// Not prerendered: the header shows who is signed in.",
+					"export const prerender = false;"
+				]
+			}
 		}
 	},
 	"unless": {
@@ -106,6 +114,11 @@
 					"\t<meta name=\"description\" content={data.doc.description} />",
 					"</svelte:head>"
 				]
+			}
+		},
+		"auth": {
+			"slots": {
+				"docs.prerender": "export const prerender = true;"
 			}
 		}
 	}

@@ -20,7 +20,7 @@ Object.assign(cases, {
 	experimental: { preset: 'minimal', capabilities: ['experimental'] },
 	'fullstack-ai': { preset: 'fullstack', capabilities: ['ai', 'content', 'flow'] },
 	'one-locale': { preset: 'website', locales: ['en'] },
-	'german-first': { preset: 'website', locales: ['de', 'en'] }
+	'german-first': { preset: 'fullstack', capabilities: ['content', 'seo', 'pwa'], locales: ['de', 'en'] }
 });
 
 const args = process.argv.slice(2);
@@ -44,7 +44,7 @@ for (const name of names.length ? names : Object.keys(cases)) {
 		if (manual.length) throw new Error(`${name}: add left manual work in an untouched project.`);
 	}
 	console.log(`\n=== ${name}`);
-	const steps = [['git', 'init', '-q'], ['bun', 'install'], ['bun', 'run', 'verify']];
+	const steps = [['git', 'init', '-q'], ['bun', 'install'], ['bunx', 'prettier', '--check', '.'], ['bun', 'run', 'verify']];
 	const broken = steps.find(([command, ...rest]) => spawnSync(command, rest, { cwd: dir, stdio: 'inherit' }).status !== 0);
 	if (broken) failed.push(`${name}: ${broken.join(' ')}`);
 	if (keep) console.log(`kept in ${dir}`);

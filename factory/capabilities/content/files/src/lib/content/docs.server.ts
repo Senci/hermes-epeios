@@ -32,7 +32,7 @@ const texts = import.meta.glob<DocumentText>('/src/content/**/*.md', {
 	import: 'default'
 });
 
-/** Throws on invalid frontmatter. Every document is prerendered, so that stops the build. */
+/** Throws on invalid frontmatter. The search index is built from every document, so that stops the build. */
 export function parseDoc(file: string, value: unknown): Doc {
 	const result = frontmatter.safeParse(value ?? {});
 	if (!result.success) throw new Error(`${file}:\n${z.prettifyError(result.error)}`);

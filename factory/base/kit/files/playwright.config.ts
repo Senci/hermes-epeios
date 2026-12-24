@@ -8,6 +8,7 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 export default defineConfig({
 	testDir: 'tests/e2e',
 	testMatch: '**/*.e2e.ts',
+	@@e2e.options@@
 	forbidOnly: Boolean(process.env.CI),
 	retries: process.env.CI ? 1 : 0,
 	use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure', launchOptions },
