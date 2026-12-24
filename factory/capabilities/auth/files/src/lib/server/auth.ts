@@ -9,13 +9,21 @@ export type Claims = JwtPayload;
 
 /** Verifies the session and keeps signed-out visitors away from every route in the `(app)` group. */
 export const handleAuth: Handle = async ({ event, resolve }) => {
-	event.locals.claims = null;
-	if (!building) {
-		// getClaims() checks the signature of the token; getSession() would trust the cookie.
-		const { data } = await event.locals.supabase.auth.getClaims();
-		event.locals.claims = data?.claims ?? null;
+	const isPrivate = event.route.id?.split('/').includes('(app)');
+	if (building) {
+		event.locals.claims = null;
+		const response = await resolve(event);
+		// 204: SvelteKit only followed a link and leaves the page to the server.
+		if (isPrivate && response.status !== 204) {
+			throw new Error(`${event.route.id} is private and must not be prerendered.`);
+		}
+		return response;
 	}
-	if (!event.route.id?.split('/').includes('(app)')) return resolve(event);
+
+	// getClaims() checks the signature of the token; getSession() would trust the cookie.
+	const { data } = await event.locals.supabase.auth.getClaims();
+	event.locals.claims = data?.claims ?? null;
+	if (!isPrivate) return resolve(event);
 
 	if (!event.locals.claims) {
 		const { pathname, search } = event.url;

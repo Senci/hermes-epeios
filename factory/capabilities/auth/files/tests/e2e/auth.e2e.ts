@@ -56,11 +56,15 @@ test('does not believe a forged session', async ({ page }) => {
 test('renews an expired session', async ({ page }) => {
 	await login(page);
 	await editSession(page, (session) => (session.expires_at = 1));
-	const response = await page.goto('/account');
-	await expect(page).toHaveURL('/account');
-	const headers = (await response?.allHeaders()) ?? {};
+	// Asked directly, because browsers hide the cookies of responses that pass a service worker.
+	const response = await page.request.get('/account', { maxRedirects: 0 });
+	expect(response.status()).toBe(200);
+	const headers = response.headers();
 	expect(headers['set-cookie']).toContain('-auth-token');
 	expect(headers['cache-control']).toContain('no-store');
+
+	await page.goto('/account');
+	await expect(page).toHaveURL('/account');
 });
 
 test('explains a failed login without revealing whether the account exists', async ({ page }) => {

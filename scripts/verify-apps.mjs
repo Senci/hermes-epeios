@@ -18,7 +18,7 @@ Object.assign(cases, {
 	'ai-auth': { preset: 'ai-app', capabilities: ['auth'] },
 	'added-later': { preset: 'minimal', later: ['charts', 'table', 'flow', 'offline', 'pwa', 'seo', 'content'] },
 	experimental: { preset: 'minimal', capabilities: ['experimental'] },
-	'fullstack-ai': { preset: 'fullstack', capabilities: ['ai', 'content', 'flow'] },
+	'fullstack-ai': { preset: 'fullstack', capabilities: ['ai', 'content', 'flow', 'pwa', 'seo'] },
 	'one-locale': { preset: 'website', locales: ['en'] },
 	'german-first': { preset: 'fullstack', capabilities: ['content', 'seo', 'pwa'], locales: ['de', 'en'] }
 });
