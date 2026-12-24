@@ -1,0 +1,9 @@
+{
+	"epeios": "0.1.0",
+	"name": "epeios-site",
+	"preset": "website",
+	"adapter": "static",
+	"capabilities": ["content"],
+	"without": [],
+	"locales": ["en", "de"]
+}

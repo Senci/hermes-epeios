@@ -1,0 +1,10 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"types": ["$app/types", "node", "mdsvex/globals"]
+	},
+	"include": ["src", "tests", "*.config.ts", "*.config.js"],
+	"exclude": ["src/service-worker"]
+}
