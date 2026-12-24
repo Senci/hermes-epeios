@@ -1,6 +1,6 @@
 import { error as httpError, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { localized } from '#lib/navigation.js';
+import { address } from '#lib/navigation.js';
 import { m } from '#lib/paraglide/messages.js';
 import type { Claims } from '#lib/server/auth.js';
 import { newPassword, password, readForm } from '#lib/server/forms.js';
@@ -45,6 +45,6 @@ export const actions: Actions = {
 		// Ends this session only; other devices stay signed in.
 		const { error } = await locals.supabase.auth.signOut({ scope: 'local' });
 		if (error) httpError(503, 'Signing out failed');
-		redirect(303, localized('/login'));
+		redirect(303, address('/login'));
 	}
 };

@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	@@layout.imports@@
-	import { localized, mainNavigation } from '#lib/navigation.js';
+	import { delocalized, localized, mainNavigation } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
 	@@layout.runtime@@
 	import type { LayoutProps } from './$types';
@@ -11,7 +11,7 @@
 	let { children }: LayoutProps = $props();
 
 	// `resolve()` refuses addresses with a double slash, which visitors can still type.
-	const path = $derived(deLocalizeHref(page.url.pathname.replace(/\/{2,}/g, '/')));
+	const path = $derived(delocalized(page.url.pathname.replace(/\/{2,}/g, '/')));
 	const current = (item: string) =>
 		path === item ? 'page' : path.startsWith(`${item}/`) ? 'true' : undefined;
 	const linkClass =

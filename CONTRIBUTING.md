@@ -6,6 +6,7 @@ points at an installed one).
 ```sh
 node --test tests/*.test.mjs                 # composer, CLI, audit rules, skills
 node scripts/verify-apps.mjs dashboard       # generate one preset and run its full `verify`
+BASE_PATH=/x node scripts/verify-apps.mjs ai-app   # the same below a path; `base-path` and `base-path-server` always do
 node scripts/verify-apps.mjs                 # all presets and extra combinations (slow)
 node scripts/build-reference.mjs             # rewrite docs/reference after changing modules or audit rules
 sh tests/hermes/check.sh                     # install the last commit into a throwaway Hermes home
@@ -26,7 +27,7 @@ Order is base, adapter, capabilities (requirements first), preset. A later modul
 | `scripts` | added to `package.json` |
 | `merge` | JSON patches by file: objects merge, arrays are united (`messages/en.json`, `tsconfig.json`, ...) |
 | `slots` | text for `@@slot@@` lines in any template; a string or an array of lines |
-| `when`, `unless` | the same keys again, applied if another module is or is not selected |
+| `when`, `unless` | the same keys again, applied if another module is or is not selected; can be nested |
 | `requires`, `conflicts`, `conflictReason` | capability rules |
 | `experimental` | marks an opt-in capability that depends on unstable upstream features |
 | `capabilities`, `required`, `adapter`, `base` | presets only; `required` ones cannot be removed with `--without` |
@@ -40,7 +41,7 @@ These are the slots capabilities use most. `grep -rho '@@[a-z0-9.-]*@@' factory 
 
 | Slot | File |
 | --- | --- |
-| `vite.imports`, `vite.plugins`, `kit.adapter`, `kit.options`, `kit.compiler`, `csp` | `vite.config.ts` |
+| `vite.imports`, `vite.setup`, `vite.options`, `vite.plugins`, `kit.adapter`, `kit.options`, `kit.compiler`, `csp` | `vite.config.ts` |
 | `env.imports`, `env.variables` | `src/env.ts` |
 | `types.imports`, `types.app` | `src/app.d.ts` |
 | `hooks.imports`, `hooks.handlers`, `hooks.sequence` | `src/hooks.server.ts` |
@@ -59,6 +60,9 @@ These are the slots capabilities use most. `grep -rho '@@[a-z0-9.-]*@@' factory 
   files byte for byte, so formatting drift would look like a user edit.
 - Text people read goes through Paraglide messages, in English and German.
 - Every page is listed in `e2e.pages`, which checks accessibility, console errors and a 320 pixel viewport.
+- Every app must also work below a path (`BASE_PATH`). Links go through `resolve(localized('/path'))`, redirects and
+  absolute URLs through `address('/path')`, and `delocalized()` turns an address back into a path. Browser tests name
+  pages relative to the base, `./docs` instead of `/docs`.
 - Prefer the platform, then SvelteKit, then a package. Adding a package needs a reason in the pull request.
 - End every line of a list or object slot with a comma. The composer removes the last one, and duplicate imports.
 - Unstable upstream features stay in capabilities marked `experimental`.

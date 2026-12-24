@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { afterLogin } from '#lib/after-login.js';
-import { localized } from '#lib/navigation.js';
+import { address } from '#lib/navigation.js';
 import { m } from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import { email, newPassword, readForm } from '#lib/server/forms.js';
@@ -32,7 +32,7 @@ export const actions: Actions = {
 			return fail(503, { email: values.email, message: m.auth_error_unavailable() });
 		}
 		// Only when `enable_confirmations` is off.
-		if (created.session) redirect(303, localized(afterLogin));
+		if (created.session) redirect(303, address(afterLogin));
 		return { sent: true };
 	}
 };

@@ -10,7 +10,10 @@
 			"## Deploy",
 			"",
 			"`docker build -t {{name}} .` creates an image that runs as an unprivileged user on port 3000 and answers",
-			"`/healthz`. Set `ORIGIN` to the public URL: otherwise the app assumes `https` and the `Host` header of the request."
+			"`/healthz`. Set `ORIGIN` to the public URL: otherwise the app assumes `https` and the `Host` header of the request.",
+			"",
+			"For an address such as `https://example.org/some/path/`, build with `BASE_PATH=/some/path`. The proxy must pass on",
+			"the full path, and the health check becomes `/some/path/healthz`."
 		]
 	},
 	"when": {

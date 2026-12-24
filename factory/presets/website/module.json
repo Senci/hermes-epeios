@@ -123,6 +123,22 @@
 	"when": {
 		"seo": {
 			"slots": {
+				"website.e2e": [
+					"",
+					"test('a page names its own address and its translations', async ({ page, baseURL }) => {",
+					"\tconst path = (address: string | null) => new URL(address ?? '', baseURL).pathname;",
+					"\tconst alternates = { en: path('./about'), de: path('./de/about'), 'x-default': path('./about') };",
+					"\tfor (const locale of ['en', 'de'] as const) {",
+					"\t\tawait page.goto(alternates[locale]);",
+					"\t\tconst canonical = page.locator('link[rel=\"canonical\"]');",
+					"\t\texpect(path(await canonical.getAttribute('href'))).toBe(alternates[locale]);",
+					"\t\tfor (const [hreflang, expected] of Object.entries(alternates)) {",
+					"\t\t\tconst link = page.locator(`link[rel=\"alternate\"][hreflang=\"${hreflang}\"]`);",
+					"\t\t\texpect(path(await link.getAttribute('href'))).toBe(expected);",
+					"\t\t}",
+					"\t}",
+					"});"
+				],
 				"site.imports": "import Seo from '#lib/components/seo.svelte';",
 				"sitemap.paths": [
 					"'/',",

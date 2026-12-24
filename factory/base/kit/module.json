@@ -147,7 +147,22 @@
 	"unless": {
 		"tauri": {
 			"slots": {
-				"layout.runtime": "import { deLocalizeHref, getLocale, locales } from '#lib/paraglide/runtime.js';",
+				"vite.setup-imports": "import inlang from './project.inlang/settings.json' with { type: 'json' };",
+				"vite.setup": [
+					"// `BASE_PATH=/some/path bun run build` makes the app work at https://example.org/some/path/.",
+					"const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;",
+					"// Paraglide looks for the locale at the start of the path unless it is told otherwise. The base locale",
+					"// has no prefix and matches everything, so it comes last.",
+					"const pattern = (prefix = '') => `${base}${prefix}/:path(.*)?`;",
+					"const others = inlang.locales.filter((locale) => locale !== inlang.baseLocale);",
+					"const localized = [",
+					"\t...others.map((locale) => [locale, pattern(`/${locale}`)]),",
+					"\t[inlang.baseLocale, pattern()]",
+					"] as [string, string][];"
+				],
+				"vite.options": "define: { 'import.meta.env.BASE_PATH': JSON.stringify(base) },",
+				"paraglide.options": "urlPatterns: base ? [{ pattern: pattern(), localized }] : undefined,",
+				"layout.runtime": "import { getLocale, locales } from '#lib/paraglide/runtime.js';",
 				"layout.script": [
 					"",
 					"// Prerendered pages do not know their query, so a language link takes it over when it is used.",
@@ -172,6 +187,24 @@
 					"\t{/each}",
 					"</nav>"
 				]
+			},
+			"when": {
+				"seo": {
+					"slots": {
+						"kit.options": [
+							"// Canonical links and the sitemap need the public origin. Unset, SvelteKit takes it from the request,",
+							"// and prerendered pages say http://sveltekit-prerender: set it for every published build.",
+							"paths: { base, origin: process.env.SITE_URL || undefined },"
+						]
+					}
+				}
+			},
+			"unless": {
+				"seo": {
+					"slots": {
+						"kit.options": "paths: { base },"
+					}
+				}
 			}
 		}
 	}

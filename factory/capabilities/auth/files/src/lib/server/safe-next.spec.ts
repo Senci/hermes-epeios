@@ -19,6 +19,8 @@ describe('safeNext', () => {
 		'/\t/evil.example',
 		'/.//evil.example',
 		'/x/..//evil.example',
+		'/de//evil.example',
+		'/some/path/de//evil.example',
 		'//'
 	])('rejects %j', (value) => {
 		expect(safeNext(value)).toBeNull();

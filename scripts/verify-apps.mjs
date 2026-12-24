@@ -21,6 +21,9 @@ Object.assign(cases, {
 	'ai-auth-seo': { preset: 'ai-app', capabilities: ['auth', 'seo'] },
 	experimental: { preset: 'minimal', capabilities: ['experimental'] },
 	'fullstack-ai': { preset: 'fullstack', capabilities: ['ai', 'content', 'flow', 'pwa', 'seo'] },
+	// Below a path, as on GitHub Pages: one project for each adapter.
+	'base-path': { preset: 'website', capabilities: ['content', 'pwa'], basePath: '/some/path' },
+	'base-path-server': { preset: 'ai-app', capabilities: ['auth', 'content', 'pwa', 'seo'], basePath: '/some/path' },
 	'one-locale': { preset: 'website', locales: ['en'] },
 	'german-first': { preset: 'fullstack', capabilities: ['content', 'seo', 'pwa'], locales: ['de', 'en'] }
 });
@@ -37,7 +40,8 @@ if (unknown.length) throw new Error(`Unknown: ${unknown.join(', ')}. Known: ${Ob
 
 const failed = [];
 for (const name of names.length ? names : Object.keys(cases)) {
-	const { later, ...options } = cases[name];
+	const { later, basePath, ...options } = cases[name];
+	const env = basePath ? { ...process.env, BASE_PATH: basePath } : process.env;
 	const root = mkdtempSync(join(tmpdir(), `epeios-${name}-`));
 	const dir = join(root, name);
 	create(dir, { name, ...options });
@@ -47,7 +51,7 @@ for (const name of names.length ? names : Object.keys(cases)) {
 	}
 	console.log(`\n=== ${name}`);
 	const steps = [['git', 'init', '-q'], ['bun', 'install'], ['bunx', 'prettier', '--check', '.'], ['bun', 'run', 'verify']];
-	const broken = steps.find(([command, ...rest]) => spawnSync(command, rest, { cwd: dir, stdio: 'inherit' }).status !== 0);
+	const broken = steps.find(([command, ...rest]) => spawnSync(command, rest, { cwd: dir, env, stdio: 'inherit' }).status !== 0);
 	if (broken) failed.push(`${name}: ${broken.join(' ')}`);
 	if (keep) console.log(`kept in ${dir}`);
 	else rmSync(root, { recursive: true, force: true });

@@ -68,7 +68,7 @@
 			"`load` function or action runs. Endpoints outside that group, and all remote functions, must check",
 			"`locals.claims` themselves.",
 			"",
-			"Local emails are not sent. Read them at `http://localhost:54324`. In production, set the site URL, an SMTP",
+			"Local emails are not sent. Read them at `http://localhost:54324`. In production, set the site URL (with the base path, if any), an SMTP",
 			"server and the two templates in `supabase/templates`: `bunx supabase@{{supabaseCli}} config push` copies them,",
 			"together with the rest of `supabase/config.toml`. Change `site_url` for that first.",
 			"",

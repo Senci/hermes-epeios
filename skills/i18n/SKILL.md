@@ -31,7 +31,8 @@ Typed messages with Paraglide, localized URLs, and correct formats for numbers a
 
 ## Rules
 
-- Build links with `resolve(localized('/path'))`, or visitors fall back to the base language.
+- Build links with `resolve(localized('/path'))`, or visitors fall back to the base language. For
+  redirects and absolute URLs use `address('/path')`, which includes the base path.
 - Whole sentences as messages. Do not glue fragments; word order differs.
 - Plurals through message variants, never `count === 1`. Several languages have more than two forms:
   `"results": [{ "declarations": ["input count", "local n = count: plural"], "selectors": ["n"],

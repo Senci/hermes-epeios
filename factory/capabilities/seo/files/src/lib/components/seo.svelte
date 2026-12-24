@@ -1,27 +1,22 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { delocalized } from '#lib/navigation.js';
 	import { pageUrl } from '#lib/page-url.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import {
-		baseLocale,
-		deLocalizeHref,
-		getLocale,
-		locales,
-		type Locale
-	} from '#lib/paraglide/runtime.js';
+	import { baseLocale, getLocale, locales, type Locale } from '#lib/paraglide/runtime.js';
 
 	interface Props {
 		/** Leave out on the start page, which then carries only the name of the site. */
 		title?: string;
 		description: string;
 		type?: 'website' | 'article';
-		/** Path or URL of a preview image, ideally 1200 x 630 pixels. */
+		/** Address of a preview image, ideally 1200 x 630 pixels: `asset('preview.png')`. */
 		image?: string;
 	}
 
 	let { title, description, type = 'website', image }: Props = $props();
 
-	const path = $derived(deLocalizeHref(page.url.pathname));
+	const path = $derived(delocalized(page.url.pathname));
 	const translated = (locale: Locale) => pageUrl(path, locale, page.url.origin);
 </script>
 
@@ -40,7 +35,7 @@
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={translated(getLocale())} />
 	{#if image}
-		<meta property="og:image" content={new URL(image, page.url.origin).href} />
+		<meta property="og:image" content={new URL(image, page.url.href).href} />
 		<meta name="twitter:card" content="summary_large_image" />
 	{/if}
 </svelte:head>

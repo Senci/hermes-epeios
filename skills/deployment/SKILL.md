@@ -28,6 +28,7 @@ From a green commit to a running, observable app, with a way back.
 | --- | --- |
 | Container, own server | node adapter, bundled `Dockerfile`, port 3000, health check `/healthz` |
 | Static host, CDN | static adapter, upload `build/`, serve `404.html` for unknown paths |
+| GitHub Pages, any address with a path | build with `BASE_PATH=/some/path`, see `references/sub-path.md` |
 | Vercel, Netlify, Cloudflare | `bunx sv@1.10.0 add sveltekit-adapter="adapter:vercel"` (or `netlify`, `cloudflare`), `bun install`, provider's guide |
 | Desktop | `bun run desktop:build` on each operating system |
 

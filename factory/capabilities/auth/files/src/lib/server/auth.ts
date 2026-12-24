@@ -2,7 +2,7 @@ import type { JwtPayload } from '@supabase/supabase-js';
 import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
-import { localized } from '#lib/navigation.js';
+import { address } from '#lib/navigation.js';
 import { extractLocaleFromUrl } from '#lib/paraglide/runtime.js';
 
 export type Claims = JwtPayload;
@@ -28,7 +28,7 @@ export const handleAuth: Handle = async ({ event, resolve }) => {
 		// The query of a form submission names its action, which must not run again after signing in.
 		const next = event.request.method === 'GET' ? pathname + search : pathname;
 		// The locale is passed on because `getLocale()` works only after the `locale` handler has run.
-		const login = localized('/login', extractLocaleFromUrl(event.url));
+		const login = address('/login', extractLocaleFromUrl(event.url));
 		redirect(303, `${login}?next=${encodeURIComponent(next)}`);
 	}
 	const response = await resolve(event);

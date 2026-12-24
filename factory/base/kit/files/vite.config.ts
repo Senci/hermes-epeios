@@ -5,8 +5,12 @@ import tailwindcss from '@tailwindcss/vite';
 import { playwright } from '@vitest/browser-playwright';
 @@vite.imports@@
 import { defineConfig } from 'vitest/config';
+@@vite.setup-imports@@
+
+@@vite.setup@@
 
 export default defineConfig({
+	@@vite.options@@
 	plugins: [
 		tailwindcss(),
 		@@vite.plugins@@
@@ -36,6 +40,7 @@ export default defineConfig({
 			project: './project.inlang',
 			outdir: './src/lib/paraglide',
 			strategy: [{{pathStrategy}}],
+			@@paraglide.options@@
 			emitTsDeclarations: true
 		})
 	],

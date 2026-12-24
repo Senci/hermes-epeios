@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 @@chat.e2e@@
 
 async function send(page: Page, text: string) {
-	await page.goto('/');
+	await page.goto('./');
 	await page.getByLabel('Your message').fill(text);
 	await page.getByRole('button', { name: 'Send' }).click();
 }
@@ -32,7 +32,7 @@ test('can try again after an error', async ({ page }, { project }) => {
 
 test('rejects oversize requests', async ({ page }) => {
 	const parts = [{ type: 'text', text: 'x'.repeat(20_001) }];
-	const response = await page.request.post('/api/chat', {
+	const response = await page.request.post('./api/chat', {
 		data: { messages: [{ id: '1', role: 'user', parts }] }
 	});
 	expect(response.status()).toBe(413);

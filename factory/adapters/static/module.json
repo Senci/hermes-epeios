@@ -12,7 +12,10 @@
 					"## Deploy",
 					"",
 					"`bun run build` writes plain files to `build/`. Serve `404.html` for unknown paths, and send the headers",
-					"listed in `src/hooks.server.ts` from your web server: a static host does not run that file."
+					"listed in `src/hooks.server.ts` from your web server: a static host does not run that file.",
+					"",
+					"For an address such as `https://example.org/some/path/`, build with `BASE_PATH=/some/path` and publish the contents",
+					"of `build/` there. `404.html` belongs to that path too."
 				]
 			}
 		}

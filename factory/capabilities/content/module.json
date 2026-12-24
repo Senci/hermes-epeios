@@ -113,7 +113,7 @@
 				"docs.e2e": [
 					"",
 					"test('a document without a translation says so and keeps the language', async ({ page }) => {",
-					"\tawait page.goto('/de/docs/writing');",
+					"\tawait page.goto('./de/docs/writing');",
 					"\tawait expect(page.getByRole('article')).toHaveAttribute('lang', 'en');",
 					"\tawait expect(page.getByText('noch nicht übersetzt')).toBeVisible();",
 					"});"

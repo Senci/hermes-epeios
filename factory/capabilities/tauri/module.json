@@ -29,7 +29,7 @@
 			"/src-tauri/target",
 			"/src-tauri/gen"
 		],
-		"layout.runtime": "import { deLocalizeHref, getLocale, locales, setLocale } from '#lib/paraglide/runtime.js';",
+		"layout.runtime": "import { getLocale, locales, setLocale } from '#lib/paraglide/runtime.js';",
 		"layout.language": [
 			"<div role=\"group\" aria-label={m.language()} class=\"flex\">",
 			"\t{#each locales as locale (locale)}",

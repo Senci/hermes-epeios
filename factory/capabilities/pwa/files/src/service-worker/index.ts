@@ -3,11 +3,14 @@ import { assets, immutable, prerendered } from '$app/manifest';
 import { asset, resolve } from '$app/paths';
 import { self } from '$app/service-worker';
 
-const PREFIX = 'app-';
+/** Where the app starts: `/`, or `/some/path/` with a base path. */
+const ROOT = resolve('/offline').replace(/offline$/, '');
+// Caches belong to the whole origin, where other apps can live below other paths. No path contains a space.
+const PREFIX = `app ${ROOT} `;
 const CACHE = PREFIX + version;
 
 const files = [
-	...immutable.map(({ path }) => resolve(path as '/')),
+	...immutable.map(({ path }) => resolve(path as '/offline')),
 	...assets.map(({ path }) => asset(path))
 ];
 const pages = prerendered.map(({ path }) => resolve(path));
@@ -38,7 +41,8 @@ async function activate() {
 }
 
 async function offlinePage(cache: Cache, pathname: string): Promise<Response> {
-	const candidates = [`${resolve('/')}${pathname.split('/')[1]}/offline`, resolve('/offline')];
+	const [locale] = pathname.slice(ROOT.length).split('/');
+	const candidates = [`${ROOT}${locale}/offline`, resolve('/offline')];
 	for (const path of candidates) {
 		const response = await cache.match(path);
 		if (!response) continue;

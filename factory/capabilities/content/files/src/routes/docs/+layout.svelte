@@ -2,14 +2,13 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import DocsSearch from '#lib/components/docs-search.svelte';
-	import { localized } from '#lib/navigation.js';
+	import { delocalized, localized } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import { deLocalizeHref } from '#lib/paraglide/runtime.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 
-	const path = $derived(deLocalizeHref(page.url.pathname));
+	const path = $derived(delocalized(page.url.pathname));
 </script>
 
 {#snippet link(item: { path: string; locale: string; title: string })}

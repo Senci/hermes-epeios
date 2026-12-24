@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { Chat } from '@ai-sdk/svelte';
-	import { APICallError } from 'ai';
+	import { APICallError, DefaultChatTransport } from 'ai';
 	import { tick } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { chatLimits } from '#lib/chat-limits.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -10,7 +11,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 
 	const id = $props.id();
-	const chat = new Chat({});
+	const chat = new Chat({ transport: new DefaultChatTransport({ api: resolve('/api/chat') }) });
 	let draft = $state('');
 	let input = $state<HTMLTextAreaElement | null>(null);
 	let end = $state<HTMLElement>();

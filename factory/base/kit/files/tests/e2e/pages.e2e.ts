@@ -8,7 +8,9 @@ const paths = [
 	@@e2e.pages@@
 ];
 const pages = paths.flatMap((path) =>
-	locales.map((locale, index) => (index === 0 ? path : `/${locale}${path === '/' ? '' : path}`))
+	locales.map((locale, index) =>
+		index === 0 ? `.${path}` : `./${locale}${path === '/' ? '' : path}`
+	)
 );
 
 for (const path of pages) {
@@ -40,7 +42,7 @@ for (const path of pages) {
 }
 
 test('the skip link moves focus past the navigation', async ({ page }) => {
-	await page.goto(pages[0] ?? '/');
+	await page.goto(pages[0] ?? './');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	await page.keyboard.press('Tab');
 	await expect(page.locator(':focus')).toHaveAttribute('href', '#content');
@@ -50,7 +52,7 @@ test('the skip link moves focus past the navigation', async ({ page }) => {
 
 test('has no accessibility violations in dark mode', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'dark' });
-	await page.goto(pages[0] ?? '/');
+	await page.goto(pages[0] ?? './');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	expect(violations).toEqual([]);

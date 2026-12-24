@@ -115,3 +115,20 @@ test('builds load no code from the network', () => {
 		for (const path of JSON.parse(text({ files }, 'project.inlang/settings.json')).modules) assert.match(path, /^\.\/node_modules\//);
 	}
 });
+
+test('web apps can be built for a base path, desktop apps cannot', () => {
+	for (const capabilities of [[], ['seo']]) {
+		const config = (preset) => text(compose({ name: 'x', preset, capabilities }), 'vite.config.ts');
+		assert.match(config('minimal'), capabilities.length ? /paths: \{ base, origin: / : /paths: \{ base \},/);
+		assert.doesNotMatch(config('desktop-app'), /BASE_PATH|\bbase[,;]/);
+	}
+});
+
+test('templates name no address that ignores the base path', () => {
+	for (const preset of ids('presets')) {
+		for (const [path, content] of compose({ name: 'x', preset, capabilities: preset === 'website' ? ['content', 'pwa'] : [] }).files) {
+			if (!/^src\/.*\.(ts|svelte|html)$/.test(path) || /\.spec\.ts$/.test(path) || preset === 'hermes-desktop-app') continue;
+			assert.doesNotMatch(String(content), /(?:href|src|action)=["']\/|(?:fetch|goto|redirect\(\s*30\d,)\(?\s*['"`]\//, `${preset}: ${path}`);
+		}
+	}
+});

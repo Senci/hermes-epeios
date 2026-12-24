@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('entries can be added, completed and deleted', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('./');
 	const input = page.getByRole('textbox', { name: 'New entry' });
 	await input.fill('  Milk ');
 	await input.press('Enter');
@@ -21,7 +21,7 @@ test('entries can be added, completed and deleted', async ({ page }) => {
 });
 
 test('works without a connection', async ({ page, context }) => {
-	await page.goto('/');
+	await page.goto('./');
 	await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 	await context.setOffline(true);
 

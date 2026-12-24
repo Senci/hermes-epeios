@@ -146,12 +146,12 @@ function pin(names = []) {
 	);
 }
 
-/** Merges a module's base definition with its `when` / `unless` variants. */
+/** A module's base definition and its `when` / `unless` variants, which can have variants themselves. */
 function variants(module, selected) {
 	return [
 		module,
-		...Object.entries(module.when ?? {}).flatMap(([id, extra]) => (selected.has(id) ? [extra] : [])),
-		...Object.entries(module.unless ?? {}).flatMap(([id, extra]) => (selected.has(id) ? [] : [extra]))
+		...Object.entries(module.when ?? {}).flatMap(([id, extra]) => (selected.has(id) ? variants(extra, selected) : [])),
+		...Object.entries(module.unless ?? {}).flatMap(([id, extra]) => (selected.has(id) ? [] : variants(extra, selected)))
 	];
 }
 

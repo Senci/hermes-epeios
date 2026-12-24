@@ -25,10 +25,11 @@ describe('sitemap', () => {
 		expect(sitemap(['/a?b=1&c=2'], origin)).toContain('/a?b=1&amp;c=2</loc>');
 	});
 
-	it('uses addresses without a trailing slash', () => {
+	it('uses addresses without a trailing slash, except for the start page', () => {
+		const start = `${origin}${import.meta.env.BASE_PATH ?? ''}/`;
 		const addresses = locales.map((locale) => pageUrl('/', locale, origin));
-		expect(addresses).toContain(`${origin}/`);
-		expect(addresses.filter((href) => /[^/]\/$/.test(href.replace(origin, '')))).toEqual([]);
+		expect(addresses).toContain(start);
+		expect(addresses.filter((href) => href !== start && href.endsWith('/'))).toEqual([]);
 	});
 
 	it('has no duplicate paths', () => {

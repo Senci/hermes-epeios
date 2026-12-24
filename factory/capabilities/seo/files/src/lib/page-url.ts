@@ -1,8 +1,6 @@
-import { localizeHref, type Locale } from '#lib/paraglide/runtime.js';
+import { address } from '#lib/navigation.js';
+import type { Locale } from '#lib/paraglide/runtime.js';
 
-/** Public address of a page. `localizeHref` turns "/" into "/de/", which only redirects to "/de". */
-export function pageUrl(path: string, locale: Locale, origin: string): string {
-	const url = new URL(localizeHref(path, { locale }), origin);
-	url.pathname = url.pathname.replace(/\/$/, '');
-	return url.href;
-}
+/** Public address of a page. */
+export const pageUrl = (path: string, locale: Locale, origin: string) =>
+	new URL(address(path, locale), origin).href;

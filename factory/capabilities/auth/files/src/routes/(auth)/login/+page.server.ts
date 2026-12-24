@@ -1,9 +1,8 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { afterLogin } from '#lib/after-login.js';
-import { localized } from '#lib/navigation.js';
+import { address, delocalized } from '#lib/navigation.js';
 import { m } from '#lib/paraglide/messages.js';
-import { deLocalizeHref } from '#lib/paraglide/runtime.js';
 import { email, password, readForm } from '#lib/server/forms.js';
 import { safeNext } from '#lib/server/safe-next.js';
 import type { Actions } from './$types';
@@ -21,9 +20,9 @@ export const actions: Actions = {
 			return fail(rejected ? 400 : 503, { email: values.email, message });
 		}
 		const asked = safeNext(url.searchParams.get('next'));
-		// The language of this page may have changed since `next` was set. Checked again, because
-		// removing the prefix from `/de//host` leaves the address of another site.
-		const next = safeNext(asked && deLocalizeHref(asked));
-		redirect(303, localized(next ?? afterLogin));
+		// The language of this page may have changed since `next` was set. Checked again without the
+		// prefixes, because that is the path the redirect is built from.
+		const next = safeNext(asked && delocalized(asked));
+		redirect(303, address(next ?? afterLogin));
 	}
 };

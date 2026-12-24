@@ -38,3 +38,8 @@ The repository contains no fonts and no third-party icons. Generated projects in
 Lucide icons, from the npm registry under the licences of those packages.
 
 Epeios is an independent project. It is not affiliated with Svelte, Supabase, Tauri or Nous Research.
+
+## Website only
+
+The website in `site/` uses the font [Piazzolla](https://github.com/huertatipografica/piazzolla) under the SIL Open Font
+License, see `site/src/fonts/OFL.txt`. Generated projects do not contain it.

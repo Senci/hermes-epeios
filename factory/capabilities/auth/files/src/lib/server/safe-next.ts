@@ -5,6 +5,7 @@ export function safeNext(value: string | null): string | null {
 	if (!value?.startsWith('/')) return null;
 	const url = URL.parse(value, ORIGIN);
 	if (url?.origin !== ORIGIN) return null;
-	// Parsing resolves dot segments, which can bring a leading `//` back.
-	return url.pathname.startsWith('//') ? null : url.pathname + url.search + url.hash;
+	// Parsing resolves dot segments, which can bring a leading `//` back. Removing a prefix can too, as
+	// in `/de//host`, so it is refused anywhere.
+	return url.pathname.includes('//') ? null : url.pathname + url.search + url.hash;
 }

@@ -4,7 +4,7 @@ import { login } from './login';
 
 test('creates and deletes a project', async ({ page }) => {
 	await login(page);
-	await expect(page).toHaveURL('/projects');
+	await expect(page).toHaveURL('./projects');
 	await expect(page.getByText('You have no projects yet.')).toBeVisible();
 
 	await page.getByLabel('Name').fill('Garden');

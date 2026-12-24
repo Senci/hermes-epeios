@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('the search announces the number of results and leads to a section', async ({ page }) => {
-	await page.goto('/docs');
+	await page.goto('./docs');
 	const input = page.getByRole('searchbox');
 	await expect(async () => {
 		await input.fill('');
