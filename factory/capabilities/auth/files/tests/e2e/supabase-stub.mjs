@@ -62,6 +62,9 @@ function answer(route, body, user, query) {
 		case 'GET /auth/v1/.well-known/jwks.json':
 			return [200, jwks];
 		case 'POST /auth/v1/token':
+			if (body.refresh_token === 'revoked') {
+				return [400, { code: 'refresh_token_not_found', message: 'Invalid Refresh Token' }];
+			}
 			if (body.refresh_token) return [200, session(body.refresh_token, 'password')];
 			return password === PASSWORD
 				? [200, session(email, 'password')]

@@ -20,9 +20,10 @@ export const actions: Actions = {
 			const message = rejected ? m.auth_error_login() : m.auth_error_unavailable();
 			return fail(rejected ? 400 : 503, { email: values.email, message });
 		}
-		const next = safeNext(url.searchParams.get('next'));
-		// In the language of this page, which may have changed since `next` was set. Checked again,
-		// because removing the prefix from `/de//host` leaves the address of another site.
-		redirect(303, safeNext(next && localized(deLocalizeHref(next))) ?? localized(afterLogin));
+		const asked = safeNext(url.searchParams.get('next'));
+		// The language of this page may have changed since `next` was set. Checked again, because
+		// removing the prefix from `/de//host` leaves the address of another site.
+		const next = safeNext(asked && deLocalizeHref(asked));
+		redirect(303, localized(next ?? afterLogin));
 	}
 };

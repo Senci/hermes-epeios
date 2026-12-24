@@ -8,14 +8,22 @@ import type { Database } from '#lib/database.types.js';
 export const handleSupabase: Handle = ({ event, resolve }) => {
 	// Prerendering has neither a visitor nor a backend.
 	if (building) return resolve(event);
+	let marked = false;
 	event.locals.supabase = createServerClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 		cookieOptions: { path: '/', httpOnly: true, sameSite: 'lax', secure: !dev },
 		cookies: {
 			getAll: () => event.cookies.getAll(),
+			// The client also calls this in the background, where an error would end the server.
 			setAll(cookies, headers) {
-				for (const { name, value, options } of cookies) event.cookies.set(name, value, options);
-				// Keeps CDNs from storing a response that carries a session.
-				event.setHeaders(headers);
+				try {
+					for (const { name, value, options } of cookies) event.cookies.set(name, value, options);
+					// Keeps CDNs from storing a response that carries a session. One request can change
+					// the session twice, but a header can be set only once.
+					if (!marked) event.setHeaders(headers);
+					marked = true;
+				} catch (error) {
+					console.error('The session cookies could not be updated:', error);
+				}
 			}
 		}
 	});

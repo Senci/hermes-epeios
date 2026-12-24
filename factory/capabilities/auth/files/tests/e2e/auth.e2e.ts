@@ -77,6 +77,39 @@ test('renews an expired session', async ({ page }) => {
 	await expect(page).toHaveURL('/account');
 });
 
+test('signs in while an older session has expired', async ({ page, baseURL }) => {
+	await login(page);
+	await editSession(page, (session) => (session.expires_at = 1));
+	// One request renews the old session and starts the new one.
+	const response = await page.request.post('/login', {
+		form: { email: newEmail(), password: PASSWORD },
+		headers: { origin: baseURL ?? '', accept: 'text/html' },
+		maxRedirects: 0
+	});
+	expect(response.status()).toBe(303);
+	expect(response.headers()['cache-control']).toContain('no-store');
+});
+
+test('survives sessions that are revoked or incomplete', async ({ page, baseURL }) => {
+	await login(page);
+	for (const refresh_token of ['revoked', '']) {
+		await editSession(page, (session) => Object.assign(session, { expires_at: 1, refresh_token }));
+		const cookies = await page.context().cookies();
+		const headers = {
+			cookie: cookies.map(({ name, value }) => `${name}=${value}`).join('; '),
+			origin: baseURL ?? '',
+			accept: 'text/html'
+		};
+		const response = await fetch(`${baseURL}/account`, { headers, redirect: 'manual' });
+		expect(response.status).toBe(303);
+		// The client drops such a session after the response, where an error would end the server.
+		for (let count = 0; count < 5; count += 1) {
+			await page.waitForTimeout(50);
+			expect((await fetch(`${baseURL}/healthz`)).status).toBe(200);
+		}
+	}
+});
+
 test('explains a failed login without revealing whether the account exists', async ({ page }) => {
 	await page.goto('/login');
 	await page.getByLabel('Email').fill(newEmail());
@@ -119,7 +152,8 @@ test('does not redirect to other sites', async ({ page, baseURL }) => {
 		'//example.com',
 		'/\\example.com',
 		'/.//example.com',
-		'/de//example.com'
+		'/de//example.com',
+		'/de//'
 	]) {
 		await page.context().clearCookies();
 		await login(page, `/login?next=${encodeURIComponent(next)}`);
