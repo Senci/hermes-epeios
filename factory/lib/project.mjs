@@ -1,6 +1,6 @@
 // Reads an existing project. Reports facts only; every decision stays with the caller.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { dirname, join, sep } from 'node:path';
 import { FactoryError, STATE_FILE } from './compose.mjs';
 
 const LOCKFILES = { 'bun.lock': 'bun', 'bun.lockb': 'bun', 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'package-lock.json': 'npm' };
@@ -8,8 +8,26 @@ const SKIP = new Set(['node_modules', '.git', '.svelte-kit', 'test-results', 'pa
 // Output folders, unless they are part of the sources: `src/routes/build` is a page.
 const OUTPUT = new Set(['build', 'dist', 'target']);
 
+/** A symlink in the project may lead elsewhere. Nothing outside the project is read or written. */
+export function assertInside(dir, path) {
+	const root = realpathSync(dir);
+	let probe = join(dir, path);
+	while (!lstatSync(probe, { throwIfNoEntry: false })) probe = dirname(probe);
+	const real = existsSync(probe) ? realpathSync(probe) : '';
+	if (real !== root && !real.startsWith(root + sep)) {
+		throw new FactoryError(`${path} leaves the project through a symbolic link. Nothing was written.`);
+	}
+}
+
 /** Text with LF line ends and without a byte order mark, so that a checkout on Windows compares equal. */
-export const readText = (path) => readFileSync(path, 'utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
+export function readText(path) {
+	// A pipe would block forever.
+	if (!statSync(path).isFile()) throw new FactoryError(`${path} is not a regular file.`);
+	return readFileSync(path, 'utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
+}
+
+/** Names and values of a project may hold line breaks or escape sequences that pass for output of this program. */
+export const printable = (text) => String(text).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (char) => `\\u{${char.codePointAt(0).toString(16)}}`);
 
 export function parseJson(text, path) {
 	try {
@@ -43,13 +61,14 @@ function readState(dir) {
 	if (!existsSync(path)) return null;
 	const state = readJson(path);
 	const lists = [state.capabilities, state.without, state.locales];
-	if (typeof state.name === 'string' && typeof state.preset === 'string' && lists.every(Array.isArray)) return state;
+	if (/^\d+\.\d+\.\d+[\w.-]*$/.test(state.epeios) && typeof state.name === 'string' && typeof state.preset === 'string' && lists.every(Array.isArray)) return state;
 	throw new FactoryError(`${path} is damaged. Restore it from version control.`);
 }
 
 export function inspect(dir) {
 	const manifest = join(dir, 'package.json');
 	if (!existsSync(manifest)) return { dir, exists: false };
+	for (const name of ['package.json', STATE_FILE]) assertInside(dir, name);
 	const pkg = readJson(manifest);
 	const deps = { ...pkg.devDependencies, ...pkg.dependencies };
 	const has = (path) => existsSync(join(dir, path));
@@ -77,12 +96,13 @@ export function inspect(dir) {
 	};
 }
 
+/** Every text file worth reading. Never `.env`: its values are none of our business. */
 export function* sourceFiles(dir, prefix = '') {
 	const entries = readdirSync(join(dir, prefix), { withFileTypes: true });
 	for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
 		if (SKIP.has(entry.name) || (OUTPUT.has(entry.name) && !/(^|\/)src(\/|$)/.test(prefix))) continue;
 		const path = prefix ? `${prefix}/${entry.name}` : entry.name;
 		if (entry.isDirectory()) yield* sourceFiles(dir, path);
-		else if (entry.isFile() && /\.(svelte|[cm]?[jt]s|html|css|sql|json|toml|md|svx)$|(^|\/)(\.env[^/]*|\.gitignore|Dockerfile)$/.test(path)) yield path;
+		else if (entry.isFile() && /\.(svelte|[cm]?[jt]s|html|css|sql|json|toml|md|svx)$|(^|\/)(\.env\.example|\.gitignore|Dockerfile)$/.test(path)) yield path;
 	}
 }

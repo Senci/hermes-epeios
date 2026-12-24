@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { loadModules } from '../factory/lib/compose.mjs';
+import { loadModules, versions } from '../factory/lib/compose.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -49,4 +49,18 @@ test('the MCP server is pinned and versions agree', () => {
 	assert.match(mcpServers.svelte.args.at(-1), /^@sveltejs\/mcp@\d+\.\d+\.\d+$/);
 	const { version } = JSON.parse(read('plugin.json'));
 	assert.match(read('CHANGELOG.md'), new RegExp(`^## ${version.replaceAll('.', '\\.')}\\b`, 'm'));
+});
+
+test('skills run command-line tools in the versions we checked', () => {
+	const mcp = /@([\d.]+)$/.exec(JSON.parse(read('mcp.json')).mcpServers.svelte.args.at(-1))[1];
+	for (const name of names) {
+		for (const file of readdirSync(new URL(`skills/${name}`, root), { recursive: true }).filter((path) => path.endsWith('.md'))) {
+			const text = read(`skills/${name}/${file.replaceAll('\\', '/')}`);
+			for (const [, tool, version] of text.matchAll(/\b(?:bunx|npx(?: -y)?) (@?[a-z][\w/-]*)(?:@([\d.]+|[a-z]+))?/g)) {
+				// Installed by the project itself, so its lockfile decides.
+				if (tool === 'playwright' || text.includes(`${tool}@<version>`)) continue;
+				assert.equal(version, tool === '@sveltejs/mcp' ? mcp : versions.tools[tool], `${name}/${file}: ${tool}`);
+			}
+		}
+	}
 });

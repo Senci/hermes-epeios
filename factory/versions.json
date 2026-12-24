@@ -13,7 +13,10 @@
 	"tools": {
 		"bun": "1.4.5",
 		"node": "24",
-		"supabase": "3.6.0"
+		"supabase": "3.6.0",
+		"sv": "1.10.0",
+		"shadcn-svelte": "1.8.2",
+		"@tailwindcss/upgrade": "4.3.5"
 	},
 	"packages": {
 		"svelte": "5.61.1",

@@ -28,7 +28,7 @@ Gives an app its own look through tokens, and keeps components consistent and ac
    words.
 2. Change tokens first: primary colour, neutrals, radius, font. Most of the look comes from these.
 3. Set a type scale and spacing rhythm on one real page. Then apply it to the rest.
-4. Add components from a clean git tree: `bunx shadcn-svelte@latest add <name> --yes --overwrite`. Without `--overwrite`
+4. Add components from a clean git tree: `bunx shadcn-svelte@1.8.2 add <name> --yes --overwrite`. Without `--overwrite`
    it stops at a prompt when a dependency such as `button` exists. `git diff` shows existing components and version pins
    it replaced: restore those, keep the new files, then `bun install && bun run format`. If none fits, build on Bits UI,
    which brings keyboard and screen reader behaviour.

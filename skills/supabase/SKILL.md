@@ -24,7 +24,7 @@ Schema, row level security and typed access for a SvelteKit app. The database de
 3. Write the pgTAP test: the owner can, another user cannot, an anonymous visitor cannot. Start from
    `references/policy-test.md`; without its `grant execute` line every assertion under an API role fails.
 4. `bun run db:start` once, then `bun run db:reset && bun run db:test && bun run db:types`. Done when the tests pass and
-   the types are committed.
+   the types are committed. `db:reset` deletes all local data: ask first if the database holds more than seeds.
 5. Query with `event.locals.supabase` in `load`, actions or endpoints. Handle `error` on every call.
 
 ```sql
@@ -60,6 +60,7 @@ create policy "Owners delete" on public.notes for delete to authenticated
 - A query blocked by a policy returns no rows, not an error.
 - Views bypass policies unless created with `security_invoker = true`.
 - CLI commands act on the local database. The hosted one needs `--remote`: `supabase db push --remote`.
+  Show the user its `--dry-run` and get approval first.
 - `db:start` needs Docker or a compatible engine. Without one, say that the policies were not tested.
 - Realtime and direct uploads need a browser client. Read `references/browser-client.md` first; it weakens cookie
   safety.

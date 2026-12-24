@@ -1,29 +1,21 @@
 // Writes composed files. A file the user changed is never overwritten: it is reported instead.
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, sep } from 'node:path';
-import { FactoryError, STATE_FILE, compose, factoryVersion, formatJson, loadModules, mergeJson, resolveSelection, sorted } from './compose.mjs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { FactoryError, STATE_FILE, compose, factoryVersion, formatJson, loadModules, mergeJson, resolveSelection, sorted, versions } from './compose.mjs';
 import { diff, isApplied } from './diff.mjs';
-import { inspect, major, parseJson, readJson, readText, sourceFiles } from './project.mjs';
+import { assertInside, inspect, major, parseJson, readJson, readText, sourceFiles } from './project.mjs';
 
 const MESSAGES = /^messages\/[^/]+\.json$/;
 const SECTIONS = ['scripts', 'dependencies', 'devDependencies'];
-
-/** A symlink in the project may lead elsewhere. Nothing outside the project is read or written. */
-function assertInside(dir, path) {
-	const root = realpathSync(dir);
-	let probe = join(dir, path);
-	while (!lstatSync(probe, { throwIfNoEntry: false })) probe = dirname(probe);
-	const real = existsSync(probe) ? realpathSync(probe) : '';
-	if (real !== root && !real.startsWith(root + sep)) {
-		throw new FactoryError(`${path} leaves the project through a symbolic link. Nothing was written.`);
-	}
-}
 
 function writeAll(dir, files) {
 	for (const [path, content] of files) {
 		const target = join(dir, path);
 		const crlf = isText(content) && existsSync(target) && readFileSync(target, 'utf8').includes('\r\n');
+		assertInside(dir, path);
 		mkdirSync(dirname(target), { recursive: true });
+		// Writing into a hard link would change its other names too, for example in a backup.
+		if (lstatSync(target, { throwIfNoEntry: false })?.nlink > 1) rmSync(target);
 		writeFileSync(target, crlf ? content.replaceAll('\n', '\r\n') : content);
 	}
 }
@@ -111,6 +103,7 @@ function planManifest(plan, text, before, after) {
 function projectLocales(dir, fallback) {
 	const settings = join(dir, 'project.inlang/settings.json');
 	if (!existsSync(settings)) return fallback;
+	assertInside(dir, 'project.inlang/settings.json');
 	const { baseLocale, locales = [] } = readJson(settings);
 	return baseLocale ? [...new Set([baseLocale, ...locales])] : fallback;
 }
@@ -321,7 +314,7 @@ function addToForeign(dir, project, ids) {
 		if (Object.keys(texts).length === 0) continue;
 		const current = readOwn(dir, path);
 		if (current === undefined) {
-			if (!paraglide) plan.setup.push('The new files take their texts from Paraglide, which this project does not use. Run "bunx sv add paraglide" and add the texts, or replace the m.*() calls with your own.');
+			if (!paraglide) plan.setup.push(`The new files take their texts from Paraglide, which this project does not use. Run "bunx sv@${versions.tools.sv} add paraglide" and add the texts, or replace the m.*() calls with your own.`);
 			plan.setup.push(`Texts${paraglide ? ` for "${locale}", which has no ${path}` : ''}: ${JSON.stringify(texts)}`);
 			continue;
 		}
@@ -331,19 +324,20 @@ function addToForeign(dir, project, ids) {
 		if (after.untranslated.includes(locale)) plan.untranslated.push(locale);
 	}
 	if (/\bclass(?:Name)?=/.test(written) && !installed.tailwindcss) {
-		plan.setup.push('The components are styled with Tailwind CSS 4, which this project does not use. Run "bunx sv add tailwindcss".');
+		plan.setup.push(`The components are styled with Tailwind CSS 4, which this project does not use. Run "bunx sv@${versions.tools.sv} add tailwindcss".`);
 	}
 	const styles = existing.filter((path) => path.endsWith('.css')).map((path) => readFileSync(join(dir, path), 'utf8')).join('\n');
 	const usesTokens = /--chart-\d|\b(?:bg|text|border)-(?:muted|card|primary|destructive|foreground|background)\b/.test(written);
 	if (usesTokens && !(styles.includes('--muted-foreground') && styles.includes('--chart-1'))) {
-		plan.setup.push('The components use the shadcn-svelte theme colours, including --chart-1 to --chart-5. Add them with "bunx shadcn-svelte init", or define them in your CSS.');
+		plan.setup.push(`The components use the shadcn-svelte theme colours, including --chart-1 to --chart-5. Add them with "bunx shadcn-svelte@${versions.tools['shadcn-svelte']} init", or define them in your CSS.`);
 	}
 	for (const name of skippedTests) plan.setup.push(`Tests that need ${name} were left out, because it is not installed.`);
 	plan.setup = plan.setup.map((step) => forPackageManager(manager, step));
 	return plan;
 }
 
-const packageManagerOf = (project) => project.packageManager?.split('@')[0] ?? 'bun';
+// Printed as a command to run, so only known names.
+const packageManagerOf = (project) => /^(?:npm|pnpm|yarn|bun)(?=@|$)/.exec(project.packageManager)?.[0] ?? 'bun';
 
 export function add(dir, ids, { dryRun = false } = {}) {
 	const known = [...loadModules().values()].filter(({ kind }) => kind === 'capabilities').map(({ id }) => id);

@@ -1,4 +1,5 @@
 // Static checks that svelte-check, ESLint and axe do not make. Findings are leads, not verdicts.
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { FactoryError } from './compose.mjs';
 import { inspect, major, readText, sourceFiles } from './project.mjs';
@@ -12,14 +13,14 @@ const TEST = /^(?!.*\bsrc\/routes\/)(.*\/)?(tests?|e2e)\/|\.(spec|test|e2e)\./;
 
 // [id, severity, topic, file filter, pattern, message]
 export const RULES = [
-	['secret-in-public-env', 'error', 'security', /(^|\/)(\.env[^/]*|src\/env\.[jt]s)$/, /PUBLIC_\w*(?:SECRET|SERVICE_ROLE|PRIVATE)\w*|\w*(?:SECRET|SERVICE_ROLE|PRIVATE)\w*\s*:\s*\{[^{}]*\bpublic\s*:\s*true/, 'A secret-looking variable is public, so it reaches the browser.'],
+	['secret-in-public-env', 'error', 'security', /(^|\/)(\.env\.example|src\/env\.[jt]s)$/, /PUBLIC_\w{0,80}(?:SECRET|SERVICE_ROLE|PRIVATE)|\b(?=\w*(?:SECRET|SERVICE_ROLE|PRIVATE))\w+\s*:\s*\{[^{}]*\bpublic\s*:\s*true/, 'A secret-looking variable is public, so it reaches the browser.'],
 	['raw-html', 'warn', 'security', SVELTE, /\{@html\s/, 'Rendered as raw HTML. Confirm the value can never contain user or model input.'],
 	['get-session-on-server', 'error', 'security', SERVER, /\.auth\s*\.getSession\((?![\s\S]{0,400}?\.auth\s*\.get(?:User|Claims)\()/, 'getSession() does not verify the token. Use getClaims() to decide who the user is.'],
 	['service-role-key', 'warn', 'security', CODE, /SERVICE_ROLE|SUPABASE_SECRET_KEY/, 'This key bypasses row level security. Keep it in $lib/server and check authorization by hand.'],
 	['csrf-disabled', 'error', 'security', CODE, /checkOrigin\s*:\s*false|trustedOrigins\s*:\s*\[[^\]]*['"]\*['"]/, 'CSRF protection is switched off.'],
 	['unsafe-eval', 'error', 'security', /\.(svelte|[cm]?[jt]s|html|json)$/, /['"]unsafe-eval['"]/, 'The CSP allows eval.'],
-	['unvalidated-redirect', 'warn', 'security', CODE, /redirect\(\s*30\d\s*,\s*[^'"`()\n]*searchParams|(?:const|let)\s+(\w+)\s*=\s*(?:event\.)?url\.searchParams\.get\([^)]*\)[^\n]*(?:\n.*){0,8}?redirect\(\s*30\d\s*,\s*\1\b/, 'Redirects to a request parameter. Accept same-origin paths only.'],
-	['security-definer', 'warn', 'security', SQL, /create\s+(?:or\s+replace\s+)?function(?:(?!\$\w*\$)[\s\S])*(\$\w*\$)[\s\S]*?\1[^;]*;/i, 'SECURITY DEFINER without a fixed search_path.'],
+	['unvalidated-redirect', 'warn', 'security', CODE, /redirect\(\s*30\d\s*,\s{0,20}[^'"`()\n]*searchParams|(?:const|let)\s+(\w+)\s*=\s*(?:event\.)?url\.searchParams\.get\([^)]*\)[^\n]*(?:\n.*){0,8}?redirect\(\s*30\d\s*,\s*\1\b/, 'Redirects to a request parameter. Accept same-origin paths only.'],
+	['security-definer', 'warn', 'security', SQL, /create\s+(?:or\s+replace\s+)?function(?:(?!\$\w*\$)[\s\S])*(\$\w*\$)[\s\S]*?\1[^;]*(?:;|$)/i, 'SECURITY DEFINER without a fixed search_path.'],
 	['policy-using-true', 'warn', 'security', SQL, /(?:using|with\s+check)\s*\(\s*true\s*\)/i, 'This policy lets every row through. Confirm that everyone it names may read or write all of them.'],
 	['positive-tabindex', 'error', 'accessibility', SVELTE, /tabindex=["{]*[1-9]/, 'A positive tabindex overrides the natural focus order.'],
 	['outline-none', 'warn', 'accessibility', SVELTE, /class="(?<!tabindex="-1"[^<>]*class=")(?![^"]*\bfocus(?:-visible|-within)?:(?:ring|border|shadow|bg|underline|outline-(?!none|hidden)))[^"]*\boutline-none\b(?![^<>]*tabindex="-1")/, 'The focus outline is removed without a focus-visible replacement.'],
@@ -37,14 +38,25 @@ export const RULES = [
 
 export const TOPICS = [...new Set(RULES.map(([, , topic]) => topic)), 'reproducibility'];
 
+// Some patterns take quadratic time. Files this large are generated or minified.
+const MAX_BYTES = 256 * 1024;
+
 const blank = (text) => text.replace(/[^\n]/g, ' ');
+
+/** Applies `before` up to the last `end` and `after` behind it, so that no comment is searched for an end that never comes. */
+function blankUntil(end, text, before, after) {
+	const split = text.lastIndexOf(end) === -1 ? 0 : text.lastIndexOf(end) + end.length;
+	const rest = text.slice(split);
+	return text.slice(0, split).replace(before, blank) + (after ? rest.replace(after, blank) : rest);
+}
 
 /** Blanks comments but keeps every line in place. Only comments after white space: `//` also occurs in URLs. */
 function withoutComments(file, text) {
-	if (file.endsWith('.sql')) return text.replace(/--.*|\/\*[\s\S]*?\*\//g, blank);
-	if (/(^|\/)\.env[^/]*$/.test(file)) return text.replace(/^\s*#.*/gm, blank);
+	if (file.endsWith('.sql')) return blankUntil('*/', text, /--.*|\/\*[\s\S]*?\*\//g, /--.*/g);
+	if (file.endsWith('.env.example')) return text.replace(/^[ \t]*#.*/gm, blank);
 	if (!/\.(svelte|[cm]?[jt]s|html)$/.test(file)) return text;
-	return text.replace(/<!--[\s\S]*?-->|(?<=^|\s)\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*/gm, blank);
+	const markup = blankUntil('-->', text, /<!--[\s\S]*?-->/g);
+	return blankUntil('*/', markup, /(?<=^|\s)(?:\/\*[\s\S]*?\*\/|\/\/.*)/gm, /(?<=^|\s)\/\/.*/gm);
 }
 
 /** Returns a function from offset to line number. */
@@ -97,6 +109,10 @@ export function audit(dir) {
 
 	const tables = new Map();
 	for (const file of sourceFiles(dir)) {
+		if (statSync(join(dir, file)).size > MAX_BYTES) {
+			add('file-too-large', 'warn', 'quality', file, 1, 'Larger than 256 KB, so it was not scanned.');
+			continue;
+		}
 		const text = withoutComments(file, readText(join(dir, file)));
 		const lineOf = lineIndex(text);
 		for (const [id, severity, topic, filter, pattern, message] of RULES) {

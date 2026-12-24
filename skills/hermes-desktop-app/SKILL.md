@@ -42,9 +42,8 @@ Commit the green result before you change it.
 3. If the agent side needs tools, extend `plugin.yaml` and `__init__.py`. Backend routes go into
    `dashboard/manifest.json` and `dashboard/plugin_api.py`.
 4. Run `bun run verify` and `hermes plugins validate .`. Done when both pass and every warning is explained.
-5. Try it in the real app: `ln -s "$PWD" ~/.hermes/plugins/<name>`, `hermes plugins enable <name>`, then switch it on
-   under Plugins, which is in Hermes Market or, in the classic interface, in Capabilities. A linked folder reloads after
-   each build.
+5. Try it in the real app, if the user agrees: the plugin then runs inside their Hermes.
+   `ln -s "$PWD" ~/.hermes/plugins/<name>`, `hermes plugins enable <name>`, then switch it on under Plugins, which is in Hermes Market or, in the classic interface, in Capabilities. A linked folder reloads after each build.
 
 ## Pitfalls
 

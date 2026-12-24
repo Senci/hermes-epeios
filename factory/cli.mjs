@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util';
 import { add, create } from './lib/apply.mjs';
 import { TOPICS, audit } from './lib/audit.mjs';
 import { FactoryError, factoryVersion, loadModules } from './lib/compose.mjs';
-import { inspect } from './lib/project.mjs';
+import { inspect, printable } from './lib/project.mjs';
 
 const USAGE = `epeios ${factoryVersion}
 
@@ -38,7 +38,7 @@ function reportPlan(verb, result, values) {
 	const files = result.created ?? result.written;
 	print(`${values['dry-run'] ? 'Would write' : verb} ${files.length} files. Capabilities: ${result.capabilities.join(', ') || 'none'}.`);
 	if (result.written) for (const file of files) print(`  ${file}`);
-	for (const { path, reason, lines } of result.manual ?? []) print(`\nMERGE BY HAND ${path}\n${reason}${lines ? `\n${lines}` : ''}`);
+	for (const { path, reason, lines } of result.manual ?? []) print(`\nMERGE BY HAND ${printable(path)}\n${printable(reason)}${lines ? `\n${lines}` : ''}`);
 	for (const step of result.setup ?? []) print(`\nSET UP BY HAND ${step}`);
 	if (result.untranslated?.length) print(`Needs translation (English copy for now): messages/{${result.untranslated.join(',')}}.json`);
 	if (result.adaptTests?.length) print(`Skipped until you adapt them (they expect English first and German second, see playwright.config.ts): ${result.adaptTests.join(', ')}`);
@@ -85,7 +85,7 @@ const commands = {
 		const findings = audit(resolve(dir)).filter((finding) => !values.topic || finding.topic === values.topic);
 		if (values.json) print(findings);
 		else {
-			for (const f of findings) print(`${f.severity.toUpperCase().padEnd(5)} ${f.file}:${f.line} [${f.topic}/${f.id}] ${f.message}`);
+			for (const f of findings) print(`${f.severity.toUpperCase().padEnd(5)} ${printable(f.file)}:${f.line} [${f.topic}/${f.id}] ${printable(f.message)}`);
 			const errors = findings.filter((f) => f.severity === 'error').length;
 			print(`${errors} errors, ${findings.length - errors} warnings.`);
 		}

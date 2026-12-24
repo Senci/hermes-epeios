@@ -28,7 +28,7 @@ From a green commit to a running, observable app, with a way back.
 | --- | --- |
 | Container, own server | node adapter, bundled `Dockerfile`, port 3000, health check `/healthz` |
 | Static host, CDN | static adapter, upload `build/`, serve `404.html` for unknown paths |
-| Vercel, Netlify, Cloudflare | `bunx sv add sveltekit-adapter="adapter:vercel"` (or `netlify`, `cloudflare`), `bun install`, provider's guide |
+| Vercel, Netlify, Cloudflare | `bunx sv@1.10.0 add sveltekit-adapter="adapter:vercel"` (or `netlify`, `cloudflare`), `bun install`, provider's guide |
 | Desktop | `bun run desktop:build` on each operating system |
 
 For the node adapter set `ORIGIN=https://example.org`. Without it the app assumes `https` and the `Host` header, so

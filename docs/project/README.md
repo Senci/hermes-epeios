@@ -12,7 +12,7 @@ Last updated: 2026-12-24
 | 1 | Generator, 10 presets, 12 capabilities, 21 skills | done |
 | 2 | Independent review and a trial by an agent that knew only the skills | done, findings fixed |
 | 3 | Audit of generator, templates, skills and documentation | done, findings fixed |
-| 4 | Security audit of the generated apps and of the plugin itself | in progress |
+| 4 | Security audit of the plugin; defensive review of the generated apps | done, findings fixed |
 | 5 | Public repository, first run of the GitHub checks, tag `v0.1.0` | next |
 | 6 | [Website with documentation and component explorer](site-plan.md) | planned, starts after 5 |
 | 7 | Entry in the Hermes plugin catalog | not decided; a [draft](../catalog-entry.yaml) exists |
@@ -29,11 +29,16 @@ A milestone is done when its checks passed on the committed version, not when th
 - Trial: a calculator, an upgrade from SvelteKit 2 and a dashboard for another subject were finished with the skills
   alone. The upgrade order in `modernization` was wrong and is corrected.
 - Audit: about 60 defects fixed. The plugin's own tests grew from 62 to 90.
+- Security audit of the plugin: nothing critical. Fixed: a hostile project could forge output of the generator, small
+  files could stall `audit`, some skills ran unpinned tools.
+- Review of the generated apps: a session renewed twice in one request could end the server. Fixed. The planned audit
+  from an attacker's view was not completed: the model provider refused it.
 - Site: tried a generated website under a base path, as GitHub Pages needs it. The build fails, because the language
   links lose the base path. To be fixed in the templates (step 1 of the site plan).
 
 ## Not tested yet
 
+- The generated apps in a full penetration test (see the log).
 - Windows and macOS, and the GitHub workflow. They run with the first push.
 - A real Supabase stack, hosted Supabase, real mail and OAuth. The policies were tested on a plain PostgreSQL.
 - The container image, a real AI provider, and Tauri builds for macOS and Windows.

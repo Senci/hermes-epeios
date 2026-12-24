@@ -5,7 +5,7 @@
 			"type": "stdio",
 			"command": "npx",
 			"args": [
-				"-y",
+				"-y", "--ignore-scripts",
 				"@sveltejs/mcp@0.1.31"
 			]
 		}

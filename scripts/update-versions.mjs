@@ -24,7 +24,7 @@ async function newest(name) {
 let changes = 0;
 for (const [group, names] of [
 	['packages', Object.keys(data.packages)],
-	['tools', ['bun', 'supabase']]
+	['tools', Object.keys(data.tools).filter((name) => name !== 'node')]
 ]) {
 	for (const key of names) {
 		const version = await newest(key);

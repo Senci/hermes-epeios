@@ -273,7 +273,7 @@ test('commands for a foreign project use its package manager', () => {
 	const { packageManager, setup } = add(dir, ['supabase', 'table']);
 	assert.equal(packageManager, 'npm');
 	assert.match(JSON.parse(read('package.json')).scripts['db:start'], /^npx --yes supabase@\d/);
-	assert.match(setup.join('\n'), /npx --yes sv add paraglide/);
+	assert.match(setup.join('\n'), /npx --yes sv@1.10.0 add paraglide/);
 	assert.doesNotMatch(read('package.json') + setup.join('\n'), /\bbunx?\b/);
 	assert.equal(JSON.parse(read('package.json')).scripts.verify, undefined, 'only scripts of the capability');
 });
