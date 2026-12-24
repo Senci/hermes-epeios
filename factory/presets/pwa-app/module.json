@@ -1,0 +1,45 @@
+{
+	"summary": "Installable checklist that works without a connection",
+	"adapter": "static",
+	"capabilities": [
+		"pwa",
+		"offline"
+	],
+	"required": [
+		"pwa",
+		"offline"
+	],
+	"merge": {
+		"messages/en.json": {
+			"list_title": "Checklist",
+			"list_text": "Saved on this device only, and available without a connection.",
+			"list_new": "New entry",
+			"list_add": "Add",
+			"list_empty": "Nothing here yet. Add your first entry above.",
+			"list_loading": "Loading …",
+			"list_open": "{count} open",
+			"list_entries": "Entries",
+			"list_delete": "Delete “{text}”",
+			"list_unavailable": "Your browser does not allow this page to save data. Private windows and strict privacy settings can cause this.",
+			"list_failed": "This change could not be saved."
+		},
+		"messages/de.json": {
+			"list_title": "Checkliste",
+			"list_text": "Nur auf diesem Gerät gespeichert und ohne Verbindung nutzbar.",
+			"list_new": "Neuer Eintrag",
+			"list_add": "Hinzufügen",
+			"list_empty": "Noch nichts da. Füge oben den ersten Eintrag hinzu.",
+			"list_loading": "Wird geladen …",
+			"list_open": "{count} offen",
+			"list_entries": "Einträge",
+			"list_delete": "„{text}“ löschen",
+			"list_unavailable": "Dein Browser erlaubt dieser Seite nicht, Daten zu speichern. Das kann an einem privaten Fenster oder strengen Datenschutzeinstellungen liegen.",
+			"list_failed": "Diese Änderung konnte nicht gespeichert werden."
+		}
+	},
+	"slots": {
+		"e2e.pages": [
+			"'/',"
+		]
+	}
+}

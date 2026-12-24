@@ -1,0 +1,6 @@
+{
+	"summary": "Accessible area charts in the theme's colours (LayerChart)",
+	"dependencies": [
+		"layerchart"
+	]
+}

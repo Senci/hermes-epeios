@@ -1,0 +1,66 @@
+{
+	"summary": "Contrast checker with shareable results, as a pattern for small tools",
+	"adapter": "static",
+	"capabilities": [],
+	"merge": {
+		"messages/en.json": {
+			"tool_title": "Contrast checker",
+			"tool_text": "Compare a text colour with its background against WCAG 2.2.",
+			"tool_foreground": "Text colour",
+			"tool_background": "Background colour",
+			"tool_hex": "{label}, hex value",
+			"tool_picker": "{label}, colour picker",
+			"tool_invalid": "Enter three or six hex digits, for example #1a5fb4.",
+			"tool_swap": "Swap colours",
+			"tool_copy": "Copy link",
+			"tool_copied": "Link copied",
+			"tool_copy_failed": "Copying failed. The address bar contains the same link.",
+			"tool_ratio": "Contrast ratio",
+			"tool_sample_heading": "Large text",
+			"tool_sample": "Normal text at the size most pages use for reading.",
+			"tool_criterion": "Requirement",
+			"tool_minimum": "Minimum",
+			"tool_result": "Result",
+			"tool_pass": "Pass",
+			"tool_fail": "Fail",
+			"tool_normal_aa": "Normal text, AA",
+			"tool_large_aa": "Large text, AA",
+			"tool_normal_aaa": "Normal text, AAA",
+			"tool_large_aaa": "Large text, AAA",
+			"tool_ui": "Controls and graphics, AA",
+			"tool_large_note": "Large means at least 24 px, or 18.66 px in bold."
+		},
+		"messages/de.json": {
+			"tool_title": "Kontrastprüfer",
+			"tool_text": "Vergleicht eine Textfarbe mit ihrem Hintergrund nach WCAG 2.2.",
+			"tool_foreground": "Textfarbe",
+			"tool_background": "Hintergrundfarbe",
+			"tool_hex": "{label}, Hexwert",
+			"tool_picker": "{label}, Farbauswahl",
+			"tool_invalid": "Gib drei oder sechs Hexziffern ein, zum Beispiel #1a5fb4.",
+			"tool_swap": "Farben tauschen",
+			"tool_copy": "Link kopieren",
+			"tool_copied": "Link kopiert",
+			"tool_copy_failed": "Kopieren fehlgeschlagen. Derselbe Link steht in der Adresszeile.",
+			"tool_ratio": "Kontrastverhältnis",
+			"tool_sample_heading": "Großer Text",
+			"tool_sample": "Normaler Text in der Größe, in der die meisten Seiten gelesen werden.",
+			"tool_criterion": "Anforderung",
+			"tool_minimum": "Minimum",
+			"tool_result": "Ergebnis",
+			"tool_pass": "Erfüllt",
+			"tool_fail": "Nicht erfüllt",
+			"tool_normal_aa": "Normaler Text, AA",
+			"tool_large_aa": "Großer Text, AA",
+			"tool_normal_aaa": "Normaler Text, AAA",
+			"tool_large_aaa": "Großer Text, AAA",
+			"tool_ui": "Bedienelemente und Grafiken, AA",
+			"tool_large_note": "Groß heißt mindestens 24 px, oder 18,66 px in Fettschrift."
+		}
+	},
+	"slots": {
+		"e2e.pages": [
+			"'/',"
+		]
+	}
+}

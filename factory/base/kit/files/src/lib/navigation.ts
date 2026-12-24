@@ -4,7 +4,8 @@ import { localizeHref, type Locale } from '#lib/paraglide/runtime.js';
 
 /** Adds the locale prefix to an in-app path. Pass the result to `resolve()`. */
 export function localized(path: string, locale?: Locale): Path {
-	return localizeHref(path, { locale }) as Path;
+	// `/de`, not `/de/`: that is the address the pages are built for.
+	return localizeHref(path, { locale }).replace(/^([^?#]+)\/(?=$|[?#])/, '$1') as Path;
 }
 
 export const mainNavigation: { path: string; label: () => string }[] = [

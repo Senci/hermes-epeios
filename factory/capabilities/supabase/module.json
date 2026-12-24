@@ -1,0 +1,88 @@
+{
+	"summary": "Supabase client per request, migrations, pgTAP database tests",
+	"dependencies": [
+		"@supabase/ssr",
+		"@supabase/supabase-js"
+	],
+	"conflicts": [
+		"static"
+	],
+	"conflictReason": "sessions live in cookies that only a running server can read.",
+	"scripts": {
+		"db:start": "bunx supabase@{{supabaseCli}} start",
+		"db:stop": "bunx supabase@{{supabaseCli}} stop",
+		"db:reset": "bunx supabase@{{supabaseCli}} db reset",
+		"db:test": "bunx supabase@{{supabaseCli}} test db",
+		"db:lint": "bunx supabase@{{supabaseCli}} db lint --schema public --fail-on warning",
+		"db:types": "bunx supabase@{{supabaseCli}} gen types --lang typescript --schema public > src/lib/database.types.ts && prettier --write src/lib/database.types.ts"
+	},
+	"slots": {
+		"env.imports": [
+			"import { building } from '$app/env';",
+			"import { z } from 'zod';"
+		],
+		"env.variables": [
+			"// A build needs no backend; the running server does.",
+			"SUPABASE_URL: {",
+			"\tdescription: 'API URL of the Supabase project',",
+			"\tschema: building ? z.url().default('http://localhost') : z.url()",
+			"},",
+			"SUPABASE_PUBLISHABLE_KEY: {",
+			"\tdescription: 'Publishable key (sb_publishable_...). Never the secret key, which bypasses RLS',",
+			"\tschema: building ? z.string().default('') : z.string().min(1)",
+			"},"
+		],
+		"types.imports": [
+			"import type { SupabaseClient } from '@supabase/supabase-js';",
+			"import type { Database } from '#lib/database.types.js';"
+		],
+		"types.app": [
+			"interface Locals {",
+			"\tsupabase: SupabaseClient<Database>;",
+			"}"
+		],
+		"hooks.imports": "import { handleSupabase } from '#lib/server/supabase.js';",
+		"hooks.sequence": "handleSupabase,",
+		"gitignore": [
+			"/supabase/.branches",
+			"/supabase/.temp"
+		],
+		"ci.steps": [
+			"- run: bunx supabase@{{supabaseCli}} db start",
+			"- run: bun run db:lint",
+			"- run: bun run db:test"
+		],
+		"readme.setup": [
+			"cp .env.example .env",
+			"bun run db:start"
+		],
+		"readme.commands": [
+			"- `bun run db:start`, `bun run db:stop`: local Supabase (needs Docker)",
+			"- `bun run db:reset`: rebuild the local database from `supabase/migrations`",
+			"- `bun run db:test`, `bun run db:lint`: pgTAP tests and static checks of the database",
+			"- `bun run db:types`: update `src/lib/database.types.ts` after a migration"
+		],
+		"readme.sections": [
+			"",
+			"## Database",
+			"",
+			"`event.locals.supabase` acts as the signed-in user, so row level security decides what a request may touch.",
+			"It exists on the server only; the browser never receives the URL, the key or the session.",
+			"",
+			"New tables start without any privileges. A migration that creates one enables row level security, adds",
+			"policies, and grants the operations it needs to `authenticated` or `anon`. `bun run db:test` fails when a",
+			"table lacks row level security.",
+			"",
+			"In production, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and apply migrations with",
+			"`bunx supabase@{{supabaseCli}} db push`."
+		],
+		"eslint.config": [
+			"// Written by `bun run db:types`.",
+			"{ ignores: ['src/lib/database.types.ts'] },"
+		],
+		"e2e.env": [
+			"SUPABASE_URL: `http://localhost:${port + 10000}`,",
+			"SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e',"
+		]
+	}
+}

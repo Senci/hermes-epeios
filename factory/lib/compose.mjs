@@ -12,9 +12,9 @@ const INLINE = /\{\{([A-Za-z]+)\}\}/g;
 
 export class FactoryError extends Error {}
 
-/** Closes the gaps empty slots leave, so that untouched output passes Prettier. */
-const tidy = (text) =>
-	text
+/** Closes the gaps slots leave, so that untouched output passes Prettier. */
+const tidy = (text, isCode) =>
+	(isCode ? text.replace(/,(\n\s*[\]}])/g, '$1') : text)
 		.replace(/^\n+/, '')
 		.replace(/\n{3,}/g, '\n\n')
 		.replace(/\{\n[ \t]*\n?[ \t]*\}/g, '{}')
@@ -169,6 +169,8 @@ export function compose(options) {
 		for (const part of variants(module, selected)) {
 			for (const [slot, content] of Object.entries(part.slots ?? {})) {
 				const text = Array.isArray(content) ? content.join('\n') : content;
+				// Two modules may need the same import.
+				if (slot.endsWith('.imports') && slots[slot]?.some((entry) => entry.text === text)) continue;
 				(slots[slot] ??= []).push({ module: module.id, text });
 			}
 			for (const [file, patch] of Object.entries(part.merge ?? {})) {
@@ -195,6 +197,8 @@ export function compose(options) {
 		adapter: adapter ?? '',
 		baseLocale: locales[0],
 		locales: locales.map((locale) => `'${locale}'`).join(', '),
+		// Without a server there are no localized addresses to test.
+		pageLocales: (selected.has('tauri') ? locales.slice(0, 1) : locales).map((locale) => `'${locale}'`).join(', '),
 		pathStrategy: selected.has('tauri') ? "'localStorage', 'preferredLanguage', 'baseLocale'" : "'url', 'cookie', 'baseLocale'",
 		supabaseCli: versions.tools.supabase,
 		playwright: versions.packages['@playwright/test'],
@@ -219,7 +223,7 @@ export function compose(options) {
 	const output = new Map();
 	for (const [target, { path }] of files) {
 		if (BINARY.test(target)) output.set(target, readFileSync(path));
-		else output.set(target, tidy(render(readFileSync(path, 'utf8'))));
+		else output.set(target, tidy(render(readFileSync(path, 'utf8')), /\.(ts|js|svelte)$/.test(target)));
 	}
 
 	// Locales the templates do not ship start as a copy of English and are reported by the CLI.
@@ -252,7 +256,9 @@ export function compose(options) {
 	const removed = modules.at(-1).capabilities.filter((id) => !capabilities.includes(id));
 	const state = { epeios: factoryVersion, name, preset, adapter, capabilities: extra, without: removed, locales };
 	output.set(STATE_FILE, `${formatJson(state)}\n`);
+	const sampleTests = [...output.keys()].filter((path) => path.startsWith('tests/e2e/') && !path.endsWith('pages.e2e.ts'));
 	return {
+		adaptTests: locales[0] === 'en' && locales.includes('de') ? [] : sampleTests.filter((path) => path.endsWith('.e2e.ts')),
 		files: new Map([...output].sort(([a], [b]) => (a < b ? -1 : 1))),
 		slots,
 		capabilities,

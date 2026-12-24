@@ -1,0 +1,92 @@
+{
+	"summary": "Key figures, a chart and a searchable table",
+	"adapter": "node",
+	"capabilities": [
+		"charts",
+		"table"
+	],
+	"required": [
+		"charts",
+		"table"
+	],
+	"conflicts": [
+		"static"
+	],
+	"conflictReason": "the dashboard loads its figures on the server, per request.",
+	"merge": {
+		"messages/en.json": {
+			"dashboard_title": "Dashboard",
+			"dashboard_range": "Period",
+			"dashboard_days": "{days} days",
+			"dashboard_period": "{from} to {to}, compared with the {days} days before",
+			"dashboard_revenue": "Revenue",
+			"dashboard_orders": "Orders",
+			"dashboard_average": "Average order",
+			"dashboard_customers": "New customers",
+			"dashboard_change": "{change} to the period before",
+			"dashboard_daily": "Revenue per day",
+			"dashboard_day": "Day",
+			"dashboard_previous": "Period before",
+			"dashboard_latest": "Latest orders",
+			"order_id": "Order",
+			"order_date": "Date",
+			"order_customer": "Customer",
+			"order_status": "Status",
+			"order_total": "Total",
+			"order_paid": "Paid",
+			"order_open": "Open",
+			"order_refunded": "Refunded"
+		},
+		"messages/de.json": {
+			"dashboard_title": "Übersicht",
+			"dashboard_range": "Zeitraum",
+			"dashboard_days": "{days} Tage",
+			"dashboard_period": "{from} bis {to}, verglichen mit den {days} Tagen davor",
+			"dashboard_revenue": "Umsatz",
+			"dashboard_orders": "Bestellungen",
+			"dashboard_average": "Durchschnittliche Bestellung",
+			"dashboard_customers": "Neue Kunden",
+			"dashboard_change": "{change} zum Zeitraum davor",
+			"dashboard_daily": "Umsatz pro Tag",
+			"dashboard_day": "Tag",
+			"dashboard_previous": "Zeitraum davor",
+			"dashboard_latest": "Neueste Bestellungen",
+			"order_id": "Bestellung",
+			"order_date": "Datum",
+			"order_customer": "Kunde",
+			"order_status": "Status",
+			"order_total": "Summe",
+			"order_paid": "Bezahlt",
+			"order_open": "Offen",
+			"order_refunded": "Erstattet"
+		}
+	},
+	"slots": {
+		"nav.items": [
+			"{ path: '/dashboard', label: m.dashboard_title }"
+		],
+		"nav.imports": [
+			"import { m } from '#lib/paraglide/messages.js';"
+		],
+		"e2e.pages": [
+			"'/dashboard',"
+		],
+		"readme.sections": [
+			"",
+			"## Data",
+			"",
+			"`src/lib/server/metrics.ts` returns sample data. Replace the body of `loadMetrics` with your own source."
+		]
+	},
+	"when": {
+		"auth": {
+			"slots": {
+				"dashboard.e2e": [
+					"import { login } from './login';",
+					"",
+					"test.beforeEach(({ page }) => login(page));"
+				]
+			}
+		}
+	}
+}

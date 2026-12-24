@@ -1,0 +1,34 @@
+{
+	"summary": "Node-based diagrams and editors (Svelte Flow)",
+	"dependencies": [
+		"@xyflow/svelte"
+	],
+	"merge": {
+		"messages/en.json": {
+			"flow_node_help": "Press Enter or Space to select a node, then the arrow keys to move it. Delete removes it, Escape cancels.",
+			"flow_node_help_static": "Press Enter or Space to select a node. Delete removes it, Escape cancels.",
+			"flow_edge_help": "Press Enter or Space to select a connection. Delete removes it, Escape cancels.",
+			"flow_moved": "Node moved to {x}, {y}.",
+			"flow_controls": "Diagram controls",
+			"flow_zoom_in": "Zoom in",
+			"flow_zoom_out": "Zoom out",
+			"flow_fit": "Show everything",
+			"flow_lock": "Allow or prevent editing",
+			"flow_minimap": "Overview map",
+			"flow_handle": "Connection point"
+		},
+		"messages/de.json": {
+			"flow_node_help": "Mit Enter oder Leertaste einen Knoten auswählen und mit den Pfeiltasten verschieben. Entf löscht ihn, Escape bricht ab.",
+			"flow_node_help_static": "Mit Enter oder Leertaste einen Knoten auswählen. Entf löscht ihn, Escape bricht ab.",
+			"flow_edge_help": "Mit Enter oder Leertaste eine Verbindung auswählen. Entf löscht sie, Escape bricht ab.",
+			"flow_moved": "Knoten verschoben nach {x}, {y}.",
+			"flow_controls": "Diagramm steuern",
+			"flow_zoom_in": "Vergrößern",
+			"flow_zoom_out": "Verkleinern",
+			"flow_fit": "Alles anzeigen",
+			"flow_lock": "Bearbeiten erlauben oder sperren",
+			"flow_minimap": "Übersichtskarte",
+			"flow_handle": "Verbindungspunkt"
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"summary": "Meta tags, hreflang alternates, sitemap.xml and robots.txt",
+	"slots": {
+		"kit.options": [
+			"// Canonical links and the sitemap need the public origin. Unset, SvelteKit takes it from the request,",
+			"// and prerendered pages say http://sveltekit-prerender: set it for every published build.",
+			"paths: { origin: process.env.SITE_URL || undefined },"
+		],
+		"readme.sections": [
+			"",
+			"## Search engines",
+			"",
+			"Build with the public origin, for example `SITE_URL=https://www.example.org bun run build`. Without it,",
+			"prerendered pages and the sitemap contain the placeholder `http://sveltekit-prerender`.",
+			"",
+			"Put `<Seo title=\"...\" description=\"...\" />` from `src/lib/components/seo.svelte` on every page, and list public",
+			"pages in `src/lib/sitemap.ts`."
+		]
+	},
+	"when": {
+		"static": {
+			"slots": {
+				"seo.prerender": [
+					"",
+					"export const prerender = true;"
+				]
+			}
+		}
+	}
+}

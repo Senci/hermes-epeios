@@ -1,0 +1,166 @@
+{
+	"summary": "Small public website with start page, about page and legal notice",
+	"adapter": "static",
+	"capabilities": [
+		"seo"
+	],
+	"merge": {
+		"messages/en.json": {
+			"nav_about": "About",
+			"nav_footer": "Footer",
+			"nav_legal": "Legal notice",
+			"home_title": "Say what you offer in one plain sentence.",
+			"home_lead": "Then add who it is for and what changes for them. Two sentences are enough.",
+			"home_action": "More about us",
+			"home_what_title": "What you do",
+			"home_what_text": "Describe your service or product in the words your customers use. Name what is included, and what is not.",
+			"home_how_title": "How it works",
+			"home_how_text": "Explain the first step, what happens next and how long it usually takes. People get in touch sooner when they know what to expect.",
+			"home_cost_title": "What it costs",
+			"home_cost_text": "Give a price, a range or the way you calculate it. If that is impossible, say what the price depends on.",
+			"home_contact_title": "Contact",
+			"home_contact_text": "Say who answers and when.",
+			"about_title": "About",
+			"about_lead": "Tell visitors who is behind this site and why you do this work.",
+			"about_story_title": "How it started",
+			"about_story_text": "Write about the problem that made you begin. Specific places, dates and names are more convincing than adjectives.",
+			"about_people_title": "Who you will meet",
+			"about_people_text": "Introduce the people visitors will deal with, and what each of them takes care of.",
+			"about_principles_title": "How you decide",
+			"about_principles_text": "Describe a decision that shows what matters to you, for example work you turned down.",
+			"legal_title": "Legal notice",
+			"legal_description": "Provider and contact details of this website.",
+			"legal_placeholder_title": "Placeholder: replace before publishing",
+			"legal_placeholder_text": "Fill in everything in brackets and delete what does not apply. Which details you must give depends on your country and legal form. This template is not legal advice.",
+			"legal_provider": "Provider",
+			"legal_provider_value": "[Full name or company with legal form]",
+			"legal_address": "Address",
+			"legal_address_value": "[Street and number, postcode, town, country]",
+			"legal_representative": "Represented by",
+			"legal_representative_value": "[Name of the managing director]",
+			"legal_contact": "Contact",
+			"legal_contact_value": "[Email address and telephone number]",
+			"legal_register": "Register entry",
+			"legal_register_value": "[Register court and number]",
+			"legal_vat": "VAT ID",
+			"legal_vat_value": "[VAT identification number]"
+		},
+		"messages/de.json": {
+			"nav_about": "Über uns",
+			"nav_footer": "Fußzeile",
+			"nav_legal": "Impressum",
+			"home_title": "Sag in einem klaren Satz, was du anbietest.",
+			"home_lead": "Ergänze dann, für wen es ist und was sich dadurch ändert. Zwei Sätze genügen.",
+			"home_action": "Mehr über uns",
+			"home_what_title": "Was du machst",
+			"home_what_text": "Beschreibe deine Leistung oder dein Produkt mit den Worten deiner Kundschaft. Nenne, was dazugehört und was nicht.",
+			"home_how_title": "Wie es abläuft",
+			"home_how_text": "Erkläre den ersten Schritt, was danach passiert und wie lange es meist dauert. Wer weiß, was kommt, meldet sich eher.",
+			"home_cost_title": "Was es kostet",
+			"home_cost_text": "Nenne einen Preis, eine Spanne oder deine Berechnung. Geht das nicht, sag, wovon der Preis abhängt.",
+			"home_contact_title": "Kontakt",
+			"home_contact_text": "Sag, wer antwortet und wann.",
+			"about_title": "Über uns",
+			"about_lead": "Erzähle, wer hinter dieser Website steht und warum du diese Arbeit machst.",
+			"about_story_title": "Wie es anfing",
+			"about_story_text": "Schreib über das Problem, mit dem alles begann. Konkrete Orte, Daten und Namen überzeugen mehr als Adjektive.",
+			"about_people_title": "Wer dahintersteht",
+			"about_people_text": "Stelle die Menschen vor, mit denen man zu tun hat, und worum sie sich kümmern.",
+			"about_principles_title": "Wie du entscheidest",
+			"about_principles_text": "Beschreibe eine Entscheidung, die zeigt, was dir wichtig ist, zum Beispiel einen abgelehnten Auftrag.",
+			"legal_title": "Impressum",
+			"legal_description": "Anbieter und Kontaktdaten dieser Website.",
+			"legal_placeholder_title": "Platzhalter: vor der Veröffentlichung ersetzen",
+			"legal_placeholder_text": "Fülle alle Angaben in Klammern aus und lösche, was nicht zutrifft. Welche Angaben Pflicht sind, hängt von Land und Rechtsform ab. Diese Vorlage ist keine Rechtsberatung.",
+			"legal_provider": "Anbieter",
+			"legal_provider_value": "[Vollständiger Name oder Firma mit Rechtsform]",
+			"legal_address": "Anschrift",
+			"legal_address_value": "[Straße und Hausnummer, Postleitzahl, Ort, Land]",
+			"legal_representative": "Vertreten durch",
+			"legal_representative_value": "[Name der Geschäftsführung]",
+			"legal_contact": "Kontakt",
+			"legal_contact_value": "[E-Mail-Adresse und Telefonnummer]",
+			"legal_register": "Registereintrag",
+			"legal_register_value": "[Registergericht und Nummer]",
+			"legal_vat": "USt-IdNr.",
+			"legal_vat_value": "[Umsatzsteuer-Identifikationsnummer]"
+		}
+	},
+	"slots": {
+		"nav.imports": "import { m } from '#lib/paraglide/messages.js';",
+		"nav.items": "{ path: '/about', label: m.nav_about }",
+		"layout.footer": [
+			"<footer class=\"border-t\">",
+			"\t<div class=\"mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-4 text-sm\">",
+			"\t\t<p class=\"px-3 text-muted-foreground\">{m.app_name()}</p>",
+			"\t\t<nav aria-label={m.nav_footer()} class=\"ms-auto\">",
+			"\t\t\t<a",
+			"\t\t\t\thref={resolve(localized('/legal'))}",
+			"\t\t\t\taria-current={path === '/legal' ? 'page' : undefined}",
+			"\t\t\t\tclass={linkClass}",
+			"\t\t\t>",
+			"\t\t\t\t{m.nav_legal()}",
+			"\t\t\t</a>",
+			"\t\t</nav>",
+			"\t</div>",
+			"</footer>"
+		],
+		"e2e.pages": [
+			"'/',",
+			"'/about',",
+			"'/legal',"
+		],
+		"readme.sections": [
+			"",
+			"## Before you publish",
+			"",
+			"- Replace the texts in `messages/en.json` and `messages/de.json`; they describe what belongs in each place.",
+			"- Replace the contact address in `src/routes/+page.svelte`.",
+			"- Complete the legal notice. Everything in brackets is a placeholder."
+		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"site.imports": "import Seo from '#lib/components/seo.svelte';",
+				"sitemap.paths": [
+					"'/about',",
+					"'/legal',"
+				],
+				"home.head": [
+					"<Seo description={m.home_lead()} />"
+				],
+				"about.head": [
+					"<Seo title={m.about_title()} description={m.about_lead()} />"
+				],
+				"legal.head": [
+					"<Seo title={m.legal_title()} description={m.legal_description()} />"
+				]
+			}
+		}
+	},
+	"unless": {
+		"seo": {
+			"slots": {
+				"home.head": [
+					"<svelte:head>",
+					"\t<title>{m.app_name()}</title>",
+					"\t<meta name=\"description\" content={m.home_lead()} />",
+					"</svelte:head>"
+				],
+				"about.head": [
+					"<svelte:head>",
+					"\t<title>{m.about_title()} · {m.app_name()}</title>",
+					"\t<meta name=\"description\" content={m.about_lead()} />",
+					"</svelte:head>"
+				],
+				"legal.head": [
+					"<svelte:head>",
+					"\t<title>{m.legal_title()} · {m.app_name()}</title>",
+					"\t<meta name=\"description\" content={m.legal_description()} />",
+					"</svelte:head>"
+				]
+			}
+		}
+	}
+}

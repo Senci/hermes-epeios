@@ -1,10 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const pages = [
-	// Add every public page, once per locale you care about.
+// The first locale has no prefix in its addresses.
+const locales = [{{pageLocales}}];
+const paths = [
+	// Add every public page.
 	@@e2e.pages@@
 ];
+const pages = paths.flatMap((path) =>
+	locales.map((locale, index) => (index === 0 ? path : `/${locale}${path === '/' ? '' : path}`))
+);
 
 for (const path of pages) {
 	test.describe(path, () => {

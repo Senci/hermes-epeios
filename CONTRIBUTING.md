@@ -42,7 +42,8 @@ Template files may use `{{name}}`, `{{title}}`, `{{crate}}`, `{{baseLocale}}` an
 | `nav.imports`, `nav.items` | `src/lib/navigation.ts` |
 | `layout.imports`, `layout.actions`, `layout.footer` | `src/routes/+layout.svelte` |
 | `app.head`, `css.imports` | `src/app.html`, `src/app.css` |
-| `e2e.pages`, `e2e.servers`, `e2e.server-options` | `tests/e2e/pages.e2e.ts`, `playwright.config.ts` |
+| `e2e.pages`, `e2e.servers`, `e2e.env` | `tests/e2e/pages.e2e.ts` (paths without locale), `playwright.config.ts` |
+| `supabase.config` | `supabase/config.toml` |
 | `gitignore`, `prettierignore`, `eslint.config`, `prettier.plugins`, `prettier.options` | tooling |
 | `readme.setup`, `readme.commands`, `readme.sections`, `ci.steps` | `README.md`, CI workflow |
 
@@ -53,6 +54,7 @@ Template files may use `{{name}}`, `{{title}}`, `{{crate}}`, `{{baseLocale}}` an
 - Text people read goes through Paraglide messages, in English and German.
 - Every page is listed in `e2e.pages`, which checks accessibility, console errors and a 320 pixel viewport.
 - Prefer the platform, then SvelteKit, then a package. Adding a package needs a reason in the pull request.
+- End every line of a list or object slot with a comma. The composer removes the last one, and duplicate imports.
 - Unstable upstream features stay in capabilities marked `experimental`.
 
 ## Versions

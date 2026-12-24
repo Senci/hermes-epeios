@@ -1,0 +1,104 @@
+{
+	"summary": "Streaming chat with any OpenAI-compatible model (AI SDK)",
+	"dependencies": [
+		"@ai-sdk/openai-compatible",
+		"@ai-sdk/svelte",
+		"ai"
+	],
+	"conflicts": [
+		"static"
+	],
+	"conflictReason": "the chat endpoint keeps the API key on a server.",
+	"when": {
+		"auth": {
+			"slots": {
+				"ai.access": "export const mayChat: Guard = ({ locals }) => Boolean(locals.claims);",
+				"readme.sections": [
+					"",
+					"Only signed-in users can chat (`src/lib/server/chat-access.ts`)."
+				]
+			}
+		}
+	},
+	"unless": {
+		"auth": {
+			"slots": {
+				"ai.access-imports": [
+					"import { dev } from '$app/env';",
+					"import { AI_ALLOW_ANONYMOUS } from '$app/env/private';"
+				],
+				"ai.access": "export const mayChat: Guard = () => dev || AI_ALLOW_ANONYMOUS;",
+				"env.variables": [
+					"AI_ALLOW_ANONYMOUS: {",
+					"\tdescription: 'Set to \"true\" to let everyone who can reach the app use the chat',",
+					"\tschema: (value) => value === 'true'",
+					"},"
+				],
+				"readme.sections": [
+					"",
+					"In production the chat answers nobody until `AI_ALLOW_ANONYMOUS=true` is set, because every answer costs money",
+					"or computing time. Add your own check in `src/lib/server/chat-access.ts`, or put a rate limit in front."
+				]
+			}
+		}
+	},
+	"slots": {
+		"env.variables": [
+			"AI_BASE_URL: {",
+			"\tdescription: 'OpenAI-compatible endpoint, for example http://localhost:11434/v1 for Ollama',",
+			"\tschema: (value) => (value ? new URL(value).href : undefined)",
+			"},",
+			"AI_MODEL: {",
+			"\tdescription: 'Name of the model at that endpoint',",
+			"\tschema: (value) => value || undefined",
+			"},",
+			"AI_API_KEY: {",
+			"\tdescription: 'Not needed for most local servers',",
+			"\tschema: (value) => value || undefined",
+			"},"
+		],
+		"readme.sections": [
+			"",
+			"## Chat",
+			"",
+			"Set `AI_BASE_URL` and `AI_MODEL` in `.env`, and `AI_API_KEY` if the provider needs one. With Ollama that is",
+			"`http://localhost:11434/v1` and the name of a model you pulled. Until then the chat says it is unavailable."
+		]
+	},
+	"merge": {
+		"messages/en.json": {
+			"chat_log": "Conversation",
+			"chat_empty": "Ask a question to begin.",
+			"chat_you": "You",
+			"chat_assistant": "Assistant",
+			"chat_input": "Your message",
+			"chat_hint": "Enter sends, Shift+Enter starts a new line.",
+			"chat_send": "Send",
+			"chat_stop": "Stop",
+			"chat_waiting": "Waiting for the answer …",
+			"chat_new": "New conversation",
+			"chat_retry": "Try again",
+			"chat_error": "The answer could not be loaded.",
+			"chat_error_long": "This conversation is too long. Please start a new one.",
+			"chat_error_denied": "You do not have access to the chat.",
+			"chat_error_unavailable": "The chat is not set up yet."
+		},
+		"messages/de.json": {
+			"chat_log": "Unterhaltung",
+			"chat_empty": "Stelle eine Frage, um zu beginnen.",
+			"chat_you": "Du",
+			"chat_assistant": "Assistent",
+			"chat_input": "Deine Nachricht",
+			"chat_hint": "Enter sendet, Umschalt+Enter beginnt eine neue Zeile.",
+			"chat_send": "Senden",
+			"chat_stop": "Stopp",
+			"chat_waiting": "Warte auf die Antwort …",
+			"chat_new": "Neue Unterhaltung",
+			"chat_retry": "Erneut versuchen",
+			"chat_error": "Die Antwort konnte nicht geladen werden.",
+			"chat_error_long": "Diese Unterhaltung ist zu lang. Bitte beginne eine neue.",
+			"chat_error_denied": "Du hast keinen Zugriff auf den Chat.",
+			"chat_error_unavailable": "Der Chat ist noch nicht eingerichtet."
+		}
+	}
+}

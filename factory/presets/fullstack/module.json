@@ -1,0 +1,45 @@
+{
+	"summary": "Accounts and a database: every user manages their own projects",
+	"adapter": "node",
+	"capabilities": [
+		"supabase",
+		"auth"
+	],
+	"required": [
+		"supabase",
+		"auth"
+	],
+	"merge": {
+		"messages/en.json": {
+			"home_title": "Keep track of your projects",
+			"home_text": "Create an account to start your own list. Only you can see it.",
+			"home_action": "Open projects",
+			"projects_title": "Projects",
+			"projects_name": "Name",
+			"projects_create": "Create project",
+			"projects_empty": "You have no projects yet.",
+			"projects_delete": "Delete {name}",
+			"projects_error_name": "Use 1 to 80 characters.",
+			"projects_error": "The change could not be saved. Please try again."
+		},
+		"messages/de.json": {
+			"home_title": "Behalte deine Projekte im Blick",
+			"home_text": "Erstelle ein Konto und beginne deine eigene Liste. Nur du kannst sie sehen.",
+			"home_action": "Projekte öffnen",
+			"projects_title": "Projekte",
+			"projects_name": "Name",
+			"projects_create": "Projekt anlegen",
+			"projects_empty": "Du hast noch keine Projekte.",
+			"projects_delete": "{name} löschen",
+			"projects_error_name": "Verwende 1 bis 80 Zeichen.",
+			"projects_error": "Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut."
+		}
+	},
+	"slots": {
+		"nav.items": "{ path: '/projects', label: () => m.projects_title() }",
+		"nav.imports": "import { m } from '#lib/paraglide/messages.js';",
+		"e2e.pages": [
+			"'/',"
+		]
+	}
+}

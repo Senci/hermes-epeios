@@ -1,0 +1,50 @@
+{
+	"summary": "Searchable documentation written in Markdown",
+	"adapter": "static",
+	"capabilities": [
+		"content",
+		"seo"
+	],
+	"required": [
+		"content"
+	],
+	"merge": {
+		"messages/en.json": {
+			"home_title": "Find an answer",
+			"home_text": "Search all articles or browse them by topic."
+		},
+		"messages/de.json": {
+			"home_title": "Antworten finden",
+			"home_text": "Durchsuche alle Artikel oder stöbere nach Themen."
+		}
+	},
+	"slots": {
+		"e2e.pages": [
+			"'/',",
+			"'/docs/guides',",
+			"'/docs/guides/find',"
+		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"site.imports": "import Seo from '#lib/components/seo.svelte';",
+				"home.head": [
+					"<Seo description={m.home_text()} />"
+				]
+			}
+		}
+	},
+	"unless": {
+		"seo": {
+			"slots": {
+				"home.head": [
+					"<svelte:head>",
+					"\t<title>{m.app_name()}</title>",
+					"\t<meta name=\"description\" content={m.home_text()} />",
+					"</svelte:head>"
+				]
+			}
+		}
+	}
+}

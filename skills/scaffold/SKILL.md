@@ -53,7 +53,8 @@ It refuses SvelteKit 2: use `modernization` first.
 
 ## Pitfalls
 
-- The first locale is the base locale. Locales other than `en` and `de` start as English copies; translate them.
+- The first locale is the base locale. Locales other than `en` and `de` start as English copies; translate them. Sample browser tests
+  expect English first and German second; `create` names the files to adapt for other choices.
 - `supabase`, `auth` and `ai` run on a server and cannot be combined with `--adapter static`.
 - Versions are pinned on purpose. Do not run `bun update` during a scaffold.
 - TypeScript stays on 6.0 because typescript-eslint does not support 7 yet.

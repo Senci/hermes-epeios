@@ -1,0 +1,16 @@
+{
+	"summary": "Data on the device with Dexie (IndexedDB) and live queries",
+	"dependencies": [
+		"dexie"
+	],
+	"slots": {
+		"readme.sections": [
+			"",
+			"## Data on the device",
+			"",
+			"`src/lib/db.ts` defines the tables. To change them, add a `version(n + 1)` and keep the old ones: they upgrade",
+			"existing databases. Browsers may delete data they consider unimportant, so call `requestPersistence()` once",
+			"someone has saved something. There is no copy on a server: clearing site data deletes everything."
+		]
+	}
+}

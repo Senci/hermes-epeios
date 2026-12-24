@@ -1,0 +1,112 @@
+{
+	"summary": "Markdown documentation with navigation, table of contents and search",
+	"devDependencies": [
+		"mdsvex"
+	],
+	"merge": {
+		"tsconfig.json": {
+			"compilerOptions": {
+				"types": [
+					"$app/types",
+					"node",
+					"mdsvex/globals"
+				]
+			}
+		},
+		"messages/en.json": {
+			"docs_nav": "Documentation",
+			"docs_toc": "On this page",
+			"docs_menu": "All documents",
+			"docs_untranslated": "This document has not been translated yet.",
+			"docs_search_label": "Search the documentation",
+			"docs_search_count": [
+				{
+					"declarations": [
+						"input count",
+						"local countPlural = count: plural"
+					],
+					"selectors": [
+						"countPlural"
+					],
+					"match": {
+						"countPlural=one": "{count} result",
+						"countPlural=other": "{count} results"
+					}
+				}
+			],
+			"docs_search_failed": "The search could not be loaded."
+		},
+		"messages/de.json": {
+			"docs_nav": "Dokumentation",
+			"docs_toc": "Auf dieser Seite",
+			"docs_menu": "Alle Dokumente",
+			"docs_untranslated": "Dieses Dokument ist noch nicht übersetzt.",
+			"docs_search_label": "Dokumentation durchsuchen",
+			"docs_search_count": [
+				{
+					"declarations": [
+						"input count",
+						"local countPlural = count: plural"
+					],
+					"selectors": [
+						"countPlural"
+					],
+					"match": {
+						"countPlural=one": "{count} Treffer",
+						"countPlural=other": "{count} Treffer"
+					}
+				}
+			],
+			"docs_search_failed": "Die Suche konnte nicht geladen werden."
+		}
+	},
+	"slots": {
+		"vite.imports": "import { mdsvex } from 'mdsvex';",
+		"vite.plugins": [
+			"// Compiles Markdown to Svelte, so src/content is code: only commit documents you trust.",
+			"mdsvex({",
+			"\textensions: ['.md'],",
+			"\theading_ids: true,",
+			"\tlinks: { base: { import: 'contentHref', from: '#lib/content/href.js' } }",
+			"}),"
+		],
+		"kit.options": "extensions: ['.svelte', '.md'],",
+		"css.imports": "@import './prose.css';",
+		"nav.items": "{ path: '/docs', label: m.docs_nav },",
+		"nav.imports": "import { m } from '#lib/paraglide/messages.js';",
+		"e2e.pages": [
+			"'/docs',",
+			"'/docs/writing',"
+		],
+		"readme.sections": [
+			"",
+			"## Documents",
+			"",
+			"Markdown files in `src/content/<locale>/` become pages below `/docs`. `src/content/en/writing.md` explains the",
+			"format. Documents are compiled to Svelte components and can run code: treat them like source files, and never",
+			"build text from people you do not trust."
+		]
+	},
+	"when": {
+		"seo": {
+			"slots": {
+				"docs.imports": "import Seo from '#lib/components/seo.svelte';",
+				"docs.head": "<Seo title={data.doc.title} description={data.doc.description} type=\"article\" />",
+				"sitemap.imports": "import { listDocs } from '#lib/content/docs.server.js';",
+				"sitemap.paths": "...listDocs(baseLocale).map(({ path }) => path),"
+			}
+		}
+	},
+	"unless": {
+		"seo": {
+			"slots": {
+				"docs.head": [
+					"<svelte:head>",
+					"\t<title>{data.doc.title} · {m.app_name()}</title>",
+					"\t<meta name=\"description\" content={data.doc.description} />",
+					"</svelte:head>"
+				]
+			}
+		}
+	}
+}

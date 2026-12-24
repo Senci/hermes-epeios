@@ -18,7 +18,7 @@ export function create(dir, options, { dryRun = false } = {}) {
 	}
 	const result = compose(options);
 	if (!dryRun) for (const [path, content] of result.files) write(dir, path, content);
-	return { created: [...result.files.keys()], capabilities: result.capabilities, adapter: result.adapter, untranslated: result.untranslated };
+	return { created: [...result.files.keys()], capabilities: result.capabilities, adapter: result.adapter, untranslated: result.untranslated, adaptTests: result.adaptTests };
 }
 
 const newLines = (before, after) => {

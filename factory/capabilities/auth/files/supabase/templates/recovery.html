@@ -1,0 +1,19 @@
+{{ if eq (print .Data.locale) "de" }}
+<h1>Setze dein Passwort zurück</h1>
+<p>Wenn du das nicht angefordert hast, ignoriere diese Nachricht.</p>
+<p>
+	<a
+		href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&locale={{ .Data.locale }}"
+		>Neues Passwort wählen</a
+	>
+</p>
+{{ else }}
+<h1>Reset your password</h1>
+<p>If you did not ask for this, ignore this message.</p>
+<p>
+	<a
+		href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&locale={{ .Data.locale }}"
+		>Choose a new password</a
+	>
+</p>
+{{ end }}

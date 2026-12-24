@@ -1,0 +1,46 @@
+{
+	"summary": "Streaming chat with an OpenAI-compatible or local model",
+	"adapter": "node",
+	"capabilities": [
+		"ai"
+	],
+	"required": [
+		"ai"
+	],
+	"merge": {
+		"messages/en.json": {
+			"home_title": "Chat"
+		},
+		"messages/de.json": {
+			"home_title": "Chat"
+		}
+	},
+	"slots": {
+		"e2e.pages": [
+			"'/',"
+		],
+		"e2e.servers": [
+			"{",
+			"\tcommand: `node tests/e2e/mock-model.mjs ${port + 1}`,",
+			"\tport: port + 1,",
+			"\treuseExistingServer: !process.env.CI",
+			"},"
+		],
+		"e2e.env": [
+			"AI_BASE_URL: `http://localhost:${port + 1}/v1`,",
+			"AI_MODEL: 'mock',",
+			"AI_ALLOW_ANONYMOUS: 'true',"
+		]
+	},
+	"when": {
+		"auth": {
+			"slots": {
+				"chat.e2e": [
+					"import { login } from './login';",
+					"",
+					"test.beforeEach(({ page }) => login(page));"
+				]
+			}
+		}
+	}
+}

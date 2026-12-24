@@ -30,6 +30,7 @@ function reportPlan(verb, result, values) {
 	if (result.written) for (const file of files) print(`  ${file}`);
 	for (const { path, reason, lines } of result.manual ?? []) print(`\nMERGE BY HAND ${path} (${reason})\n${lines}`);
 	if (result.untranslated?.length) print(`Needs translation (English copy for now): messages/{${result.untranslated.join(',')}}.json`);
+	if (result.adaptTests?.length) print(`These sample tests expect English first and German as well; adapt them: ${result.adaptTests.join(', ')}`);
 	if (!values['dry-run']) print('\nNext: bun install && bun run format && bun run verify');
 }
 

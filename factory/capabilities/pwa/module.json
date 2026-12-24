@@ -1,0 +1,82 @@
+{
+	"summary": "Installable app: manifest, icons, offline pages and an update prompt",
+	"conflicts": [
+		"tauri"
+	],
+	"conflictReason": "a desktop app ships its files, so a service worker would only serve stale ones.",
+	"scripts": {
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc --project src/service-worker"
+	},
+	"merge": {
+		"static/manifest.webmanifest": {
+			"id": "/",
+			"name": "{{title}}",
+			"short_name": "{{title}}",
+			"lang": "{{baseLocale}}",
+			"start_url": "/",
+			"scope": "/",
+			"display": "standalone",
+			"background_color": "#ffffff",
+			"theme_color": "#ffffff",
+			"icons": [
+				{
+					"src": "/icon-192.png",
+					"sizes": "192x192",
+					"type": "image/png"
+				},
+				{
+					"src": "/icon-512.png",
+					"sizes": "512x512",
+					"type": "image/png"
+				},
+				{
+					"src": "/icon-maskable-512.png",
+					"sizes": "512x512",
+					"type": "image/png",
+					"purpose": "maskable"
+				}
+			]
+		},
+		"src/service-worker/tsconfig.json": {
+			"extends": "$app/tsconfig/service-worker",
+			"compilerOptions": {
+				"strict": true,
+				"noUncheckedIndexedAccess": true
+			}
+		},
+		"messages/en.json": {
+			"pwa_offline_title": "You are offline",
+			"pwa_offline_text": "This page has not been saved on your device. Reload it once you are connected again.",
+			"pwa_update_text": "A new version is ready.",
+			"pwa_update_action": "Reload"
+		},
+		"messages/de.json": {
+			"pwa_offline_title": "Du bist offline",
+			"pwa_offline_text": "Diese Seite ist nicht auf deinem Gerät gespeichert. Lade sie neu, sobald du wieder verbunden bist.",
+			"pwa_update_text": "Eine neue Version ist bereit.",
+			"pwa_update_action": "Neu laden"
+		}
+	},
+	"slots": {
+		"app.head": [
+			"<link rel=\"manifest\" href=\"%sveltekit.assets%/manifest.webmanifest\" />",
+			"<link rel=\"apple-touch-icon\" href=\"%sveltekit.assets%/apple-touch-icon.png\" />",
+			"<meta name=\"theme-color\" content=\"#ffffff\" media=\"(prefers-color-scheme: light)\" />",
+			"<meta name=\"theme-color\" content=\"#0a0a0a\" media=\"(prefers-color-scheme: dark)\" />"
+		],
+		"layout.imports": "import UpdatePrompt from '#lib/components/update-prompt.svelte';",
+		"layout.footer": "<UpdatePrompt />",
+		"e2e.pages": [
+			"'/offline',"
+		],
+		"readme.sections": [
+			"",
+			"## Offline use",
+			"",
+			"The service worker in `src/service-worker/` runs in production builds only. It saves the app and all prerendered",
+			"pages. Pages rendered per request are never saved, because they can be personal: without a connection they show",
+			"`/offline`. Replace the icons in `static/` with your own; the maskable one needs a full background and its",
+			"subject within the middle 80 percent."
+		]
+	}
+}
