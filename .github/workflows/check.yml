@@ -54,7 +54,7 @@ jobs:
 
   apps:
     # Generates each project and runs its own checks. The weekly run notices upstream changes.
-    needs: [plan, tests]
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
