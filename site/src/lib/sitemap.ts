@@ -2,11 +2,14 @@ import { listDocs } from '#lib/content/docs.server.js';
 import { baseLocale, locales, type Locale } from '#lib/paraglide/runtime.js';
 import { entries } from '#explorer/entries.js';
 import { pageUrl } from '#generated/lib/page-url.js';
+import { showcase } from '#lib/showcase.js';
 
 export const publicPaths: string[] = [
 	// Add every page search engines should find, without a locale prefix.
 	...listDocs(baseLocale).map(({ path }) => path),
 	'/',
+	'/showcase',
+	...showcase.map(({ id }) => `/showcase/${id}`),
 	'/components',
 	...entries.map(({ id }) => `/components/${id}`)
 ];

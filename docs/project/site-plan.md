@@ -1,7 +1,7 @@
 # Plan: website
 
 A static site at <https://senci.github.io/hermes-epeios/> that shows what Epeios builds, documents it, and lets people
-try its components. State: planned. Progress is recorded in the [project status](README.md).
+try its components. State: built, not audited yet. Progress is recorded in the [project status](README.md).
 
 ## Decisions
 
@@ -45,10 +45,10 @@ example can be shared. Components that need a server get a stand-in in the brows
 
 | | Step | Done when | State |
 |---|---|---|---|
-| 1 | Base path support in the templates | a generated project works under `/some/path`: links, languages, 404, sitemap, search, service worker; a new `verify-apps` case proves it | open |
-| 2 | Site skeleton | `site/` builds, the documents from `docs/` appear with working links and search | open |
-| 3 | Component explorer | all 17 entries have examples, controls and props; a test fails if a component in `factory/` has no entry or its props table is outdated | open |
-| 4 | Showcase and demos | all presets have pages; the four demos run under their own path | open |
+| 1 | Base path support in the templates | a generated project works under `/some/path`: links, languages, 404, sitemap, search, service worker; a new `verify-apps` case proves it | done |
+| 2 | Site skeleton | `site/` builds, the documents from `docs/` appear with working links and search | done |
+| 3 | Component explorer | all 17 entries have examples, controls and props; a test fails if a component in `factory/` has no entry or its props table is outdated | done |
+| 4 | Showcase and demos | all presets have pages; the four demos run under their own path | done |
 | 5 | Deployment | a workflow with pinned actions and the least permissions publishes from `main`; pull requests only build | open |
 | 6 | Audit | axe finds nothing on any page in light and dark, keyboard and 320 pixels are checked, links are complete, Lighthouse is at least 95 in each category, and the published address was opened | open |
 

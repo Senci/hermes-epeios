@@ -25,7 +25,7 @@ test.describe('without JavaScript', () => {
 
 	test('the documentation can be read and browsed', async ({ page }) => {
 		await page.goto('./');
-		await page.getByRole('navigation', { name: 'Main' }).getByRole('link').first().click();
+		await page.getByRole('link', { name: 'Documentation', exact: true }).first().click();
 		const article = page.getByRole('article');
 		await article.getByRole('link', { name: 'How-to guides' }).click();
 		await article.getByRole('link', { name: 'Upgrade an old Svelte app' }).click();

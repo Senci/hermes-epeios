@@ -11,6 +11,11 @@ bun run verify   # types, linting, unit tests, build, browser tests with axe
 
 Set `CHROMIUM_PATH` to use an installed browser, and `E2E_PORT` for another port than 4173.
 
+`bun run showcase` generates all nine apps, takes their pictures and builds the four live demos. It takes a few minutes and
+needs to run only once: `dev` and `build` pick up the results. Without it, the showcase has no pictures and no demos.
+
+`.github/workflows/site.yml` publishes from `main`. It sets `BASE_PATH` and `SITE_URL`.
+
 ## Where things come from
 
 `generate.mjs` runs before every check and build. It writes `generated/`, which is never edited or committed:

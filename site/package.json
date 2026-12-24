@@ -12,6 +12,7 @@
 		"lint": "prettier --check . && eslint .",
 		"dev": "node generate.mjs && vite dev",
 		"build": "node generate.mjs && vite build",
+		"showcase": "node showcase.mjs",
 		"preview": "vite preview",
 		"prepare": "node generate.mjs && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --emit-ts-declarations && svelte-kit sync",
 		"check": "bun run prepare && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

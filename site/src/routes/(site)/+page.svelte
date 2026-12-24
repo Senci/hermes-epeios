@@ -5,9 +5,7 @@
 	import Horse from '#lib/components/horse.svelte';
 	import { localized, repository } from '#lib/navigation.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { PageProps } from './$types';
-
-	let { data }: PageProps = $props();
+	import { runs, showcase } from '#lib/showcase.js';
 
 	const parts = [
 		{ title: m.part_base(), text: m.part_base_text() },
@@ -16,29 +14,6 @@
 		{ title: m.part_preset(), text: m.part_preset_text() },
 		{ title: m.part_checks(), text: m.part_checks_text() }
 	];
-
-	// A preset without a text here stops the build.
-	const contents: Record<string, () => string> = {
-		'ai-app': m.scenario_ai_app,
-		dashboard: m.scenario_dashboard,
-		'desktop-app': m.scenario_desktop_app,
-		fullstack: m.scenario_fullstack,
-		'hermes-desktop-app': m.scenario_hermes_desktop_app,
-		'interactive-tool': m.scenario_interactive_tool,
-		'knowledge-base': m.scenario_knowledge_base,
-		'pwa-app': m.scenario_pwa_app,
-		website: m.scenario_website
-	};
-	function describe(id: string) {
-		const text = contents[id];
-		if (!text) throw new Error(`No text for the preset ${id}.`);
-		return text();
-	}
-	const runs = (adapter: string | null, capabilities: string[]) => {
-		if (!adapter) return m.runs_hermes();
-		if (capabilities.includes('tauri')) return m.runs_desktop();
-		return adapter === 'node' ? m.runs_node() : m.runs_static();
-	};
 
 	const machine = [
 		m.home_machine_write(),
@@ -122,15 +97,17 @@
 			</tr>
 		</thead>
 		<tbody role="rowgroup" class="block md:table-row-group">
-			{#each data.scenarios as { id, adapter, capabilities } (id)}
+			{#each showcase as { id, text, adapter, capabilities } (id)}
 				<tr
 					role="row"
 					class="block border-b py-4 md:table-row [&>*]:md:py-4 [&>*]:md:align-baseline"
 				>
 					<th role="rowheader" scope="row" class="block pe-6 text-start md:table-cell">
-						<code class="font-mono text-sm font-semibold whitespace-nowrap">{id}</code>
+						<a href={resolve(localized(`/showcase/${id}`))} class={link}>
+							<code class="font-mono text-sm font-semibold whitespace-nowrap">{id}</code>
+						</a>
 					</th>
-					<td role="cell" class="mt-1 block pe-6 text-pretty md:table-cell">{describe(id)}</td>
+					<td role="cell" class="mt-1 block pe-6 text-pretty md:table-cell">{text()}</td>
 					<td
 						role="cell"
 						class="mt-1 block pe-6 font-mono text-sm text-muted-foreground md:table-cell"
@@ -142,7 +119,7 @@
 						{/if}
 					</td>
 					<td role="cell" class="mt-1 block text-sm text-muted-foreground md:table-cell">
-						{runs(adapter, capabilities)}
+						{runs({ adapter, capabilities })}
 					</td>
 				</tr>
 			{/each}

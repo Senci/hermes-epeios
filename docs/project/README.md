@@ -14,7 +14,7 @@ Last updated: 2026-12-24
 | 3 | Audit of generator, templates, skills and documentation | done, findings fixed |
 | 4 | Security audit of the plugin; defensive review of the generated apps | done, findings fixed |
 | 5 | Public repository, first run of the GitHub checks, tag `v0.1.0` | done |
-| 6 | [Website with documentation and component explorer](site-plan.md) | next |
+| 6 | [Website with documentation and component explorer](site-plan.md) | in progress |
 | 7 | Entry in the Hermes plugin catalog | not decided; a [draft](../catalog-entry.yaml) exists |
 
 A milestone is done when its checks passed on the committed version, not when the code is written.
@@ -36,8 +36,10 @@ A milestone is done when its checks passed on the committed version, not when th
   from an attacker's view was not completed: the model provider refused it.
 - Published. The first run of the GitHub checks passed: the plugin's tests on Linux, Windows and macOS, all 19 projects,
   the access rules on a real Supabase database, the Rust checks, and Hermes 1.0.8.
-- Site: tried a generated website under a base path, as GitHub Pages needs it. The build fails, because the language
-  links lose the base path. To be fixed in the templates (step 1 of the site plan).
+- Generated projects now run below a path such as `/some/path`, as GitHub Pages needs it. All 24 test projects pass, two
+  of them below a path.
+- Site: start page, documentation, component explorer, showcase and four live demos are built, with a workflow that
+  publishes them.
 
 ## Not tested yet
 

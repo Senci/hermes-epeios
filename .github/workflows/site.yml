@@ -1,0 +1,61 @@
+name: site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer version replaces one that waits, but never stops a deployment halfway.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BASE_PATH: /hermes-epeios
+  SITE_URL: https://senci.github.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - id: versions
+        run: jq -r '"bun=\(.tools.bun)", "playwright=\(.packages.playwright)"' factory/versions.json >> "$GITHUB_OUTPUT"
+      - run: npm install --global bun@${{ steps.versions.outputs.bun }}
+      - run: bunx playwright@${{ steps.versions.outputs.playwright }} install --with-deps chromium
+      - run: bun install --frozen-lockfile
+        working-directory: site
+      - name: Generate the apps, take their pictures, build the demos
+        run: bun run showcase
+        working-directory: site
+      - run: bun run verify
+        working-directory: site
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/build
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
