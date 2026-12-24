@@ -43,6 +43,6 @@ Email and password sign-in with Supabase Auth, sessions in `httpOnly` cookies, a
 ## Pitfalls
 
 - The mail templates must link to the confirm route with `token_hash`. In the hosted project, copy them to the dashboard.
-- Pages with a session must not be cached. The client sets the headers through `setAll`; do not drop them.
+- Pages of signed-in users must not reach a shared cache. The hook marks them `private, no-store`; keep that.
 - Rate limits, leaked-password protection and an own mail server are settings of the hosted project. List them for the
   user before launch.

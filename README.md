@@ -74,7 +74,7 @@ The package follows [Agent Plugins 1.0](https://agent-plugins.org/specification)
 
 ## Security
 
-- The generator reads and writes only in the project directory you name. It starts no programs, uses no network and
+- The generator reads and writes only in the project directory you name, and refuses symbolic links that lead out of it. It starts no programs, uses no network and
   collects no data.
 - The skills tell Hermes to run commands in your project: `bun install`, tests, builds. They go through Hermes' normal
   approvals. `bun install` downloads packages from the npm registry.

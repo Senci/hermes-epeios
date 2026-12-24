@@ -19,7 +19,7 @@ Typed messages with Paraglide, localized URLs, and correct formats for numbers a
 
 1. Add a key to every file in `messages/`: `"cart_items": "{count} items"`.
 2. Use it: `import { m } from '#lib/paraglide/messages.js'`, then `{m.cart_items({ count })}`.
-3. Run `bun run check`. A missing parameter is a type error.
+3. Run `bun run check`. It compiles the messages first; a missing parameter is a type error.
 
 ## Procedure for a language
 

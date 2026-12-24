@@ -10,7 +10,8 @@
 
 	let { children }: LayoutProps = $props();
 
-	const path = $derived(deLocalizeHref(page.url.pathname));
+	// `resolve()` refuses addresses with a double slash, which visitors can still type.
+	const path = $derived(deLocalizeHref(page.url.pathname.replace(/\/{2,}/g, '/')));
 	const linkClass =
 		'rounded-md px-3 py-2 text-sm hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring aria-[current]:font-semibold';
 </script>

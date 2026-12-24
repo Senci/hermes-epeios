@@ -35,7 +35,9 @@ Commit the green result before you change it.
 ## Make it theirs
 
 1. Ask which decision each number supports. Drop figures nobody acts on.
-2. Replace the body of `metrics.ts`. Keep its return type, and validate external data with Zod.
+2. Real source, same kind of numbers: replace the body of `metrics.ts` and validate what it reads with Zod.
+   Another domain: change the types in `metrics.ts` first, then follow the type errors through the page, its components
+   and `format.ts`, and adapt `messages/`, `metrics.spec.ts` and `dashboard.e2e.ts`.
 3. Let the database aggregate. Send the browser the points it draws, not raw rows.
 4. Give every chart a title that says what it shows, a unit, and keep its data table for screen readers.
 5. Done when no sample data is left, empty and failed states look right, and `bun run verify` passes.
@@ -43,5 +45,6 @@ Commit the green result before you change it.
 ## Pitfalls
 
 - Above a few hundred rows, sort and page on the server through URL parameters.
+- The chart draws values over time. Compare categories in the table.
 - TanStack Table 9 differs from 8. Read `node_modules/@tanstack/svelte-table/skills/` before changing the table.
 - Do not use colour as the only difference between series.

@@ -93,3 +93,11 @@ test('JSON helpers merge arrays without duplicates and keep long arrays readable
 	assert.equal(formatJson({ a: ['x', 'y'] }), '{\n\t"a": ["x", "y"]\n}');
 	assert.match(formatJson({ a: Array(20).fill('long-value') }), /\[\n\t\t"long-value",\n/);
 });
+
+test('builds load no code from the network', () => {
+	for (const preset of ids('presets')) {
+		const { files } = compose({ name: 'x', preset });
+		if (!files.has('project.inlang/settings.json')) continue;
+		for (const path of JSON.parse(text({ files }, 'project.inlang/settings.json')).modules) assert.match(path, /^\.\/node_modules\//);
+	}
+});

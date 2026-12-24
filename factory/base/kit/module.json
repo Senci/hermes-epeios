@@ -20,14 +20,16 @@
 		"prettier-plugin-tailwindcss",
 		"tailwindcss",
 		"tw-animate-css",
-		"vitest-browser-svelte"
+		"vitest-browser-svelte",
+		"@inlang/plugin-message-format",
+		"@inlang/plugin-m-function-matcher"
 	],
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --emit-ts-declarations && svelte-kit sync",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"check": "bun run prepare && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
 		"test": "bun run test:unit && bun run test:e2e",
 		"test:unit": "vitest run",
 		"test:e2e": "playwright test",
@@ -82,8 +84,8 @@
 		"project.inlang/settings.json": {
 			"$schema": "https://inlang.com/schema/project-settings",
 			"modules": [
-				"https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js",
-				"https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js"
+				"./node_modules/@inlang/plugin-message-format/dist/index.js",
+				"./node_modules/@inlang/plugin-m-function-matcher/dist/index.js"
 			],
 			"plugin.inlang.messageFormat": {
 				"pathPattern": "./messages/{locale}.json"
@@ -155,6 +157,7 @@
 					"\t\t\tlang={locale}",
 					"\t\t\taria-current={locale === getLocale() ? 'true' : undefined}",
 					"\t\t\tdata-sveltekit-reload",
+					"\t\t\tonclick={(event) => (event.currentTarget.search = location.search)}",
 					"\t\t\tclass={[linkClass, 'uppercase']}",
 					"\t\t>",
 					"\t\t\t{locale}",

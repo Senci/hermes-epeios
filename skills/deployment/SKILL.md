@@ -46,6 +46,7 @@ Done when the public address serves the new version, step 3 is on record, and yo
 ## Pitfalls
 
 - "Cross-site POST form submissions are forbidden" means that `ORIGIN` is missing or wrong.
+  With the `seo` capability, `SITE_URL` at build time takes precedence over `ORIGIN`.
 - Never bake secrets into an image or a build argument.
 - Do not put pages of signed-in users behind a shared cache.
 - A static host ignores `hooks.server.ts`; set the security headers in its own configuration.

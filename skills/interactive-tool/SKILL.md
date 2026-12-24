@@ -34,7 +34,8 @@ Commit the green result before you change it.
 ## Make it theirs
 
 1. Write the logic as pure functions in `src/lib/<tool>.ts`, tests first. Use known reference values and edge cases.
-2. Parse input with Zod. Explain an invalid value next to its field, and keep what the user typed.
+2. Replace the whole sample: `contrast*.ts`, `color-field.svelte`, `tests/e2e/contrast.e2e.ts` and the `tool_*` texts.
+   Validate input in one function. Explain an invalid value next to its field, and keep what the user typed.
 3. Keep the state in URL parameters so a result can be shared.
 4. Announce results with `<output>`. Update while typing unless the calculation is slow.
 5. Done when results match an independent reference and `bun run verify` passes.
@@ -43,4 +44,5 @@ Commit the green result before you change it.
 
 - Pages are prerendered: read `page.url.searchParams` only in the browser.
 - Do not put private input into the URL. It ends up in history and logs.
+- Read numbers as people type them in the page's language (`3,5` in German). Write them to the URL with a point.
 - Beware of rounding: calculate with full precision and round only for display.

@@ -28,10 +28,11 @@ function reportPlan(verb, result, values) {
 	const files = result.created ?? result.written;
 	print(`${values['dry-run'] ? 'Would write' : verb} ${files.length} files. Capabilities: ${result.capabilities.join(', ') || 'none'}.`);
 	if (result.written) for (const file of files) print(`  ${file}`);
-	for (const { path, reason, lines } of result.manual ?? []) print(`\nMERGE BY HAND ${path} (${reason})\n${lines}`);
+	for (const { path, reason, lines } of result.manual ?? []) print(`\nMERGE BY HAND ${path}\n${reason}${lines ? `\n${lines}` : ''}`);
+	for (const step of result.setup ?? []) print(`\nSET UP BY HAND ${step}`);
 	if (result.untranslated?.length) print(`Needs translation (English copy for now): messages/{${result.untranslated.join(',')}}.json`);
 	if (result.adaptTests?.length) print(`Skipped until you adapt them (they expect English first and German second, see playwright.config.ts): ${result.adaptTests.join(', ')}`);
-	if (!values['dry-run']) print('\nNext: bun install && bun run format && bun run verify');
+	if (!values['dry-run']) print(result.owned === false ? `\nNext: ${result.packageManager} install, then your own checks` : '\nNext: bun install && bun run verify');
 }
 
 const commands = {
@@ -52,7 +53,7 @@ const commands = {
 		if (!dir || !values.preset) throw new FactoryError('create needs a directory and --preset. See "list".');
 		const target = resolve(dir);
 		const options = {
-			name: values.name ?? basename(target).toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
+			name: values.name ?? basename(target).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
 			preset: values.preset,
 			capabilities: list(values.with),
 			without: list(values.without),

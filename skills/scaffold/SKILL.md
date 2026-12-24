@@ -48,8 +48,9 @@ If your harness does not replace `${HERMES_SKILL_DIR}`, use the directory this f
    user, so the CLI left them alone.
 3. `bun install && bun run verify`.
 
-In a project Epeios did not create, `add` brings only the capability's own files and dependencies and lists the rest.
-It refuses SvelteKit 2: use `modernization` first.
+In a project Epeios did not create, `add` brings the capability's files, the components and packages they import, and
+prints what you have to do under `MERGE BY HAND` and `SET UP BY HAND`. It refuses SvelteKit 2: use `modernization` first.
+Asking for the same capability again shows the merges that are still open.
 
 ## Pitfalls
 

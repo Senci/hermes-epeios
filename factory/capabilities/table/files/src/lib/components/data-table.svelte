@@ -56,8 +56,8 @@
 			{#each table.getHeaderGroups() as group (group.id)}
 				<Table.Row>
 					{#each group.headers as header (header.id)}
-						{@const sorted = header.column.getIsSorted()}
-						{@const end = header.column.columnDef.meta?.align === 'end'}
+						{const sorted = $derived(header.column.getIsSorted())}
+						{const end = $derived(header.column.columnDef.meta?.align === 'end')}
 						<Table.Head
 							scope="col"
 							class={end ? 'text-end' : undefined}

@@ -1,16 +1,26 @@
 // Reads an existing project. Reports facts only; every decision stays with the caller.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { STATE_FILE } from './compose.mjs';
+import { FactoryError, STATE_FILE } from './compose.mjs';
 
 const LOCKFILES = { 'bun.lock': 'bun', 'bun.lockb': 'bun', 'pnpm-lock.yaml': 'pnpm', 'yarn.lock': 'yarn', 'package-lock.json': 'npm' };
-const SKIP = new Set(['node_modules', '.git', '.svelte-kit', 'build', 'dist', 'target', 'test-results', 'paraglide', '.vercel', '.netlify']);
+const SKIP = new Set(['node_modules', '.git', '.svelte-kit', 'test-results', 'paraglide', '.vercel', '.netlify']);
+// Output folders, unless they are part of the sources: `src/routes/build` is a page.
+const OUTPUT = new Set(['build', 'dist', 'target']);
 
 export const major = (range) => Number(/(\d+)/.exec(range ?? '')?.[1] ?? NaN);
 
 export function readState(dir) {
 	const path = join(dir, STATE_FILE);
-	return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+	if (!existsSync(path)) return null;
+	try {
+		const state = JSON.parse(readFileSync(path, 'utf8'));
+		const lists = [state.capabilities, state.without, state.locales];
+		if (typeof state.name === 'string' && typeof state.preset === 'string' && lists.every(Array.isArray)) return state;
+	} catch {
+		// Reported below, like a file with missing fields.
+	}
+	throw new FactoryError(`${path} is damaged. Restore it from version control.`);
 }
 
 export function inspect(dir) {
@@ -44,8 +54,9 @@ export function inspect(dir) {
 }
 
 export function* sourceFiles(dir, prefix = '') {
-	for (const entry of readdirSync(join(dir, prefix), { withFileTypes: true })) {
-		if (SKIP.has(entry.name)) continue;
+	const entries = readdirSync(join(dir, prefix), { withFileTypes: true });
+	for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+		if (SKIP.has(entry.name) || (OUTPUT.has(entry.name) && !/(^|\/)src(\/|$)/.test(prefix))) continue;
 		const path = prefix ? `${prefix}/${entry.name}` : entry.name;
 		if (entry.isDirectory()) yield* sourceFiles(dir, path);
 		else if (entry.isFile() && /\.(svelte|[cm]?[jt]s|html|css|sql|json|toml|md|svx)$|(^|\/)(\.env[^/]*|\.gitignore|Dockerfile)$/.test(path)) yield path;

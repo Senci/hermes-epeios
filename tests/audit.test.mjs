@@ -68,3 +68,48 @@ test('finds risky code, and ignores it in tests', () => {
 	assert.equal(count('outline-none'), 1);
 	assert.equal(count('no-lockfile'), 0);
 });
+
+test('follows row level security through all migrations', () => {
+	const findings = project({
+		'package.json': {},
+		'apps/web/supabase/migrations/1.sql':
+			'create table implicit (id int);\n-- alter table implicit enable row level security;\ncreate table on_then_off (id int);\nalter table if exists on_then_off enable row level security;\ncreate table gone (id int);\n-- create table commented (id int);\ncreate table fine (id int);\nalter table fine enable row level security;\n',
+		'apps/web/supabase/migrations/2.sql': 'alter table public.on_then_off disable row level security;\ndrop table if exists gone;\n'
+	});
+	const open = findings.filter(({ id }) => id === 'rls-missing').map(({ message }) => message.split(' ')[0]);
+	assert.deepEqual(open.sort(), ['public.implicit', 'public.on_then_off']);
+});
+
+test('security definer needs a search_path, wherever it is written', () => {
+	const body = 'as $$ select 1 $$';
+	const findings = project({
+		'package.json': {},
+		'supabase/migrations/1.sql': `create function a() returns int language sql set search_path = '' security definer ${body};\ncreate function b() returns int language sql security definer ${body};\ncreate function c() returns int ${body} language sql security definer set search_path = '';\n`
+	});
+	assert.deepEqual(findings.filter(({ id }) => id === 'security-definer').map(({ line }) => line), [2]);
+});
+
+test('tells risky code from code that only looks like it', () => {
+	const findings = project({
+		'package.json': {},
+		'src/env.ts': 'export const v = defineEnvVars({\n\tSTRIPE_SECRET_KEY: { public: true }\n});\n',
+		'src/lib/client.ts': 'await supabase.auth.getSession();\n',
+		'src/routes/build/+page.server.ts': "const next = url.searchParams.get('next');\nredirect(303, next);\n",
+		'src/routes/safe/+page.server.ts': "// supabase.auth.getSession()\nconst next = safeNext(url.searchParams.get('next'));\nredirect(303, next);\n",
+		'src/app.html': '<meta content="maximum-scale=10" />\n<meta content="user-scalable=0" />\n',
+		'src/A.svelte': "<script>\n\timport '$lib/x.css';\n</script>\n<main tabindex=\"-1\" class=\"outline-none\"></main>\n<input class=\"focus:outline-none focus:ring-2\" />\n"
+	});
+	const at = (id) => findings.filter((finding) => finding.id === id).map(({ file, line }) => `${file}:${line}`);
+	assert.deepEqual(at('secret-in-public-env'), ['src/env.ts:2']);
+	assert.deepEqual(at('get-session-on-server'), []);
+	assert.deepEqual(at('unvalidated-redirect'), ['src/routes/build/+page.server.ts:1']);
+	assert.deepEqual(at('zoom-blocked'), ['src/app.html:2']);
+	assert.deepEqual(at('kit2-lib-alias'), ['src/A.svelte:2']);
+	assert.deepEqual(at('outline-none'), []);
+});
+
+test('stays fast on large files', () => {
+	const start = performance.now();
+	project({ 'package.json': {}, 'src/Blank.svelte': '\n'.repeat(80_000), 'src/Many.svelte': '{@html x}\n'.repeat(20_000), 'src/long.ts': `const a = '${'x '.repeat(200_000)}';` });
+	assert.ok(performance.now() - start < 3000);
+});

@@ -10,6 +10,10 @@ much of this; verify each line.
 | `$app/environment` | `$app/env` |
 | `$env/static/*`, `$env/dynamic/*` | declare in `src/env.ts`, import from `$app/env/private` or `$app/env/public` |
 | `$app/stores`, `$page` | `$app/state`, `page` |
+| `$navigating` | `navigating.to`; the object `navigating` itself is always truthy |
+| `json(data)` | `Response.json(data)` |
+| `alias` in the configuration | `imports` in `package.json` |
+| `data-sveltekit-noscroll`, `data-sveltekit-keepfocus` | `data-sveltekit-reset="false"` |
 | `$service-worker` | `$app/env` (`version`), `$app/manifest`, `$app/paths` |
 | `base`, `assets`, `resolveRoute` | `resolve()`, `asset('x.png')` without leading slash |
 | `pushState`, `replaceState` | `goto(url, { shallow: true, state })`, `replace: true` |

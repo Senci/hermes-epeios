@@ -21,7 +21,8 @@ Builds one change in an existing SvelteKit project, in the project's own style.
 1. Learn the project: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" inspect <dir>`, then read the closest existing feature. Follow its patterns over the ones here.
 2. State the acceptance criteria in one to five lines. Include the empty, loading and error state.
 3. Choose the mechanism from the table. Write the test first where the logic is not trivial.
-4. Implement. Check each Svelte file with the `svelte-autofixer` tool of the Svelte MCP server until it reports nothing.
+4. Implement. Check each Svelte file with the `svelte-autofixer` tool of the Svelte MCP server until `issues` is empty.
+   Its suggestions are hints: judge them.
 5. Run `bun run verify`. Done when it passes and each criterion was seen working.
 
 ## Mechanisms
@@ -55,4 +56,5 @@ you need. Some packages ship matching guidance in `node_modules/<package>/skills
 - Authorization belongs in every `load`, action and endpoint, or in the database. A layout alone protects nothing.
 - Validate on the server with Zod even when the form validates too. Return `fail(400, ...)` with the values typed.
 - Add new public pages to `tests/e2e/pages.e2e.ts`, and new text to every file in `messages/`.
+- `use:enhance` is right for the pinned versions. From SvelteKit 3.7 on, `{@attach enhance()}` replaces it.
 - Do not add a package before checking what Svelte, SvelteKit, Bits UI and the browser already do.

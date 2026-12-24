@@ -18,17 +18,26 @@ Moves an existing app to Svelte 5, SvelteKit 3, Vite 8 and Tailwind CSS 4 in sma
 ## Procedure
 
 1. Make a branch. Get the current state green, or write down what already fails. Without tests, first add browser tests
-   for the main journeys (skill `testing`).
+   for the main journeys (skill `testing`). Take screenshots of the main pages now.
 2. One step per commit, in this order, with all checks after each:
-   1. Newest SvelteKit 2 and its deprecation warnings
-   2. Svelte 5, still with legacy syntax: `bunx sv migrate svelte-5`
-   3. Vite 8, TypeScript 6 and Node.js 22.17 or newer
-   4. SvelteKit 3: `bunx sv migrate sveltekit-3`, then `references/sveltekit-3.md`
-   5. Tailwind CSS 4: `bunx @tailwindcss/upgrade`
+   1. Svelte 5 and the newest SvelteKit 2, together. Late 2.x versions with Svelte 4 build, but fail at runtime where
+      `$app/stores` is used. Svelte 4 syntax keeps working in Svelte 5.
+   2. Vite 8 with `@sveltejs/vite-plugin-svelte` 7, TypeScript 6, Node.js 22.17 or newer
+   3. Runes, at least in every component that uses `$app/stores`: the next step cannot convert the others
+   4. SvelteKit 3, then check against `references/sveltekit-3.md`
+   5. Tailwind CSS 4: `bunx @tailwindcss/upgrade`. Search for leftovers such as `bg-opacity-*`.
    6. Other libraries, one at a time, each with its own migration guide
-3. Convert components to runes when you touch them, or folder by folder. Both styles work side by side.
-4. Compare screenshots before and after. Done when all checks pass, the audit topic is empty or every remaining entry has
+3. Compare with the screenshots from step 1. Done when all checks pass, the audit topic is empty or every remaining entry has
    a reason, and the user knows what changed in behaviour.
+
+## Migration commands
+
+- `bunx sv migrate svelte-5` converts components to runes. It asks questions even with `--confirm`, so run it in a
+  pseudo-terminal, select only `src`, and read its result.
+- `bunx sv migrate sveltekit-3 --tasks all --confirm --install <npm|bun>`, then work through `MIGRATION_TASKS.md` and
+  delete it.
+- With npm, move `svelte`, `vite`, the Svelte plugin and `svelte-check` in one command. If it reports `ERESOLVE`, use
+  `--force` once. Afterwards `npm ls --all` must show nothing invalid.
 
 ## Rules
 
@@ -40,6 +49,7 @@ Moves an existing app to Svelte 5, SvelteKit 3, Vite 8 and Tailwind CSS 4 in sma
 ## Pitfalls
 
 - `export let` becomes `$props()`, and bound props need `$bindable()`. Events become callback props.
+- `selected = selected` after changing a `Set` or `Map` no longer updates the page. Use `SvelteSet` or `SvelteMap`.
 - A Svelte 4 store still works. Replace it when it gets in the way.
 - TypeScript 7 is supported by SvelteKit but not by typescript-eslint yet. Stay on 6.0 while you lint with it.
 - A lockfile change alone can alter behaviour. Commit it separately.

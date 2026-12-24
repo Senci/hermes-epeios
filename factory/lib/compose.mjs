@@ -153,11 +153,11 @@ function variants(module, selected) {
 
 export function compose(options) {
 	const { name, preset, locales = ['en', 'de'] } = options;
-	if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(name)) {
+	if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(name)) {
 		throw new FactoryError(`"${name}" is not a valid project name (lowercase letters, digits, hyphens).`);
 	}
 	for (const locale of locales) {
-		if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(locale)) throw new FactoryError(`"${locale}" is not a locale tag.`);
+		if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale)) throw new FactoryError(`"${locale}" is not a locale tag.`);
 	}
 	const { modules, capabilities, adapter } = resolveSelection(options);
 	const selected = new Set(modules.map((module) => module.id));
@@ -207,8 +207,10 @@ export function compose(options) {
 
 	const vars = {
 		name,
-		title: name.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' '),
-		crate: name.replaceAll('-', '_'),
+		title: name.split('-').filter(Boolean).map((word) => word[0].toUpperCase() + word.slice(1)).join(' '),
+		// Rust names must not start with a digit.
+		cargo: name.replace(/^(?=\d)/, 'app-'),
+		crate: name.replace(/^(?=\d)/, 'app-').replaceAll('-', '_'),
 		adapter: adapter ?? '',
 		baseLocale: locales[0],
 		locales: locales.map((locale) => `'${locale}'`).join(', '),

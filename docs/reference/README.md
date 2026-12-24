@@ -61,7 +61,7 @@ Exit codes: 0 success, 1 `audit` found errors, 2 the request was refused.
 
 | Rule | Topic | Severity | Meaning |
 |---|---|---|---|
-| `secret-in-public-env` | security | error | A secret-looking variable has a PUBLIC_ name, so it reaches the browser. |
+| `secret-in-public-env` | security | error | A secret-looking variable is public, so it reaches the browser. |
 | `raw-html` | security | warn | Rendered as raw HTML. Confirm the value can never contain user or model input. |
 | `get-session-on-server` | security | error | getSession() does not verify the token. Use getClaims() to decide who the user is. |
 | `service-role-key` | security | warn | This key bypasses row level security. Keep it in $lib/server and check authorization by hand. |
