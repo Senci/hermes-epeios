@@ -4,6 +4,12 @@ import { building, dev } from '$app/env';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '$app/env/private';
 import type { Database } from '#lib/database.types.js';
 
+// The client loads the session in the background, where nobody can catch an error. Node.js would end
+// the server, so a visitor could stop it with a damaged session cookie.
+if (!building && !dev) {
+	process.on('unhandledRejection', (reason) => console.error('Background task failed:', reason));
+}
+
 /** Creates one client per request, because a client holds the session of its user. */
 export const handleSupabase: Handle = ({ event, resolve }) => {
 	// Prerendering has neither a visitor nor a backend.

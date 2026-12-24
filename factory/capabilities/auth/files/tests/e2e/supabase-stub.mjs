@@ -65,7 +65,7 @@ function answer(route, body, user, query) {
 			if (body.refresh_token === 'revoked') {
 				return [400, { code: 'refresh_token_not_found', message: 'Invalid Refresh Token' }];
 			}
-			if (body.refresh_token) return [200, session(body.refresh_token, 'password')];
+			if (body.refresh_token) return [200, session(String(body.refresh_token), 'password')];
 			return password === PASSWORD
 				? [200, session(email, 'password')]
 				: refuse('invalid_credentials');

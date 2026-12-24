@@ -92,7 +92,7 @@ test('signs in while an older session has expired', async ({ page, baseURL }) =>
 
 test('survives sessions that are revoked or incomplete', async ({ page, baseURL }) => {
 	await login(page);
-	for (const refresh_token of ['revoked', '']) {
+	for (const refresh_token of ['revoked', '', null]) {
 		await editSession(page, (session) => Object.assign(session, { expires_at: 1, refresh_token }));
 		const cookies = await page.context().cookies();
 		const headers = {
@@ -102,7 +102,7 @@ test('survives sessions that are revoked or incomplete', async ({ page, baseURL 
 		};
 		const response = await fetch(`${baseURL}/account`, { headers, redirect: 'manual' });
 		expect(response.status).toBe(303);
-		// The client drops such a session after the response, where an error would end the server.
+		// The client works on after the response, where an error could end the server.
 		for (let count = 0; count < 5; count += 1) {
 			await page.waitForTimeout(50);
 			expect((await fetch(`${baseURL}/healthz`)).status).toBe(200);

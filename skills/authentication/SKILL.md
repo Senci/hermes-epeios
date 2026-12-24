@@ -51,5 +51,7 @@ Email and password sign-in with Supabase Auth, sessions in `httpOnly` cookies, a
   dashboard, or change `site_url` in `supabase/config.toml` and run `supabase config push`, which sends every
   setting the file declares.
 - Pages of signed-in users must not reach a shared cache. The hook marks them `private, no-store`; keep that.
+- The Supabase client works in the background, where an error ends a Node.js server: one damaged session cookie is
+  enough. `src/lib/server/supabase.ts` handles that; add the same `unhandledRejection` handler to foreign projects.
 - Rate limits, leaked-password protection and an own mail server are settings of the hosted project. List them for the
   user before launch.

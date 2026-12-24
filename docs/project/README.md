@@ -31,7 +31,8 @@ A milestone is done when its checks passed on the committed version, not when th
 - Audit: about 60 defects fixed. The plugin's own tests grew from 62 to 90.
 - Security audit of the plugin: nothing critical. Fixed: a hostile project could forge output of the generator, small
   files could stall `audit`, some skills ran unpinned tools.
-- Review of the generated apps: a session renewed twice in one request could end the server. Fixed. The planned audit
+- Review of the generated apps: a visitor could end the server with one damaged session cookie, because the
+  Supabase client fails in the background. Fixed, and tested with 16 kinds of damaged cookies. The planned audit
   from an attacker's view was not completed: the model provider refused it.
 - Site: tried a generated website under a base path, as GitHub Pages needs it. The build fails, because the language
   links lose the base path. To be fixed in the templates (step 1 of the site plan).
