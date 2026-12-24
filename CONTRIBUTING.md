@@ -1,0 +1,66 @@
+# Contributing
+
+You need Node.js 22.17 or newer, Bun, and a Chromium or Chrome (`CHROMIUM_PATH` points at an installed one).
+
+```sh
+node --test tests/*.test.mjs                 # composer, CLI, audit rules, skills
+node scripts/verify-apps.mjs dashboard       # generate one preset and run its full `verify`
+node scripts/verify-apps.mjs                 # all presets (slow)
+```
+
+## Modules
+
+A generated project is composed from modules. `factory/base`, `factory/adapters`, `factory/capabilities` and
+`factory/presets` all hold the same thing: a directory named after the module, with `module.json` and an optional
+`files/` tree that is copied into the project.
+
+Order is base, adapter, capabilities (requirements first), preset. A later module replaces a file of an earlier one.
+
+| Key in `module.json` | Meaning |
+| --- | --- |
+| `summary` | one line for `epeios list` |
+| `dependencies`, `devDependencies`, | package **names**; versions come from `factory/versions.json` |
+| `scripts` | added to `package.json` |
+| `merge` | JSON patches by file: objects merge, arrays are united (`messages/en.json`, `tsconfig.json`, ...) |
+| `slots` | text for `@@slot@@` lines in any template; a string or an array of lines |
+| `when`, `unless` | the same keys again, applied if another module is or is not selected |
+| `requires`, `conflicts`, `conflictReason` | capability rules |
+| `experimental` | marks an opt-in capability that depends on unstable upstream features |
+| `capabilities`, `required`, `adapter`, `base` | presets only; `required` ones cannot be removed with `--without` |
+
+Template files may use `{{name}}`, `{{title}}`, `{{crate}}`, `{{baseLocale}}` and the other variables in
+`compose.mjs`. Dotfiles are stored as `_dot_name`. A slot without a place in any file is an error.
+
+### Slots
+
+| Slot | File |
+| --- | --- |
+| `vite.imports`, `vite.plugins`, `kit.adapter`, `kit.options`, `kit.compiler`, `csp` | `vite.config.ts` |
+| `env.imports`, `env.variables` | `src/env.ts` |
+| `types.imports`, `types.app` | `src/app.d.ts` |
+| `hooks.imports`, `hooks.handlers`, `hooks.sequence` | `src/hooks.server.ts` |
+| `nav.imports`, `nav.items` | `src/lib/navigation.ts` |
+| `layout.imports`, `layout.actions`, `layout.footer` | `src/routes/+layout.svelte` |
+| `app.head`, `css.imports` | `src/app.html`, `src/app.css` |
+| `e2e.pages`, `e2e.servers`, `e2e.server-options` | `tests/e2e/pages.e2e.ts`, `playwright.config.ts` |
+| `gitignore`, `prettierignore`, `eslint.config`, `prettier.plugins`, `prettier.options` | tooling |
+| `readme.setup`, `readme.commands`, `readme.sections`, `ci.steps` | `README.md`, CI workflow |
+
+### Rules
+
+- Untouched output must pass Prettier, ESLint, `svelte-check` without warnings, all tests and the build. `add` compares
+  files byte for byte, so formatting drift would look like a user edit.
+- Text people read goes through Paraglide messages, in English and German.
+- Every page is listed in `e2e.pages`, which checks accessibility, console errors and a 320 pixel viewport.
+- Prefer the platform, then SvelteKit, then a package. Adding a package needs a reason in the pull request.
+- Unstable upstream features stay in capabilities marked `experimental`.
+
+## Versions
+
+`node scripts/update-versions.mjs` moves the pins to the newest stable releases that are at least seven days old.
+`ceilings` in `factory/versions.json` records why a package is held back. Run all presets afterwards.
+
+## Releases
+
+Bump `version` in `plugin.json`, add a `CHANGELOG.md` entry, commit as `...; release x.y.z`, tag `vx.y.z`. The plugin
+catalog pins a commit, so a listed release also needs a pull request that moves the pin.

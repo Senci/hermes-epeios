@@ -1,0 +1,9 @@
+bun.lock
+/build
+/dist
+/.svelte-kit
+/src/lib/paraglide
+/project.inlang/cache
+/test-results
+/playwright-report
+@@prettierignore@@

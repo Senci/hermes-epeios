@@ -1,0 +1,36 @@
+{
+	"summary": "Tooling shared by every preset",
+	"devDependencies": [
+		"@eslint/js",
+		"@types/node",
+		"eslint",
+		"eslint-config-prettier",
+		"eslint-plugin-svelte",
+		"globals",
+		"prettier",
+		"prettier-plugin-svelte",
+		"svelte",
+		"svelte-check",
+		"typescript",
+		"typescript-eslint",
+		"vite",
+		"vitest",
+		"@sveltejs/vite-plugin-svelte"
+	],
+	"merge": {
+		"package.json": {
+			"name": "{{name}}",
+			"version": "0.1.0",
+			"private": true,
+			"type": "module",
+			"packageManager": "bun@{{bun}}",
+			"engines": {
+				"node": ">=22.17"
+			},
+			"scripts": {
+				"format": "prettier --write .",
+				"lint": "prettier --check . && eslint ."
+			}
+		}
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"summary": "The bare application shell",
+	"adapter": "node",
+	"capabilities": [],
+	"merge": {
+		"messages/en.json": {
+			"home_title": "It works",
+			"home_text": "Edit src/routes/+page.svelte to begin."
+		},
+		"messages/de.json": {
+			"home_title": "Es läuft",
+			"home_text": "Bearbeite src/routes/+page.svelte, um loszulegen."
+		}
+	},
+	"slots": {
+		"e2e.pages": [
+			"'/',",
+			"'/de'"
+		]
+	}
+}

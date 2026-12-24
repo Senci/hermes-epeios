@@ -1,0 +1,4 @@
+[install]
+# Exact versions, and no release younger than three days (in seconds).
+exact = true
+minimumReleaseAge = 259200

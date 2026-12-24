@@ -1,0 +1,22 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "epeios",
+	"version": "0.1.0",
+	"description": "Builds, extends and audits Svelte 5 and SvelteKit 3 applications from one tested base with composable presets.",
+	"author": {
+		"name": "Senad Ličina",
+		"url": "https://github.com/Senci"
+	},
+	"homepage": "https://github.com/Senci/hermes-epeios",
+	"repository": "https://github.com/Senci/hermes-epeios",
+	"license": "MIT",
+	"keywords": [
+		"svelte",
+		"sveltekit",
+		"scaffold",
+		"supabase",
+		"tailwindcss",
+		"tauri",
+		"pwa"
+	]
+}

@@ -1,0 +1,145 @@
+{
+	"summary": "SvelteKit 3 application shell",
+	"dependencies": [
+		"@sveltejs/kit",
+		"bits-ui",
+		"@lucide/svelte",
+		"clsx",
+		"tailwind-merge",
+		"tailwind-variants",
+		"zod"
+	],
+	"devDependencies": [
+		"@axe-core/playwright",
+		"@inlang/paraglide-js",
+		"@internationalized/date",
+		"@playwright/test",
+		"@tailwindcss/vite",
+		"@vitest/browser-playwright",
+		"playwright",
+		"prettier-plugin-tailwindcss",
+		"tailwindcss",
+		"tw-animate-css",
+		"vitest-browser-svelte"
+	],
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --emit-ts-declarations && svelte-kit sync",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "bun run test:unit && bun run test:e2e",
+		"test:unit": "vitest run",
+		"test:e2e": "playwright test",
+		"verify": "bun run check && bun run lint && bun run test:unit && bun run build && bun run test:e2e"
+	},
+	"merge": {
+		"package.json": {
+			"imports": {
+				"#lib/*": "./src/lib/*"
+			}
+		},
+		"components.json": {
+			"$schema": "https://shadcn-svelte.com/schema.json",
+			"tailwind": {
+				"css": "src/app.css",
+				"baseColor": "neutral"
+			},
+			"aliases": {
+				"components": "#lib/components",
+				"utils": "#lib/utils",
+				"ui": "#lib/components/ui",
+				"hooks": "#lib/hooks",
+				"lib": "#lib"
+			},
+			"typescript": true,
+			"registry": "https://shadcn-svelte.com/registry",
+			"style": "nova",
+			"iconLibrary": "lucide",
+			"menuColor": "default",
+			"menuAccent": "subtle"
+		},
+		"tsconfig.json": {
+			"extends": "$app/tsconfig",
+			"compilerOptions": {
+				"strict": true,
+				"noUncheckedIndexedAccess": true,
+				"types": [
+					"$app/types",
+					"node"
+				]
+			},
+			"include": [
+				"src",
+				"tests",
+				"*.config.ts",
+				"*.config.js"
+			],
+			"exclude": [
+				"src/service-worker"
+			]
+		},
+		"project.inlang/settings.json": {
+			"$schema": "https://inlang.com/schema/project-settings",
+			"modules": [
+				"https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js",
+				"https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js"
+			],
+			"plugin.inlang.messageFormat": {
+				"pathPattern": "./messages/{locale}.json"
+			},
+			"baseLocale": "",
+			"locales": []
+		},
+		"messages/en.json": {
+			"$schema": "https://inlang.com/schema/inlang-message-format",
+			"app_name": "{{title}}",
+			"skip_to_content": "Skip to content",
+			"nav_main": "Main",
+			"nav_home": "Home",
+			"language": "Language",
+			"error_title": "Something went wrong",
+			"error_not_found": "This page does not exist.",
+			"error_generic": "The page could not be shown. Please try again.",
+			"error_home": "Back to the start page"
+		},
+		"messages/de.json": {
+			"$schema": "https://inlang.com/schema/inlang-message-format",
+			"app_name": "{{title}}",
+			"skip_to_content": "Zum Inhalt springen",
+			"nav_main": "Hauptnavigation",
+			"nav_home": "Start",
+			"language": "Sprache",
+			"error_title": "Etwas ist schiefgelaufen",
+			"error_not_found": "Diese Seite gibt es nicht.",
+			"error_generic": "Die Seite konnte nicht angezeigt werden. Bitte versuche es erneut.",
+			"error_home": "Zur Startseite"
+		}
+	},
+	"slots": {
+		"prettier.plugins": "'prettier-plugin-tailwindcss' // must be last",
+		"prettier.options": [
+			"tailwindStylesheet: './src/app.css',",
+			"tailwindFunctions: ['cn', 'tv'],"
+		],
+		"readme.commands": [
+			"- `bun run test:unit`: unit and component tests",
+			"- `bun run test:e2e`: browser and accessibility tests against the production build"
+		],
+		"readme.sections": [
+			"",
+			"The first test run needs a browser: `bunx playwright install chromium`, or point `CHROMIUM_PATH` at an",
+			"installed Chrome or Chromium."
+		],
+		"eslint.config": [
+			"{",
+			"\t// Vendored by shadcn-svelte: links receive resolved URLs, and bindable values are untyped.",
+			"\tfiles: ['src/lib/components/ui/**/*.svelte'],",
+			"\trules: {",
+			"\t\t'svelte/no-navigation-without-resolve': 'off',",
+			"\t\t'@typescript-eslint/no-unsafe-assignment': 'off'",
+			"\t}",
+			"},"
+		]
+	}
+}
