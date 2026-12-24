@@ -13,8 +13,8 @@ Last updated: 2026-12-24
 | 2 | Independent review and a trial by an agent that knew only the skills | done, findings fixed |
 | 3 | Audit of generator, templates, skills and documentation | done, findings fixed |
 | 4 | Security audit of the plugin; defensive review of the generated apps | done, findings fixed |
-| 5 | Public repository, first run of the GitHub checks, tag `v0.1.0` | next |
-| 6 | [Website with documentation and component explorer](site-plan.md) | planned, starts after 5 |
+| 5 | Public repository, first run of the GitHub checks, tag `v0.1.0` | done |
+| 6 | [Website with documentation and component explorer](site-plan.md) | next |
 | 7 | Entry in the Hermes plugin catalog | not decided; a [draft](../catalog-entry.yaml) exists |
 
 A milestone is done when its checks passed on the committed version, not when the code is written.
@@ -34,14 +34,16 @@ A milestone is done when its checks passed on the committed version, not when th
 - Review of the generated apps: a visitor could end the server with one damaged session cookie, because the
   Supabase client fails in the background. Fixed, and tested with 16 kinds of damaged cookies. The planned audit
   from an attacker's view was not completed: the model provider refused it.
+- Published. The first run of the GitHub checks passed: the plugin's tests on Linux, Windows and macOS, all 19 projects,
+  the access rules on a real Supabase database, the Rust checks, and Hermes 1.0.8.
 - Site: tried a generated website under a base path, as GitHub Pages needs it. The build fails, because the language
   links lose the base path. To be fixed in the templates (step 1 of the site plan).
 
 ## Not tested yet
 
 - The generated apps in a full penetration test (see the log).
-- Windows and macOS, and the GitHub workflow. They run with the first push.
-- A real Supabase stack, hosted Supabase, real mail and OAuth. The policies were tested on a plain PostgreSQL.
+- Generated projects on Windows and macOS. The generator itself is tested there.
+- Sign-in against a real Supabase, hosted Supabase, real mail and OAuth. Only the access rules ran on a real one.
 - The container image, a real AI provider, and Tauri builds for macOS and Windows.
 - Browsers other than Chromium, screen readers, and installing the PWA on a device.
 - The German texts, by a native speaker.
