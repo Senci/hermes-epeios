@@ -1,0 +1,47 @@
+# Project status
+
+What is done, what is next, and what nobody has tested yet. Reasons for technical choices are in
+[Design decisions](../explanation/decisions.md), released changes in the [changelog](../../CHANGELOG.md).
+
+Last updated: 2026-12-24
+
+## Milestones
+
+| | Milestone | State |
+|---|---|---|
+| 1 | Generator, 10 presets, 12 capabilities, 21 skills | done |
+| 2 | Independent review and a trial by an agent that knew only the skills | done, findings fixed |
+| 3 | Audit of generator, templates, skills and documentation | done, findings fixed |
+| 4 | Security audit of the generated apps and of the plugin itself | in progress |
+| 5 | Public repository, first run of the GitHub checks, tag `v0.1.0` | next |
+| 6 | [Website with documentation and component explorer](site-plan.md) | planned, starts after 5 |
+| 7 | Entry in the Hermes plugin catalog | not decided; a [draft](../catalog-entry.yaml) exists |
+
+A milestone is done when its checks passed on the committed version, not when the code is written.
+
+## Log
+
+### 2026-12-24
+
+- Built the composer, the presets and capabilities, the skills, the audit command and the tests.
+- Review: no way around the sign-in. Two serious defects, both fixed: builds fetched code from a CDN, and `add` left
+  foreign projects unable to compile.
+- Trial: a calculator, an upgrade from SvelteKit 2 and a dashboard for another subject were finished with the skills
+  alone. The upgrade order in `modernization` was wrong and is corrected.
+- Audit: about 60 defects fixed. The plugin's own tests grew from 62 to 90.
+- Site: tried a generated website under a base path, as GitHub Pages needs it. The build fails, because the language
+  links lose the base path. To be fixed in the templates (step 1 of the site plan).
+
+## Not tested yet
+
+- Windows and macOS, and the GitHub workflow. They run with the first push.
+- A real Supabase stack, hosted Supabase, real mail and OAuth. The policies were tested on a plain PostgreSQL.
+- The container image, a real AI provider, and Tauri builds for macOS and Windows.
+- Browsers other than Chromium, screen readers, and installing the PWA on a device.
+- The German texts, by a native speaker.
+
+## Known limits
+
+- Svelte 5.63 deprecates `use:`. The pinned versions do not warn yet. Raising them means replacing `use:enhance`.
+- TypeScript stays below 6.1 until typescript-eslint supports newer versions.
+- The AI endpoint has no rate limit of its own.

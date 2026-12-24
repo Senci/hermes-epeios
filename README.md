@@ -102,4 +102,4 @@ Report problems as described in [SECURITY.md](SECURITY.md).
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed; third-party notices are in [NOTICE.md](NOTICE.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [project status](docs/project/README.md). MIT licensed; third-party notices are in [NOTICE.md](NOTICE.md).
