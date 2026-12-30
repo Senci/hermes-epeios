@@ -24,10 +24,12 @@ The cheapest test that would catch the bug, at the level where the bug lives.
 
 ## Procedure
 
-1. Name the behaviour in the test title, as a user would say it.
-2. See the test fail for the right reason. A test that never failed proves nothing.
-3. Make it pass, then run the whole suite: `bun run verify`, and `bun run db:test` for the database.
-4. Done when everything passes twice in a row. Flaky means broken.
+1. Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+   did not write or already run it, ask before the first command, or use a container without credentials.
+2. Name the behaviour in the test title, as a user would say it.
+3. See the test fail for the right reason. A test that never failed proves nothing.
+4. Make it pass, then run the whole suite: `bun run verify`, and `bun run db:test` for the database.
+5. Done when everything passes twice in a row. Flaky means broken.
 
 ## Rules
 
@@ -42,5 +44,6 @@ The cheapest test that would catch the bug, at the level where the bug lives.
 - `playwright test` serves the last build. Run `bun run build` first, or use `verify`.
 - `render()` from `vitest-browser-svelte` is asynchronous: `await` it.
 - Runes in tests need a `.svelte.spec.ts` file name.
-- No Chromium: `bunx playwright install chromium`, or `CHROMIUM_PATH=/path/to/chrome`.
+- No Chromium: `bun run playwright install chromium`, or `CHROMIUM_PATH=/path/to/chrome`. Not `bunx playwright`: without
+  a local copy it downloads whatever version is newest.
 - Never weaken an assertion or raise a timeout to get to green without finding the cause.

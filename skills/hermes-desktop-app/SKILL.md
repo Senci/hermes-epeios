@@ -25,9 +25,12 @@ A page inside Hermes Desktop, written in Svelte and built into the single file H
 2. Create the project there (write `~` out as the home folder):
 
    ```sh
-   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset hermes-desktop-app
-   cd "<dir>" && git init && bun install && bun run verify
+   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset hermes-desktop-app &&
+     cd "<dir>" && git init && bun install && bun run verify
    ```
+
+   If `create` fails, stop: install and run nothing in that folder. "Not empty" means that something is already there,
+   perhaps a project whose scripts nobody has read. Ask the user for another folder, or extend it with `scaffold`.
 
 3. Commit the green result before you change it.
 

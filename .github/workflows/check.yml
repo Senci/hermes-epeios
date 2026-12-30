@@ -102,8 +102,10 @@ jobs:
           node-version: '24'
       - run: npm install --global bun@${{ needs.plan.outputs.bun }}
       - run: node skills/scaffold/scripts/epeios.mjs create "$RUNNER_TEMP/app" --preset fullstack
-      - run: bunx supabase@${{ needs.plan.outputs.supabase }} db start && bun run db:lint && bun run db:test
+      - run: bun run db:network && bunx supabase@${{ needs.plan.outputs.supabase }} --network-id app-local db start && bun run db:lint && bun run db:test
         working-directory: ${{ runner.temp }}/app
+      # A known password must not be reachable from other computers.
+      - run: "! docker ps --format '{{.Ports}}' | grep -E '0\\.0\\.0\\.0|\\[::\\]'"
 
   desktop:
     runs-on: ubuntu-latest

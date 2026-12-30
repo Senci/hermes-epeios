@@ -116,4 +116,4 @@ createServer(async (request, response) => {
 	const [status, body] = answer(route, text ? JSON.parse(text) : {}, user, url.searchParams);
 	response.writeHead(status, { 'content-type': 'application/json' });
 	response.end(body === undefined ? undefined : JSON.stringify(body));
-}).listen(Number(process.argv[2]));
+}).listen(Number(process.argv[2]), '127.0.0.1');

@@ -21,7 +21,7 @@ jobs:
           node-version: '{{node}}'
       - run: npm install --global bun@{{bun}}
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      - run: bun run playwright install --with-deps chromium
       - run: bun run verify
       - name: The committed bundle is what the sources build
         run: git diff --exit-code desktop/plugin.js

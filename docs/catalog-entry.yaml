@@ -3,7 +3,7 @@ name: epeios
 title: Epeios
 repo: https://github.com/Senci/hermes-epeios
 sha: "0000000000000000000000000000000000000000"
-version: "0.2.0"
+version: "0.2.1"
 description: >-
   Builds, extends and audits Svelte 5 and SvelteKit 3 applications: 21 skills and a generator with tested presets for
   full-stack apps, dashboards, websites, PWAs, tools, AI chats, documentation sites, Hermes Desktop pages and Tauri
@@ -11,7 +11,8 @@ description: >-
   Python. Disclosure - the generator (Node.js, no dependencies) writes files only into the project directory named by
   the user or the model and starts no programs and no network connections; it never opens .env files; the skills
   instruct the model to run bun install, tests, builds and command-line tools fetched with bunx (Svelte,
-  shadcn-svelte, Tailwind CSS upgrade, Supabase) in that project through Hermes' normal approvals; while enabled,
+  shadcn-svelte, Tailwind CSS upgrade, Supabase) in that project through Hermes' normal approvals; test servers of generated projects and their local Supabase stack
+  listen on 127.0.0.1 only; while enabled,
   Hermes runs the MCP server with npx -y --ignore-scripts @sveltejs/mcp@0.1.31, which npm downloads at that exact
   version and which fetches documentation from svelte.dev. No credentials, no telemetry.
 maintainer: Senci

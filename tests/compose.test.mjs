@@ -188,3 +188,14 @@ test('a conflict names the capability that brought in the other one', () => {
 	assert.throws(() => compose({ name: 'x', preset: 'website', capabilities: ['auth'] }), /"supabase" \(needed by "auth"\) cannot be combined with "static"/);
 	assert.throws(() => compose({ name: 'x', preset: 'website', capabilities: ['supabase'] }), /"supabase" cannot be combined with "static"/);
 });
+
+test('test servers listen on this computer only', () => {
+	const servers = compose({ name: 'x', preset: 'ai-app', capabilities: ['auth'] });
+	for (const path of ['tests/e2e/supabase-stub.mjs', 'tests/e2e/mock-model.mjs']) {
+		assert.match(text(servers, path), /\.listen\(Number\(process\.argv\[2\]\), '127\.0\.0\.1'\)/, path);
+	}
+	assert.match(text(servers, 'playwright.config.ts'), /preview --host 127\.0\.0\.1 --port/);
+	for (const preset of ids('presets')) {
+		assert.match(text(compose({ name: 'x', preset }), 'vite.config.ts'), /api: \{ host: '127\.0\.0\.1' \}/, preset);
+	}
+});

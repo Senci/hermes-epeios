@@ -25,11 +25,13 @@ A streaming chat on the AI SDK. It talks to any OpenAI-compatible endpoint, host
    language first:
 
    ```sh
-   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset ai-app --locales <locales>
-   cd "<dir>" && git init && bun install && bun run verify
+   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset ai-app --locales <locales> &&
+     cd "<dir>" && git init && bun install && bun run verify
    ```
 
-   If it refuses a value from the settings, use the default and tell the user which setting to correct.
+   If `create` fails, stop: install and run nothing in that folder. "Not empty" means that something is already there,
+   perhaps a project whose scripts nobody has read. Ask the user for another folder, or extend it with `scaffold`.
+   If it refused a value from the settings, use the default and tell the user which setting to correct.
 3. Commit the green result before you change it. Unless English comes first and German is included, the sample browser
    tests are skipped: adapt them and remove `testIgnore` from `playwright.config.ts`.
 
@@ -44,7 +46,7 @@ A streaming chat on the AI SDK. It talks to any OpenAI-compatible endpoint, host
 ## Make it theirs
 
 1. Settle the task, the model endpoint and who may use it. An open endpoint spends the owner's money.
-2. Put `AI_BASE_URL` and `AI_MODEL` into `.env`. Let the user add `AI_API_KEY` there: a key in the conversation is no
+2. Add `AI_BASE_URL` and `AI_MODEL` to `.env`. If the file exists, add lines and never replace it. Let the user add `AI_API_KEY` there: a key in the conversation is no
    longer secret. Until then the chat answers 503.
 3. Write the system prompt on the server: the `instructions` option of `streamText` in `+server.ts`. Collect a few real
    inputs with expected results and check them after each change.
