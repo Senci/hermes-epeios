@@ -66,7 +66,7 @@
 			"version": "../package.json",
 			"identifier": "dev.example.{{name}}",
 			"build": {
-				"beforeDevCommand": "bun run dev",
+				"beforeDevCommand": "bun run dev --port 5173 --strictPort",
 				"devUrl": "http://localhost:5173",
 				"beforeBuildCommand": "bun run build",
 				"frontendDist": "../build"

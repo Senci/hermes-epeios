@@ -15,7 +15,7 @@
 		"db:reset": "bunx supabase@{{supabaseCli}} --network-id {{name}}-local db reset",
 		"db:test": "bunx supabase@{{supabaseCli}} --network-id {{name}}-local test db",
 		"db:lint": "bunx supabase@{{supabaseCli}} db lint --schema public --fail-on warning",
-		"db:types": "bunx supabase@{{supabaseCli}} gen types --lang typescript --schema public > src/lib/database.types.ts && prettier --write src/lib/database.types.ts"
+		"db:types": "bunx supabase@{{supabaseCli}} gen types --lang typescript --schema public > src/lib/database.types.new && mv src/lib/database.types.new src/lib/database.types.ts && prettier --write src/lib/database.types.ts"
 	},
 	"slots": {
 		"env.imports": [

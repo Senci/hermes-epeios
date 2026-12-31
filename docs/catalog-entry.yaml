@@ -9,12 +9,15 @@ description: >-
   full-stack apps, dashboards, websites, PWAs, tools, AI chats, documentation sites, Hermes Desktop pages and Tauri
   apps, plus the official Svelte MCP server. Portable Agent Plugins v1 package (plugin.json + mcp.json + skills/), no
   Python. Disclosure - the generator (Node.js, no dependencies) writes files only into the project directory named by
-  the user or the model and starts no programs and no network connections; it never opens .env files; the skills
-  instruct the model to run bun install, tests, builds and command-line tools fetched with bunx (Svelte,
-  shadcn-svelte, Tailwind CSS upgrade, Supabase) in that project through Hermes' normal approvals; test servers of generated projects and their local Supabase stack
-  listen on 127.0.0.1 only; while enabled,
-  Hermes runs the MCP server with npx -y --ignore-scripts @sveltejs/mcp@0.1.31, which npm downloads at that exact
-  version and which fetches documentation from svelte.dev. No credentials, no telemetry.
+  the user or the model and starts no programs and no network connections; it never opens .env files. The skills
+  instruct the model to run bun install, tests, builds and pinned command-line tools fetched with bunx (Svelte,
+  shadcn-svelte, Tailwind CSS upgrade, Supabase) in that project through Hermes' normal approvals, to stop if a project
+  cannot be created, and to ask before running the code of an existing project. Some tasks download a Chromium browser
+  with the project's pinned Playwright, container images for the local Supabase stack, or Rust crates for Tauri. Tests
+  of generated projects start temporary servers (a preview on port 4173, stand-ins for Supabase and an AI model,
+  Vitest), and the optional local Supabase stack runs until it is stopped; all of these listen on 127.0.0.1 only.
+  While enabled, Hermes runs the MCP server with npx -y --ignore-scripts @sveltejs/mcp@0.1.31, which npm downloads at
+  that exact version and which fetches documentation from svelte.dev. No credentials, no telemetry.
 maintainer: Senci
 tier: community
 category: tools

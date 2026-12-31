@@ -11,6 +11,8 @@
 - `bun run db:start` publishes the local Supabase stack on 127.0.0.1 only. Before, other computers in the network could
   reach the database with its publicly known password. If a stack from an older project runs, stop it once.
 - The setup instructions keep an existing `.env` file.
+- `bun run db:types` keeps the old types if the command fails. Before, it left an empty file.
+- Desktop apps no longer load another server that happens to use port 5173 during development.
 
 ## 0.2.0
 
