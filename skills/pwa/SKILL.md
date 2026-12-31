@@ -15,7 +15,8 @@ An installable app that keeps its data in IndexedDB and works without a connecti
 ## When to use
 
 - Field work, checklists, notes, trackers: people use it on a phone or with poor reception.
-- To make an existing app installable: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add pwa --dir <project>`, and `offline` for local data.
+- To make an existing app installable: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add pwa --dir <project>`, and `offline` for local data. Ask before you run its code, as
+  described under "Extend" in `scaffold`: an existing project is no permission for that.
 
 ## Create
 
