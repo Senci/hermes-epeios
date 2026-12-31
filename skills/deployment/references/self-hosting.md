@@ -5,8 +5,10 @@
 ```sh
 docker build -t registry.example.org/app:$(git rev-parse --short HEAD) .
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --env-file production.env \
-  -p 3000:3000 <image>
+  -p 127.0.0.1:3000:3000 <image>
 ```
+
+This publishes the port to a reverse proxy on the same host. `-p 3000:3000` would open it to the whole network, without TLS.
 
 The image runs as the user `node`. In Kubernetes set `runAsNonRoot` with `runAsUser: 1000` (it cannot check a user name),
 `readOnlyRootFilesystem` and resource limits, and use `/healthz` for readiness and liveness. On `SIGTERM` the node adapter finishes open requests; keep the grace period above

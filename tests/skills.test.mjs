@@ -59,8 +59,7 @@ test('skills run command-line tools in the versions we checked', () => {
 		for (const file of readdirSync(new URL(`skills/${name}`, root), { recursive: true }).filter((path) => path.endsWith('.md'))) {
 			const text = read(`skills/${name}/${file.replaceAll('\\', '/')}`);
 			for (const [, tool, version] of text.matchAll(/\b(?:bunx|npx(?: -y)?) (@?[a-z][\w/-]*)(?:@([\d.]+|[a-z]+))?/g)) {
-				// Installed by the project itself, so its lockfile decides.
-				if (tool === 'playwright' || text.includes(`${tool}@<version>`)) continue;
+				if (text.includes(`${tool}@<version>`)) continue;
 				assert.equal(version, tool === '@sveltejs/mcp' ? mcp : versions.tools[tool], `${name}/${file}: ${tool}`);
 			}
 		}
@@ -76,5 +75,41 @@ test('the settings have the defaults of the generator, are documented, and every
 	for (const name of names) {
 		const text = read(`skills/${name}/SKILL.md`);
 		if (/ create "<dir>"/.test(text)) assert.ok(text.includes('hermes config get plugins.entries.epeios.settings'), name);
+	}
+});
+
+test('a failed creation stops before anything is installed or run', () => {
+	const creating = names.filter((name) => / create "<dir>" --preset [a-z]/.test(read(`skills/${name}/SKILL.md`)));
+	assert.equal(creating.length, 9);
+	for (const name of creating) {
+		const text = read(`skills/${name}/SKILL.md`);
+		// One chain: with a line of its own, `cd` would enter an existing project and run its scripts.
+		assert.match(text, / create "<dir>" --preset .* &&\n\s+cd "<dir>" && git init && bun install && bun run verify\n/, name);
+		assert.ok(text.includes('If `create` fails, stop'), name);
+	}
+});
+
+test('skills ask before they run the code of an existing project', () => {
+	for (const name of names) {
+		// `scaffold` first creates projects of its own; the question belongs to extending one.
+		const text = read(`skills/${name}/SKILL.md`).replace(/^## Create\n[\s\S]*?(?=^## Extend)/m, '');
+		if (!/`bun (run|install)|`bunx/.test(text) || text.includes('kind: scenario')) continue;
+		const consent = text.indexOf('An existing project is no permission');
+		assert.ok(consent > 0, name);
+		assert.ok(text.search(/bun install|bun run (?!playwright)|bunx (?!playwright)/) > consent, `${name}: a command comes before the question`);
+	}
+});
+
+test('nothing downloads a floating Playwright or replaces an environment file', () => {
+	const files = ['skills', 'factory', 'docs'].flatMap((dir) =>
+		readdirSync(new URL(dir, root), { recursive: true, withFileTypes: true })
+			.filter((entry) => entry.isFile() && /\.(md|json|ya?ml|[cm]?[jt]s)$/.test(entry.name))
+			.map((entry) => `${entry.parentPath}/${entry.name}`)
+	);
+	assert.ok(files.length > 100);
+	for (const file of [...files, new URL('README.md', root)]) {
+		const text = readFileSync(file, 'utf8');
+		assert.doesNotMatch(text, /(?:bunx|npx(?: -y)?) playwright (?:install|test)/, String(file));
+		for (const [line] of text.matchAll(/^.*\bcp (?:-\w+ )?\.env.*$/gm)) assert.ok(line.includes('[ -e .env ] ||'), `${file}: ${line}`);
 	}
 });

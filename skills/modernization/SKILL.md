@@ -17,8 +17,8 @@ Moves an existing app to Svelte 5, SvelteKit 3, Vite 8 and Tailwind CSS 4 in sma
 
 ## Procedure
 
-1. Installing the project and its checks run its code. If the user did not write or already run it, ask first, or use a
-   container without credentials.
+1. Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+   did not write or already run it, ask before the first command, or use a container without credentials.
 2. Make a branch. Get the current state green, or write down what already fails. Without tests, first add browser tests
    for the main journeys (skill `testing`). Take screenshots of the main pages now.
 3. One step per commit, in this order, with all checks after each:

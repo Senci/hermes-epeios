@@ -17,6 +17,9 @@ Email and password sign-in with Supabase Auth, sessions in `httpOnly` cookies, a
 
 ## Procedure
 
+Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+did not write or already run it, ask before the first command, or use a container without credentials.
+
 1. If the project has none: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add auth --dir <project>`. It brings the `supabase` capability along.
 2. Put protected pages into the route group `src/routes/(app)/`. The hook redirects anonymous visitors.
 3. Protect endpoints outside the group yourself: `if (!locals.claims) error(401)`.

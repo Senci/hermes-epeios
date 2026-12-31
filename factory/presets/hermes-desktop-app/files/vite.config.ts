@@ -22,6 +22,8 @@ export default defineConfig(({ command, mode }) => ({
 		rolldownOptions: { external: ['@hermes/plugin-sdk', 'react', 'react/jsx-runtime'] }
 	},
 	test: {
+		// Test servers listen on this computer only.
+		api: { host: '127.0.0.1' },
 		expect: { requireAssertions: true },
 		projects: [
 			{

@@ -16,7 +16,7 @@ Last updated: 2026-12-24
 | 5 | Public repository, first run of the GitHub checks, tag `v0.1.0` | done |
 | 6 | [Website with documentation and component explorer](site-plan.md) | done |
 | 7 | Second security audit, architecture audit, settings, comparison with other plugins | done, findings fixed; exceptions under known limits |
-| 8 | Entry in the Hermes plugin catalog | not decided; a [draft](../catalog-entry.yaml) exists |
+| 8 | Entry in the Hermes plugin catalog | [under review](https://github.com/NousResearch/hermes-agent/pull/175845) |
 
 A milestone is done when its checks passed on the committed version, not when the code is written.
 

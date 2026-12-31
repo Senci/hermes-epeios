@@ -61,7 +61,7 @@
 			"",
 			"## Chat",
 			"",
-			"Set `AI_BASE_URL` and `AI_MODEL` in `.env`, and `AI_API_KEY` if the provider needs one. With Ollama that is",
+			"Add `AI_BASE_URL` and `AI_MODEL` to `.env`, and `AI_API_KEY` if the provider needs one. With Ollama that is",
 			"`http://localhost:11434/v1` and the name of a model you pulled. Until then the chat says it is unavailable."
 		]
 	},

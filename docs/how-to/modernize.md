@@ -11,4 +11,4 @@ use, the second lists legacy code with file and line. Then ask Hermes:
 > Use epeios:modernization to upgrade this app step by step. One commit per step.
 
 The skill uses the official migrations of the Svelte team and keeps the app working between steps. Without tests, it
-adds browser tests for the main journeys first.
+adds browser tests for the main journeys first. Hermes asks before it runs a project you did not write or run before.

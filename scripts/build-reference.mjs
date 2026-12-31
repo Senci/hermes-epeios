@@ -84,7 +84,7 @@ Further checks look at the project as a whole: tables without row level security
 | Variable | Effect |
 |---|---|
 | \`CHROMIUM_PATH\` | use this browser instead of Playwright's |
-| \`E2E_PORT\` | port of the test server, 4173 by default; stand-in servers use ports derived from it |
+| \`E2E_PORT\` | port of the test server, 4173 by default and at most 55535; stand-in servers use ports derived from it. All listen on 127.0.0.1 only |
 `;
 }
 

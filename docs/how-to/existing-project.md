@@ -1,6 +1,7 @@
 # Extend an existing project
 
-From a clean git tree:
+The last command installs packages and runs the project's code, so do this only in a project you trust. From a clean git
+tree:
 
 ```sh
 node <plugin>/skills/scaffold/scripts/epeios.mjs add charts table --dir . --dry-run

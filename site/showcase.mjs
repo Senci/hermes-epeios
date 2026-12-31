@@ -134,7 +134,7 @@ for (const id of wanted.length ? wanted : presets) {
 	} else {
 		run(dir, env, 'bun', 'run', 'build');
 		writeFileSync(join(dir, 'tests/e2e/showcase.e2e.ts'), spec(id));
-		run(dir, env, 'bunx', 'playwright', 'test', 'tests/e2e/showcase', '--project', 'desktop');
+		run(dir, env, 'bun', 'run', 'playwright', 'test', 'tests/e2e/showcase', '--project', 'desktop');
 	}
 	if (isLive) {
 		rmSync(join(demos, id), { recursive: true, force: true });

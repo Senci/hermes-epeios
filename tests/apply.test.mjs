@@ -299,7 +299,11 @@ test('commands for a foreign project use its package manager', () => {
 	foreign({ 'package-lock.json': '{}' });
 	const { packageManager, setup } = add(dir, ['supabase', 'table']);
 	assert.equal(packageManager, 'npm');
-	assert.match(JSON.parse(read('package.json')).scripts['db:start'], /^npx --yes supabase@\d/);
+	const { scripts } = JSON.parse(read('package.json'));
+	assert.match(scripts['db:start'], /^npm run db:network && npx --yes supabase@\d/);
+	// The local database has a known password, so its ports stay on this computer.
+	assert.match(scripts['db:network'], /host_binding_ipv4=127\.0\.0\.1 theirs-local$/);
+	for (const name of ['db:start', 'db:reset', 'db:test']) assert.ok(scripts[name].includes('--network-id theirs-local'), name);
 	assert.match(setup.join('\n'), /npx --yes sv@1.10.0 add paraglide/);
 	assert.doesNotMatch(read('package.json') + setup.join('\n'), /\bbunx?\b/);
 	assert.equal(JSON.parse(read('package.json')).scripts.verify, undefined, 'only scripts of the capability');

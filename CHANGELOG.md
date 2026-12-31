@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1
+
+- Skills that create a project stop if that fails. Before, the next command could install and run whatever project was
+  already in the folder.
+- All skills ask before the first command that runs the code of an existing project, not only some of them.
+- Browser downloads use the project's pinned Playwright: `bun run playwright install`. `bunx playwright` could fetch the
+  newest version instead.
+- Test servers of generated projects listen on 127.0.0.1 only, by configuration instead of by default.
+- `bun run db:start` publishes the local Supabase stack on 127.0.0.1 only. Before, other computers in the network could
+  reach the database with its publicly known password. If a stack from an older project runs, stop it once.
+- The setup instructions keep an existing `.env` file.
+- `bun run db:types` keeps the old types if the command fails. Before, it left an empty file.
+- Desktop apps no longer load another server that happens to use port 5173 during development.
+
 ## 0.2.0
 
 - Settings: languages of new projects and the folder for them, in Hermes Desktop or with `hermes plugins config epeios`.

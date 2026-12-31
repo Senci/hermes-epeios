@@ -25,11 +25,13 @@ SvelteKit on Node.js with Supabase Postgres, email sign-in and row level securit
    language first:
 
    ```sh
-   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset fullstack --locales <locales>
-   cd "<dir>" && git init && bun install && bun run verify
+   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset fullstack --locales <locales> &&
+     cd "<dir>" && git init && bun install && bun run verify
    ```
 
-   If it refuses a value from the settings, use the default and tell the user which setting to correct.
+   If `create` fails, stop: install and run nothing in that folder. "Not empty" means that something is already there,
+   perhaps a project whose scripts nobody has read. Ask the user for another folder, or extend it with `scaffold`.
+   If it refused a value from the settings, use the default and tell the user which setting to correct.
 3. Commit the green result before you change it. Unless English comes first and German is included, the sample browser
    tests are skipped: adapt them and remove `testIgnore` from `playwright.config.ts`.
 
@@ -40,7 +42,7 @@ SvelteKit on Node.js with Supabase Postgres, email sign-in and row level securit
 - `supabase/migrations/`, `supabase/tests/database/`: schema, policies and pgTAP tests.
 - The browser never talks to Supabase. The server does, with the user's own token, so policies always apply.
 
-To run it: `cp .env.example .env`, `bun run db:start`, `bun run dev`. The local stack does not send mail; read it at
+To run it: `[ -e .env ] || cp .env.example .env`, which keeps an existing file, then `bun run db:start`, `bun run dev`. The local stack does not send mail; read it at
 <http://localhost:54324>.
 
 ## Make it theirs

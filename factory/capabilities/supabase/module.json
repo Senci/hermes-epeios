@@ -9,12 +9,13 @@
 	],
 	"conflictReason": "sessions live in cookies that only a running server can read.",
 	"scripts": {
-		"db:start": "bunx supabase@{{supabaseCli}} start",
+		"db:network": "docker network inspect --format ready {{name}}-local || docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 {{name}}-local",
+		"db:start": "bun run db:network && bunx supabase@{{supabaseCli}} --network-id {{name}}-local start",
 		"db:stop": "bunx supabase@{{supabaseCli}} stop",
-		"db:reset": "bunx supabase@{{supabaseCli}} db reset",
-		"db:test": "bunx supabase@{{supabaseCli}} test db",
+		"db:reset": "bunx supabase@{{supabaseCli}} --network-id {{name}}-local db reset",
+		"db:test": "bunx supabase@{{supabaseCli}} --network-id {{name}}-local test db",
 		"db:lint": "bunx supabase@{{supabaseCli}} db lint --schema public --fail-on warning",
-		"db:types": "bunx supabase@{{supabaseCli}} gen types --lang typescript --schema public > src/lib/database.types.ts && prettier --write src/lib/database.types.ts"
+		"db:types": "bunx supabase@{{supabaseCli}} gen types --lang typescript --schema public > src/lib/database.types.new && mv src/lib/database.types.new src/lib/database.types.ts && prettier --write src/lib/database.types.ts"
 	},
 	"slots": {
 		"env.imports": [
@@ -48,16 +49,16 @@
 			"/supabase/.temp"
 		],
 		"ci.steps": [
-			"- run: bunx supabase@{{supabaseCli}} db start",
+			"- run: bun run db:network && bunx supabase@{{supabaseCli}} --network-id {{name}}-local db start",
 			"- run: bun run db:lint",
 			"- run: bun run db:test"
 		],
 		"readme.setup": [
-			"cp .env.example .env",
+			"[ -e .env ] || cp .env.example .env # keeps an existing file",
 			"bun run db:start"
 		],
 		"readme.commands": [
-			"- `bun run db:start`, `bun run db:stop`: local Supabase (needs Docker)",
+			"- `bun run db:start`, `bun run db:stop`: local Supabase (needs Docker), reachable from this computer only",
 			"- `bun run db:reset`: rebuild the local database from `supabase/migrations`",
 			"- `bun run db:test`, `bun run db:lint`: pgTAP tests and static checks of the database",
 			"- `bun run db:types`: update `src/lib/database.types.ts` after a migration"
@@ -75,14 +76,18 @@
 			"",
 			"In production, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Connect the hosted project once with",
 			"`bunx supabase@{{supabaseCli}} link`, then apply migrations with `bunx supabase@{{supabaseCli}} db push --remote`.",
-			"Without `--remote` they go to the local database."
+			"Without `--remote` they go to the local database.",
+			"",
+			"The local database has a publicly known password. `db:start` therefore uses its own Docker network,",
+			"`{{name}}-local`, which publishes ports on 127.0.0.1 only. Start the stack with that script, not with a plain",
+			"`supabase start`, which opens the ports to your whole network."
 		],
 		"eslint.config": [
 			"// Written by `bun run db:types`.",
 			"{ ignores: ['src/lib/database.types.ts'] },"
 		],
 		"e2e.env": [
-			"SUPABASE_URL: `http://localhost:${port + 10000}`,",
+			"SUPABASE_URL: `http://127.0.0.1:${port + 10000}`,",
 			"SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e',"
 		]
 	}

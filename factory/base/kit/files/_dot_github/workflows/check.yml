@@ -21,6 +21,6 @@ jobs:
           node-version: '{{node}}'
       - run: npm install --global bun@{{bun}}
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      - run: bun run playwright install --with-deps chromium
       @@ci.steps@@
       - run: bun run verify

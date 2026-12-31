@@ -18,6 +18,9 @@ Schema, row level security and typed access for a SvelteKit app. The database de
 
 ## Procedure
 
+Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+did not write or already run it, ask before the first command, or use a container without credentials.
+
 1. For each table answer: who may select, insert, update, delete? If you cannot, ask.
 2. `bunx supabase@<version> migration new <name>`, with the version from the `db:*` scripts, and write the SQL. Follow
    the pattern below.

@@ -18,9 +18,11 @@ From a green commit to a running, observable app, with a way back.
 ## Before
 
 1. Ask where it should run if that is not clear. Prefer what the user already operates.
-2. `bun install --frozen-lockfile && bun run verify` on a clean checkout.
-3. List the variables from `src/env.ts` and where each value comes from. The app refuses to start if one is invalid.
-4. Get explicit approval before anything that costs money, changes DNS or touches production data.
+2. Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+   did not write or already run it, ask before the first command, or use a container without credentials.
+3. `bun install --frozen-lockfile && bun run verify` on a clean checkout.
+4. List the variables from `src/env.ts` and where each value comes from. The app refuses to start if one is invalid.
+5. Get explicit approval before anything that costs money, changes DNS or touches production data.
 
 ## Targets
 

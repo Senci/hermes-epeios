@@ -19,7 +19,7 @@ export default defineConfig({
 	],
 	webServer: [
 		{
-			command: `bun run preview --port ${port} --strictPort`,
+			command: `bun run preview --host 127.0.0.1 --port ${port} --strictPort`,
 			env: {},
 			port
 		}

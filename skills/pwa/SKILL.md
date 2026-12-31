@@ -25,11 +25,13 @@ An installable app that keeps its data in IndexedDB and works without a connecti
    language first:
 
    ```sh
-   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset pwa-app --locales <locales>
-   cd "<dir>" && git init && bun install && bun run verify
+   node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" create "<dir>" --preset pwa-app --locales <locales> &&
+     cd "<dir>" && git init && bun install && bun run verify
    ```
 
-   If it refuses a value from the settings, use the default and tell the user which setting to correct.
+   If `create` fails, stop: install and run nothing in that folder. "Not empty" means that something is already there,
+   perhaps a project whose scripts nobody has read. Ask the user for another folder, or extend it with `scaffold`.
+   If it refused a value from the settings, use the default and tell the user which setting to correct.
 3. Commit the green result before you change it. Unless English comes first and German is included, the sample browser
    tests are skipped: adapt them and remove `testIgnore` from `playwright.config.ts`.
 

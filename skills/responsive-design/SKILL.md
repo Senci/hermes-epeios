@@ -17,6 +17,9 @@ One layout that adapts, from 320 pixels to wide screens, by touch, mouse and key
 
 ## Procedure
 
+Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+did not write or already run it, ask before the first command, or use a container without credentials.
+
 1. See it first: screenshots at 320, 768, 1280 and 1920 pixels, with the longest real content and in German, whose words
    are long.
 2. Order the content for the narrowest screen. That is also the reading order.

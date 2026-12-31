@@ -130,7 +130,7 @@
 		],
 		"readme.sections": [
 			"",
-			"The first test run needs a browser: `bunx playwright install chromium`, or point `CHROMIUM_PATH` at an",
+			"The first test run needs a browser: `bun run playwright install chromium`, or point `CHROMIUM_PATH` at an",
 			"installed Chrome or Chromium."
 		],
 		"eslint.config": [

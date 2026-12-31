@@ -52,7 +52,7 @@ for (const name of names.length ? names : Object.keys(cases)) {
 		if (manual.length) throw new Error(`${name}: add left manual work in an untouched project.`);
 	}
 	console.log(`\n=== ${name}`);
-	const steps = [['git', 'init', '-q'], ['bun', 'install'], ['bunx', 'prettier', '--check', '.'], ['bun', 'run', 'verify']];
+	const steps = [['git', 'init', '-q'], ['bun', 'install'], ['bun', 'run', 'prettier', '--check', '.'], ['bun', 'run', 'verify']];
 	const broken = steps.find(([command, ...rest]) => spawnSync(command, rest, { cwd: dir, env, stdio: 'inherit' }).status !== 0);
 	if (broken) failed.push(`${name}: ${broken.join(' ')}`);
 	if (keep) console.log(`kept in ${dir}`);

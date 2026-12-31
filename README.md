@@ -115,6 +115,12 @@ A project is composed from 10 presets, 12 capabilities and 2 adapters, listed in
 - The generator writes only in the project directory you name, and refuses to write through symbolic links that lead out
   of it. It reads that directory and its own templates, and looks for the name of a lockfile in parent folders up to
   the repository root. It starts no programs, uses no network and collects no data.
+- Generated projects start servers for their own tests: a preview on port 4173 (`E2E_PORT` changes it), stand-ins for
+  Supabase and the AI model on ports derived from it, and Vitest's browser and API servers. They listen on 127.0.0.1
+  and stop with the tests. The local Supabase stack keeps running until `bun run db:stop`. Its database has a publicly
+  known password, so `bun run db:start` publishes its ports on 127.0.0.1 only.
+- Skills stop if a project cannot be created, ask before they run the code of an existing project, and never replace an
+  `.env` file.
 - `audit` never opens `.env` files, only `.env.example`. It reports file, line and rule, never a value.
 - The skills tell Hermes to run commands in your project, through Hermes' normal approvals: `bun install`, tests, builds
   and local servers. These download packages from the npm registry. Some tasks fetch more: `bunx` runs pinned

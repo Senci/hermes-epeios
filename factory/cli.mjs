@@ -50,7 +50,7 @@ function reportPlan(verb, result, values) {
 	for (const step of result.setup ?? []) print(`\nSET UP BY HAND ${step}`);
 	if (result.untranslated?.length) print(`Needs translation (English copy for now): messages/{${result.untranslated.join(',')}}.json`);
 	if (result.adaptTests?.length) print(`Skipped until you adapt them (they expect English first and German second, see playwright.config.ts): ${result.adaptTests.join(', ')}`);
-	if (!values['dry-run']) print(result.owned === false ? `\nNext: ${result.packageManager} install, then your own checks` : '\nNext: bun install && bun run verify');
+	if (!values['dry-run']) print(result.owned === false ? `\nNext: ${result.packageManager} install, then your own checks. Both run the project's code.` : '\nNext: bun install && bun run verify');
 }
 
 const commands = {

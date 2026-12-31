@@ -15,6 +15,9 @@ Typed messages with Paraglide, localized URLs, and correct formats for numbers a
 
 - Text is added, a language is added, or an app has hard-coded text.
 
+Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+did not write or already run it, ask before the first command, or use a container without credentials.
+
 ## Procedure for text
 
 1. Add a key to every file in `messages/`: `"cart_items": "{count} items"`.

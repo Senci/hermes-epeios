@@ -18,7 +18,7 @@ Start a new Hermes session. Ask "Which epeios skills do you have?" and you shoul
 Hermes loads the skill `epeios:dashboard` and runs the generator. It writes the project, installs the packages and runs
 `bun run verify`: types, linting, tests in a real browser, and the build.
 
-If the tests complain about a missing browser, run `bunx playwright install chromium` in the project.
+If the tests complain about a missing browser, run `bun run playwright install chromium` in the project.
 
 ## 3. Look at it
 

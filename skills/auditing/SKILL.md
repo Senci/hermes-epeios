@@ -20,8 +20,9 @@ Finds what is wrong, proves it, and ranks it. An audit changes nothing unless th
 1. `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" inspect <dir>`, then `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" audit <dir>`.
    Exit code 1 means that it found errors. Findings are leads: open every location and decide. Exception: never open a
    `.env` file. The name of the variable is enough, and reading the file puts its values into the conversation.
-2. The project's own checks run its code, and so does an install. If the user did not write or already run this project,
-   ask first, or use a container without credentials. Then run the checks and keep the output: types, lint, tests,
+2. Installing, building and testing run the project's code. An existing project is no permission for that: if the user
+   did not write or already run it, ask before the first command, or use a container without credentials.
+   Then run the checks and keep the output: types, lint, tests,
    build, and `bun audit` or its equivalent.
 3. Read by hand what no tool sees, in this order:
    - **Access:** every `load`, action and `+server.ts`. Who may call it, and where is that enforced?
