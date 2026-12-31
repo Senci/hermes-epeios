@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- `ai-app` and `pwa` also ask before they run the code of an existing app they are added to.
+
 ## 0.2.1
 
 - Skills that create a project stop if that fails. Before, the next command could install and run whatever project was

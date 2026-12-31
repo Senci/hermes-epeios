@@ -15,7 +15,8 @@ A streaming chat on the AI SDK. It talks to any OpenAI-compatible endpoint, host
 ## When to use
 
 - Chat, assistants, summarising, extraction, retrieval over the user's own content.
-- To add AI to an existing app: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add ai --dir <project>`.
+- To add AI to an existing app: `node "${HERMES_SKILL_DIR}/../scaffold/scripts/epeios.mjs" add ai --dir <project>`. Ask before you run its code, as
+  described under "Extend" in `scaffold`: an existing project is no permission for that.
 
 ## Create
 

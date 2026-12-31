@@ -100,6 +100,12 @@ test('skills ask before they run the code of an existing project', () => {
 	}
 });
 
+test('scenarios that extend an existing app ask as well', () => {
+	const extending = names.filter((name) => /existing app/.test(read(`skills/${name}/SKILL.md`)) && / add [a-z]+ --dir <project>/.test(read(`skills/${name}/SKILL.md`)));
+	assert.ok(extending.includes('ai-app') && extending.includes('pwa'));
+	for (const name of extending) assert.match(read(`skills/${name}/SKILL.md`), /an existing project is no permission/i, name);
+});
+
 test('nothing downloads a floating Playwright or replaces an environment file', () => {
 	const files = ['skills', 'factory', 'docs'].flatMap((dir) =>
 		readdirSync(new URL(dir, root), { recursive: true, withFileTypes: true })
